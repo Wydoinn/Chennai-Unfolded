@@ -1,0 +1,79 @@
+{
+  "controls": {
+    "station-egmore": [
+      680,
+      898
+    ],
+    "museum": [
+      570,
+      1039
+    ],
+    "highcourt": [
+      1175,
+      720
+    ],
+    "mary": [
+      1150,
+      891
+    ],
+    "port": [
+      1282,
+      395
+    ],
+    "senate": [
+      1074,
+      1169
+    ],
+    "presidency": [
+      1045,
+      1296
+    ],
+    "kapali": [
+      802,
+      1790
+    ],
+    "santhome": [
+      964,
+      1791
+    ]
+  },
+  "matrix": [
+    [
+      0.17220822296063598,
+      0.006869229840956466
+    ],
+    [
+      -0.00519606653156757,
+      0.18170674888001326
+    ],
+    [
+      650.5995029131682,
+      852.0045301914229
+    ]
+  ],
+  "errorMetres": {
+    "station-egmore": 158,
+    "museum": 143,
+    "highcourt": 39,
+    "mary": 44,
+    "port": 38,
+    "senate": 26,
+    "presidency": 143,
+    "kapali": 21,
+    "santhome": 77
+  },
+  "source": "https://docs.overturemaps.org/guides/transportation/",
+  "release": "2026-11-18.0",
+  "credit": "Overture Maps, \u00a9 OpenStreetMap contributors, TomTom",
+  "license": "ODbL-1.0",
+  "processed": "2026-12-12",
+  "units": "1914 scan pixels",
+  "features": {
+    "sea": 4,
+    "rivers": 6,
+    "local": 19106,
+    "main": 3712,
+    "rail": 369
+  },
+  "sha256": "0a377c6987dd71e37000d6f4dd2edb2117505ff0b26449a2dd7799ed6e4c08b9"
+}

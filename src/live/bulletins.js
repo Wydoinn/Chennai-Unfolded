@@ -1,0 +1,38 @@
+import { t, link, icon, href } from '../shared/ui.js'
+import { updatesFor } from './events.js'
+const metroSource = 'https://chennaimetrorail.org/press-release/'
+import { sources } from '../catalog/content.js'
+
+export function transport() {
+  return `<div class="transport-links">
+ ${link('https://chennaimetrorail.org/time-table/', t('Train timetable', 'ரயில் அட்டவணை'))}
+ ${link(sources.metro, t('Fares & journey planner', 'கட்டணமும் பயணத் திட்டமும்'))}
+ ${href('map', icon('Map', 17) + t('Metro map', 'மெட்ரோ வரைபடம்'), 'inline', '&amp;layer=metro')}
+ ${href('atlas', icon('Route', 17) + t('Lines & interchanges', 'வழித்தடங்களும் சந்திப்புகளும்'), 'inline', '&amp;section=metro')}
+ </div>${updatesFor('metro')}${link(metroSource, t('CMRL announcements', 'மெட்ரோ அறிவிப்புகள்'))}`
+}
+export function bulletins() {
+  return `<div class="bulletins">
+    <section><h2>${t('Local reports', 'உள்ளூர் செய்திகள்')}</h2><p>${t('Publication dates only. Check the source for changes.', 'இவை வெளியீட்டுத் தேதிகள். மாற்றங்களுக்கு மூலத்தைப் பார்க்கவும்.')}</p>
+    ${updatesFor('reports')}</section>
+    <section><h2>${t('Plan a visit', 'வருகைத் தகவல்')}</h2><p>${t('Regular hours and fees may change on holidays.', 'விடுமுறையில் நேரமும் கட்டணமும் மாறலாம்.')}</p>${updatesFor('visits')}</section></div>`
+}
+export function directories() {
+  const links = [
+    ['https://mychennaicity.in/chennai-local-events', 'mychennaicity.in'],
+    ['https://musicacademymadras.in/conference-concerts/', 'Music Academy'],
+    ['https://kalakshetra.in/others/programs-events/', 'Kalakshetra'],
+    ['https://dakshinachitra.net/events/', 'DakshinaChitra'],
+    ['https://www.bhavanschennai.org/events_news.php', 'Bharatiya Vidya Bhavan'],
+    ['https://www.indian-heritage.org/musicseason/sch.html', 'Indian Heritage'],
+    ['https://www.chennaidecemberseason.com/', 'Chennai December Season'],
+    ['https://karnatikbuzz.com/', 'Karnatik Buzz'],
+    ['https://themadrasday.in/', 'Madras Day'],
+    ['https://www.madrasinherited.in/heritage-walks', 'Madras Inherited'],
+    ['https://hrce.tn.gov.in/hrcehome/hrce-festival-calendar.php', 'Tamil Nadu temple festivals'],
+    ['https://www.tamilnadutourism.tn.gov.in/events', 'Tamil Nadu Tourism'],
+    ['https://chennaicorporation.gov.in/gcc/', 'Greater Chennai Corporation'],
+    ['https://chennai.nic.in/category/press-release/', 'Chennai District'],
+  ]
+  return `<details class="publisher-list"><summary>${t('Browse publisher calendars and notices', 'நிகழ்ச்சி நிரல்களும் அறிவிப்புகளும்')}</summary><div class="row">${links.map(([url, name]) => link(url, name)).join('')}</div></details>`
+}

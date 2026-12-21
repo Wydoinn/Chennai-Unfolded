@@ -1,0 +1,419 @@
+import './explorer.css'
+import { places, tours, byId, categories } from '../catalog/content.js'
+import { button, icon, href, link, pic, name, area, lang, t, lite, reduced, km, $ } from '../shared/ui.js'
+import { camera, search, distance } from '../shared/core.js'
+import { listing } from '../catalog/cards.js'
+import { metroLines, timetable } from '../planner/transit.js'
+import { itinerary } from '../planner/streets.js'
+import { mapScope } from './map-scope.js'
+import { localMap } from './local-map.js'
+
+export async function explore(root, query, signal, share, go) {
+  const { tour, trip, route, metro, category, list, selected, current: initial } = mapScope(query)
+  const scoped = tour || metro || route.length > 0
+  const overview = query.get('overview') === '1' || (!!category && !selected && !tour)
+  let current = initial
+  const path =
+    route.length > 1 && !tour
+      ? await itinerary(
+          route.map((p) => p.id),
+          query.get('mode'),
+        ).catch(() => null)
+      : null
+  if (signal.aborted) return
+  const trace = path ? path.line.map((coordinates) => ({ coordinates })) : route
+  const traceLabel = path
+    ? (path.mode === 'walk' ? t('Walk', 'நடை') : t('Drive', 'வாகனம்')) + ' · ' + km(path.metres / 1000)
+    : t('Direct', 'நேர்கோடு')
+  const state = camera(query.get('cam'))
+  const allLabel = t('All places', 'அனைத்து இடங்கள்')
+  const listTitle = tour
+    ? t('Flyover stops', 'வான்வழி இடங்கள்')
+    : route.length
+      ? t('Route stops', 'பயண இடங்கள்')
+      : metro
+        ? t('Metro stations', 'மெட்ரோ நிலையங்கள்')
+        : category
+          ? t(...categories[category])
+          : allLabel
+  const flightLabel = trip
+    ? t(...trip.title)
+    : category
+      ? t(...categories[category])
+      : t('Chennai flyover', 'சென்னை வான்வழி')
+  const back = () =>
+    href(
+      'map',
+      icon('ArrowLeft', 17) + allLabel + `<b>${places.length}</b>`,
+      'map-back' + (metro ? ' layer-switch' : ''),
+      metro ? '' : '&amp;place=' + current.id + '&amp;overview=1',
+    )
+  const fitTitle =
+    scoped || category
+      ? ['Fit these stops', 'இந்த இடங்களைக் காட்டு']
+      : ['Show all places', 'அனைத்து இடங்களையும் காட்டு']
+  const flyLink = () =>
+    href(
+      'tour',
+      icon('Play', 14) + t('Flyover', 'வான்வழி'),
+      'inline map-fly',
+      '&amp;trip=all&amp;start=' +
+        current.id +
+        '&amp;place=' +
+        current.id +
+        (category ? '&amp;category=' + category : ''),
+    )
+  const searchLabel = t('Search places', 'இடங்களைத் தேடுக')
+  let playing = tour && !reduced(),
+    timer,
+    controller,
+    measure = false,
+    start,
+    mode = 0,
+    flat = lite() || !navigator.onLine
+  const themes = [
+    ['Day', 'பகல்', 'Sun'],
+    ['Sunset', 'மாலை', 'Sunset'],
+    ['Night', 'இரவு', 'Moon'],
+  ]
+  const control = (action, en, ta, symbol, attrs = '') =>
+    button('map-' + action, t(en, ta), symbol, 'bare', attrs)
+  root.innerHTML = `<section class="explorer"><h1 class="sr">${t('Explore Chennai', 'சென்னை வரைபடம்')}</h1>
+ <div id="canvas" role="region" aria-label="${t('Map of Chennai', 'சென்னை வரைபடம்')}"></div>
+ <div class="map-top">
+ ${scoped ? back() : ''}
+ <button data-action="map-list" class="open-directory" aria-expanded="false" aria-controls="place-directory" title="${searchLabel} · ${listTitle}">${icon('Search', 18)} <span>${scoped ? listTitle : t('Search', 'தேடுக')}</span> <b>${list.length}</b>${icon('List', 17)}</button>
+ ${
+   !scoped
+     ? `<label class="category-pick">${icon('MapPin', 16)}<select aria-label="${t('Filter places', 'இடங்களை வடிகட்டு')}" id="map-category"><option value="">${t('All types', 'வகைகள்')}</option>${Object.entries(
+         categories,
+       )
+         .map(
+           ([key, label]) =>
+             `<option value="${key}" ${key === category ? 'selected' : ''}>${t(...label)}</option>`,
+         )
+         .join('')}</select></label>
+ ${href('map', icon('TrainFront', 18) + '<span>' + t('Metro', 'மெட்ரோ') + '</span>', 'layer-switch', '&amp;layer=metro')}`
+     : ''
+ }
+ </div>
+ <aside id="place-directory" class="map-directory" hidden>
+ <div class="directory-header"><div class="directory-search">${icon('Search', 17)}<input id="map-query" type="search" autocomplete="off" placeholder="${t('Place or area', 'இடம் அல்லது பகுதி')}" aria-label="${searchLabel}">${control('close-list', 'Close list', 'பட்டியலை மூடு', 'X')}</div>
+ <div class="directory-heading"><strong>${listTitle}</strong><small role="status"></small></div>
+ ${metro ? link(timetable, t('CMRL line map', 'மெட்ரோ வரைபடம்')) : ''}</div>
+ <div class="map-results"></div></aside>
+ <div class="map-tools">
+ <div class="gpu">
+ ${control('in', 'Zoom in', 'பெரிதாக்கு', 'Plus')}${control('out', 'Zoom out', 'சிறிதாக்கு', 'Minus')}
+ <button class="bare" data-action="map-pitch" aria-label="${t('Toggle 2D and 3D', '2D அல்லது 3D காட்சி')}">3D</button>
+ ${control('fit', ...fitTitle, 'Scan')}
+ ${control('reset', 'City overview', 'நகரம்', 'Compass')}
+ ${control('theme', 'Change light', 'ஒளி மாற்று', 'Sun')}
+ ${control('measure', 'Measure between places', 'இடைவெளியை அளக்க', 'Ruler', 'aria-pressed="false"')}
+ </div>
+ ${control('share', 'Share map', 'பகிர்', 'Share2')}${control('full', 'Expand map', 'விரிவாக்கு', 'Maximize')}</div>
+ <div class="map-status" role="status"></div>
+ <div class="place-info"></div>
+ <div class="attributes">${path ? link('https://docs.overturemaps.org/attribution/', 'Overture · TomTom') : ''} ${link('https://openfreemap.org/', 'OpenFreeMap')} ${link('https://openmaptiles.org/', '© OpenMapTiles')} ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap')}</div></section>`
+  const shell = $('.explorer'),
+    canvas = $('#canvas'),
+    status = $('.map-status')
+  let availability = ''
+  const message = (msg) => {
+    if (!measure && availability !== msg && !status.querySelector('.retry-map')) status.textContent = msg
+    availability = msg
+  }
+  const directory = $('.map-directory')
+  const listButton = $('[data-action=map-list]')
+  const input = $('#map-query')
+  const results = $('.map-results')
+  function resultList() {
+    const matches = input.value.trim() ? search(input.value).filter((p) => list.includes(p)) : list
+    $('.directory-heading small').textContent = matches.length + ' / ' + list.length
+    results.innerHTML =
+      matches.map((p) => listing(p, '', 'select')).join('') ||
+      `<p>${t('No matches. Try another area.', 'இடங்கள் இல்லை. வேறு பகுதியைத் தேடுங்கள்.')}</p>`
+    results.querySelector(`[data-select="${current.id}"]`)?.setAttribute('aria-current', 'true')
+    results.scrollTop = 0
+  }
+  const setList = (open, restore = false) => {
+    directory.hidden = !open
+    listButton.setAttribute('aria-expanded', String(open))
+    if (open) {
+      input.value = ''
+      resultList()
+      input.focus({ preventScroll: true })
+    } else if (restore) listButton.focus({ preventScroll: true })
+    schedule()
+  }
+  input.addEventListener('input', resultList, { signal })
+  input.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.isComposing || !['Enter', 'ArrowDown'].includes(e.key)) return
+      e.preventDefault()
+      if (e.key === 'Enter') results.querySelector('button')?.click()
+      else results.querySelector('button')?.focus()
+    },
+    { signal },
+  )
+  $('#map-category')?.addEventListener(
+    'change',
+    (e) => {
+      const url = new URL(location.pathname, location.origin)
+      url.searchParams.set('view', 'map')
+      if (e.target.value) url.searchParams.set('category', e.target.value)
+      if (!e.target.value || current.category === e.target.value) url.searchParams.set('place', current.id)
+      url.searchParams.set('overview', '1')
+      if (shell.classList.contains('expanded')) url.searchParams.set('full', '1')
+      go(url)
+    },
+    { signal },
+  )
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!directory.hidden && !directory.contains(e.target) && !listButton.contains(e.target)) setList(false)
+    },
+    { signal },
+  )
+  function syncLinks() {
+    const returnLink = shell.querySelector('.map-back')
+    if (returnLink && !metro) returnLink.href = '?view=map&place=' + current.id + '&overview=1'
+    for (const link of shell.querySelectorAll('[data-nav]')) {
+      const url = new URL(link.href)
+      if (shell.classList.contains('expanded')) url.searchParams.set('full', '1')
+      else url.searchParams.delete('full')
+      link.href = url.href
+    }
+  }
+  const outside = ['header', 'footer', '#skip'].map((selector) => $(selector))
+  function setExpanded(full) {
+    shell.classList.toggle('expanded', full)
+    const url = new URL(location.href)
+    if (full) url.searchParams.set('full', '1')
+    else url.searchParams.delete('full')
+    if (url.href !== location.href) history.replaceState(null, '', url)
+    const control = $('[data-action=map-full]')
+    control.innerHTML = icon(full ? 'Minimize' : 'Maximize')
+    const label = full ? t('Exit expanded map', 'முழுத் திரையிலிருந்து வெளியேறு') : t('Expand map', 'விரிவாக்கு')
+    control.setAttribute('aria-label', label)
+    control.title = label
+    outside.forEach((node) => (node.inert = full))
+    syncLinks()
+    controller?.resize?.()
+  }
+  function schedule() {
+    clearTimeout(timer)
+    if (!playing || document.hidden || signal.aborted || !directory.hidden) return
+    timer = setTimeout(() => {
+      if (document.querySelector('dialog[open]')) return schedule()
+      const next = list[list.indexOf(current) + 1]
+      if (next) select(next, true)
+      else {
+        playing = false
+        preview()
+      }
+    }, 7000)
+  }
+  function preview(focus) {
+    const index = list.indexOf(current)
+    const last = index === list.length - 1
+    const endTour = tour
+      ? href(
+          'map',
+          icon('X', 16) + t('Exit flyover', 'வெளியேறு'),
+          'end-flight',
+          '&amp;place=' + current.id + '&amp;overview=1',
+        )
+      : ''
+    $('.place-info').innerHTML = `<div class="map-card">${
+      tour
+        ? `<div class="flight-head"><span>${flightLabel}</span>${endTour}</div>
+     <div class="flight-progress" aria-hidden="true"><i style="width:${(100 * (index + 1)) / list.length}%"></i></div>`
+        : ''
+    }
+     <button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current)}<span><small>${area(current)}${!metro && !tour && !route.length ? ' · ' + t(...categories[current.category]) : ''}</small><span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>
+  ${
+    metro
+      ? `<div class="metro-key"><span>${t('Station diagram', 'நிலைய வரைவு')}</span> ${metroLines
+          .filter(({ stops }) => stops.includes(current))
+          .map(({ line, short }) => `<b class="${line}">${t(...short)}</b>`)
+          .join(' ')}</div>`
+      : ''
+  }
+  <div class="row"><small class="counter" aria-live="polite">${index + 1} / ${list.length}</small>
+  ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : metro ? link(timetable, 'CMRL') : flyLink()}
+  ${control('prev', 'Previous place', 'முந்தைய இடம்', 'ArrowLeft')}${control('next', 'Next place', 'அடுத்த இடம்', 'ArrowRight')}</div></div>`
+    syncLinks()
+    if (focus) $(`[data-action="${focus}"]`)?.focus({ preventScroll: true })
+    schedule()
+  }
+  function updateQuery() {
+    const url = new URL(location.href)
+    url.searchParams.set('place', current.id)
+    url.searchParams.delete('cam')
+    url.searchParams.delete('overview')
+    if (tour && !trip) url.searchParams.set('start', list[0].id)
+    history.replaceState(null, '', url)
+  }
+  function select(p, auto = false, focus) {
+    if (!list.includes(p)) return
+    if (!auto) playing = false
+    current = p
+    if (!directory.hidden) setList(false)
+    if (measure) {
+      controller?.route([start, p])
+      status.textContent = `${t('Direct', 'நேர்கோடு')} · ${km(distance(start.coordinates, p.coordinates))}`
+    }
+    updateQuery()
+    preview(focus)
+    controller?.select(p)
+  }
+  function interrupt() {
+    if (playing) {
+      playing = false
+      preview()
+    }
+  }
+  async function fallback(retry = false) {
+    flat = true
+    shell.classList.add('offline-map')
+    controller = await localMap({
+      canvas,
+      current,
+      tour,
+      list,
+      trace,
+      metro,
+      signal,
+      overview,
+      message,
+      interrupt,
+    })
+    if (retry && !signal.aborted && controller) {
+      const retryButton = document.createElement('button')
+      retryButton.className = 'retry-map'
+      retryButton.textContent = t('Reload street map', 'தெரு வரைபடத்தை ஏற்று')
+      retryButton.addEventListener('click', () => location.reload(), { signal })
+      status.replaceChildren(retryButton)
+    }
+    if (controller && !signal.aborted && current !== initial) controller.select(current)
+  }
+  resultList()
+  if (query.get('full') === '1') setExpanded(true)
+  preview()
+  if (flat) void fallback()
+  else
+    import('./map.js')
+      .then(({ setup }) => {
+        if (signal.aborted) return
+        controller = setup(canvas, {
+          lang,
+          signal,
+          list,
+          current,
+          tour,
+          metro: metro ? metroLines : null,
+          route: trace,
+          state,
+          selected: !!selected,
+          overview,
+          interrupt,
+          select,
+          message,
+        })
+      })
+      .catch(() => {
+        if (!signal.aborted) void fallback(true)
+      })
+  root.addEventListener(
+    'click',
+    (e) => {
+      const target = e.target.closest('[data-select],button')
+      if (!target) return
+      if (target.dataset.select)
+        return select(
+          byId.get(target.dataset.select),
+          false,
+          target.closest('.map-directory') ? 'map-list' : undefined,
+        )
+      const action = target.dataset.action
+      if (!action?.startsWith('map-')) return
+      const key = action.slice(4)
+      if (key === 'list') setList(directory.hidden, true)
+      if (key === 'close-list') setList(false, true)
+      if (key === 'prev' || key === 'next')
+        select(
+          list[(list.indexOf(current) + (key === 'prev' ? -1 : 1) + list.length) % list.length],
+          false,
+          action,
+        )
+      if (key === 'play') {
+        playing = !playing
+        if (playing && current === list.at(-1)) select(list[0], true, action)
+        else preview(action)
+      }
+      if (key === 'share') {
+        const url = new URL(location.pathname, location.origin)
+        url.searchParams.set('view', tour ? 'tour' : 'map')
+        if (metro) url.searchParams.set('layer', 'metro')
+        if (tour) url.searchParams.set('trip', trip ? tours.indexOf(trip) : 'all')
+        if (tour && !trip) url.searchParams.set('start', list[0].id)
+        if (category) url.searchParams.set('category', category)
+        if (route.length) url.searchParams.set('route', route.map((p) => p.id).join(','))
+        if (path) url.searchParams.set('mode', path.mode)
+        url.searchParams.set('place', current.id)
+        if (!flat && controller) url.searchParams.set('cam', controller.camera())
+        share(url)
+      }
+      if (key === 'full') setExpanded(!shell.classList.contains('expanded'))
+      if (!controller) return
+      if (playing && ['fit', 'reset', 'measure', 'in', 'out', 'pitch'].includes(key)) {
+        playing = false
+        preview()
+      }
+      if (flat) {
+        controller.change(key)
+        return
+      }
+      if (key === 'theme') {
+        mode = (mode + 1) % 3
+        controller.theme(mode)
+        const [en, ta, symbol] = themes[mode]
+        target.innerHTML = icon(symbol)
+        target.title = t(en, ta)
+      }
+      if (key === 'measure') {
+        measure = !measure
+        start = current
+        target.setAttribute('aria-pressed', String(measure))
+        status.textContent = measure
+          ? t('Select another pin or list item', 'வேறு இடத்தைத் தேர்ந்தெடுக்கவும்')
+          : availability
+        if (!measure) controller.route(trace)
+      }
+      if (['pitch', 'in', 'out', 'reset', 'fit'].includes(key)) controller.change(key)
+    },
+    { signal },
+  )
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
+        if (!directory.hidden) setList(false, true)
+        else if (tour) $('.end-flight').click()
+        else if (shell.classList.contains('expanded')) {
+          setExpanded(false)
+          $('[data-action=map-full]').focus()
+        }
+      }
+    },
+    { signal },
+  )
+  document.addEventListener('visibilitychange', schedule, { signal })
+  signal.addEventListener('abort', () => {
+    clearTimeout(timer)
+    outside.forEach((node) => (node.inert = false))
+  })
+}

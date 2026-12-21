@@ -1,0 +1,51 @@
+Washermanpet|வண்ணாரப்பேட்டை
+Mannadi|மண்ணடி
+High Court|உயர் நீதிமன்றம்
+Chennai Central|சென்னை சென்ட்ரல்
+Government Estate|அரசினர் தோட்டம்
+LIC|எல்.ஐ.சி.
+Thousand Lights|ஆயிரம் விளக்கு
+AG-DMS|ஏ.ஜி. டி.எம்.எஸ்.
+Teynampet|தேனாம்பேட்டை
+Nandanam|நந்தனம்
+Saidapet|சைதாப்பேட்டை
+Little Mount|சின்னமலை
+Guindy|கிண்டி
+Alandur|ஆலந்தூர்
+Nanganallur Road|நங்கநல்லூர் சாலை
+Meenambakkam|மீனம்பாக்கம்
+Chennai International Airport|சென்னை விமான நிலையம்
+Egmore|எழும்பூர்
+Nehru Park|நேரு பூங்கா
+Kilpauk|கீழ்ப்பாக்கம்
+Pachaiyappa's College|பச்சையப்பன் கல்லூரி
+Shenoy Nagar|ஷெனாய் நகர்
+Anna Nagar East|அண்ணா நகர் கிழக்கு
+Anna Nagar Tower|அண்ணா நகர் கோபுரம்
+Thirumangalam|திருமங்கலம்
+Koyambedu|கோயம்பேடு
+CMBT|கோயம்பேடு பேருந்து நிலையம்
+Arumbakkam|அரும்பாக்கம்
+Vadapalani|வடபழனி
+Ashok Nagar|அசோக் நகர்
+Ekkattuthangal|ஈக்காட்டுத்தாங்கல்
+St. Thomas Mount|பரங்கிமலை
+Sir Theagaraya College|சர் தியாகராயா கல்லூரி
+Tondiarpet|தண்டையார்பேட்டை
+New Washermanpet|புது வண்ணாரப்பேட்டை
+Tollgate|சுங்கச்சாவடி
+Kaladipet|காலடிப்பேட்டை
+Tiruvottriyur Theradi|திருவொற்றியூர் தேரடி
+Tiruvottriyur|திருவொற்றியூர்
+Wimco Nagar|விம்கோ நகர்
+Wimco Nagar Depot|விம்கோ நகர் பணிமனை
+Poonamallee Bypass|பூந்தமல்லி புறவழிச்சாலை|Poonamalle Poonamalli|metroArea
+Poonamallee Bus Stand|பூந்தமல்லி பேருந்து நிலையம்|Poonamalle Poonamalli|metroArea
+Poonamallee Government Hospital|பூந்தமல்லி அரசு மருத்துவமனை|Poonamallee Govt Hospital|metroArea
+Karayanchavadi|கரையான்சாவடி|Karayan Chavadi|metroArea
+Kumananchavadi|குமணன்சாவடி|Kumanchavadi|metroArea
+Kattupakkam|காட்டுப்பாக்கம்|Kattu pakkam|metroArea
+Iyyapanthangal|ஐயப்பன்தாங்கல்|Iyappanthangal Iyyappanthangal|metroArea
+Thelliyaragaram|தெள்ளியகரம்|Thelliyagaram|metroArea
+Porur Bypass|போரூர் புறவழிச்சாலை|Porur|metroArea
+Porur Junction|போரூர் சந்திப்பு|Porur|metroArea

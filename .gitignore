@@ -1,0 +1,73 @@
+
+# Dependencies
+node_modules/
+.venv*/
+venv/
+
+# Environment variables
+.env*
+!.env.example
+.npmrc
+
+# Build and release outputs
+dist/
+releases/
+.recovery/
+.vercel/
+.netlify/
+
+# Test outputs
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+coverage/
+
+# Tool caches
+.cache/
+.vite/
+.vite-temp/
+.eslintcache
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+__MACOSX/
+._*
+Thumbs.db
+Desktop.ini
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.pid
+*.bak
+*.orig
+*.rej
+
+# Credentials and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local archives
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+*.7z
+*.rar

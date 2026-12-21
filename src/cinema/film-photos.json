@@ -1,0 +1,29 @@
+{
+  "light": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Light_House1.jpg",
+    "author": "Gowtham Sampath",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2019-05-07",
+    "width": 2320,
+    "height": 1740
+  },
+  "central": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Central_Station_panorama.jpg",
+    "author": "PlaneMad/Wikimedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 2320,
+    "height": 1459
+  },
+  "ripon": {
+    "source": "https://commons.wikimedia.org/wiki/File:Ripon_Building_aerial_view.jpg",
+    "author": "Saiphani02",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-02-12",
+    "width": 2320,
+    "height": 1305
+  }
+}

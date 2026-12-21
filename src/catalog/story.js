@@ -1,0 +1,95 @@
+import frames from '../cinema/film-photos.json' with { type: 'json' }
+import archive from '../../data/old-lighthouse.json' with { type: 'json' }
+import { metroLines, stations } from '../planner/transit.js'
+import { updatesFor } from '../live/events.js'
+import { visits } from './visits.js'
+import { byId, places, sources, gallery, scopes, checked } from './content.js'
+import { bookmark, listing, credit, visited, artwork } from './cards.js'
+import { directions, nearest, escapeHTML as esc } from '../shared/core.js'
+import {
+  t,
+  lang,
+  area,
+  name,
+  category,
+  km,
+  button,
+  icon,
+  link,
+  href,
+  pic,
+  date,
+  closeButton,
+} from '../shared/ui.js'
+
+export function credits() {
+  return `${closeButton()}<div class="pad"><h2 id="modal-title">${t('Sources & credits', 'ஆதாரங்கள்')}</h2>
+ <p>${t('The cover, postcards, page illustrations, Park Town panorama and Burma Bazaar use AI artwork. The surf is synthesized. Photos from Wikimedia Commons are resized, converted to WebP and cropped for display. Derivatives retain the listed licenses.', 'முகப்பு, அஞ்சலட்டைகள், பக்க ஓவியங்கள், பார்க் டவுன் காட்சி, பர்மா பஜார் ஆகியவை செயற்கை நுண்ணறிவு ஓவியங்கள். அலை ஒலி செயற்கையானது. விக்கிமீடியா காமன்ஸ் படங்கள் அளவு மாற்றப்பட்டு வெப்பி வடிவில் வழங்கப்படுகின்றன. மூல உரிமங்கள் பொருந்தும்.')}</p>
+ <p>${t('Building shapes and heights are illustrative. Place coordinates are approximate. Confirm hours, fees and access with each venue. Data checked', 'கட்டடங்களின் வடிவம், உயரம் மற்றும் இடங்களின் அமைவு தோராயமானவை. நேரம், கட்டணம், அனுமதியை உறுதிப்படுத்தவும். தகவல் சரிபார்ப்பு')} ${date(checked)} · Wikidata CC0 · ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap ODbL')}</p>
+ <p>${t('Search and planning run on this device.', 'தேடலும் திட்டமிடலும் இச்சாதனத்தில் இயங்கும்.')}</p>
+ <p>${t('Street estimates', 'சாலைப் பயண மதிப்பீடுகள்')} · ${link('https://docs.overturemaps.org/attribution/', 'Overture Maps · TomTom')} · © OpenStreetMap · ${link('./routes/README.txt', 'ODbL 1.0')} · ${link('./routes/walk.bin', t('Walking data', 'நடைத் தரவு'))} · ${link('./routes/drive.bin', t('Driving data', 'வாகனத் தரவு'))}</p>
+ <h3>${t('City film', 'நகரக் காட்சிகள்')}</h3>
+ <p>${t('Photographs with estimated depth, reconstructed skies and optional dusk grading. Each adaptation retains the source license.', 'ஆழம் கணிக்கப்பட்ட படங்கள், மீளமைக்கப்பட்ட வானம், விருப்பப்படி மாலை ஒளி. ஒவ்வொரு படத்தின் மூல உரிமமும் தொடர்கிறது.')}</p>
+ ${Object.entries(frames)
+   .map(([id, photo]) => `<p>${name(byId.get(id))} · ${credit({ photo })}</p>`)
+   .join('')}
+ <h3>${t('Archive & gallery', 'ஆவணங்களும் படங்களும்')}</h3>
+ <p>${t('Old lighthouse', 'பழைய கலங்கரை விளக்கம்')} · ${credit({ photo: archive })}</p><p>1914 · ${link('https://commons.wikimedia.org/wiki/File:Madras_1914.jpg', 'Wagner &amp; Debes')} · ${t('Public domain', 'பொதுக் களம்')} · ${link('./routes/madras.bin', t('Comparison data', 'ஒப்பீட்டுத் தரவு'))}</p>
+ <p>1905 · ${link('https://commons.wikimedia.org/wiki/File:The_Central_Station,_Chennai.jpeg', 'India Illustrated')} · ${t('Public domain', 'பொதுக் களம்')} · <span lang="en">Courtesy of Special Collections, University of Houston Libraries.</span></p>${gallery.map((p) => `<p>${name(p)} · ${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</p>`).join('')}</div>`
+}
+function connections(p) {
+  if (!p.line) {
+    const closest = nearest(p.coordinates, stations)[0]
+    if (closest.km > 2) return ''
+    return `<h3>${t('Nearest mapped Metro · straight line', 'அருகிலுள்ள மெட்ரோ · நேர்கோட்டுத் தொலைவு')}</h3>
+      ${listing(closest.p, t(...closest.p.line) + ' · ' + km(closest.km))}`
+  }
+  return `<section class="station-lines"><h3>${t('Next stations', 'அடுத்த நிலையங்கள்')}</h3>
+    ${metroLines
+      .filter(({ stops }) => stops.includes(p))
+      .map(({ stops, color, label }) => {
+        const index = stops.indexOf(p)
+        return `<div style="--route-color:${color}"><strong>${t(...label)}</strong>
+        ${[-1, 1]
+          .map((direction) => {
+            const next = stops[index + direction]
+            if (!next) return ''
+            const end = area(direction === 1 ? stops.at(-1) : stops[0])
+            return `<button data-story="${next.id}"><span>${area(next)}
+          <small>${t('Towards ' + end, end + ' நோக்கி')}</small></span>${icon('ArrowRight', 17)}</button>`
+          })
+          .join('')}</div>`
+      })
+      .join('')}
+    ${link(sources.metro, t('CMRL journey planner', 'மெட்ரோ பயணத் திட்டம்'))}
+  </section>`
+}
+export function story(p, day) {
+  const info = p[lang],
+    visit = visits[p.id]
+  const near = nearest(
+    p.coordinates,
+    places.filter((other) => other.id !== p.id && !other.line),
+  ).slice(0, 3)
+  return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')}">${pic(p, true, true)}${p.photo.artificial ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
+ <div class="pad"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
+ <p>${esc(info.story)}</p>
+
+ <div class="row">${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', '&amp;place=' + p.id)}
+ <button class="outline" data-add="${p.id}">${icon('Plus', 17)} ${t('Day', 'நாள்')} ${day + 1}</button>${bookmark(p)}
+ ${button('visited', t('Visited', 'பார்த்தேன்'), 'Check', 'round', `aria-pressed="${visited.has(p.id)}" data-id="${p.id}"`)}
+ ${button('share', t('Share place', 'பகிர்'), 'Share2', 'round', `data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''}`)}</div><div role="status" id="feedback"></div>
+ <div class="row refs">${link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
+ ${link(p.url, p.line ? t('Station & entrances', 'நிலையமும் நுழைவாயில்களும்') : t('Reference', 'ஆதாரம்'))}
+ ${p.q ? link('https://www.wikidata.org/wiki/' + p.q, 'Wikidata') : ''}</div>
+ ${visit ? link(visit, t('Check with the venue', 'நிர்வாகத்தை அணுகுக')) : ''}
+ ${p.line ? `<small>${t('Network and entrances mapped', 'வழித்தடம் மற்றும் நுழைவாயில் பதிவு')} · ${date(checked)}</small>` + updatesFor('metro') : updatesFor('story', [p.id])}
+ <small>${t('Approximate pin. Confirm access and hours locally.', 'தோராயமான இடம். அனுமதி மற்றும் நேரத்தை உறுதி செய்யவும்.')}</small>
+ ${p.photo ? `<figcaption>${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</figcaption>` : ''}
+ ${connections(p)}
+ <h3>${t('Closest places · straight line', 'அருகிலுள்ள இடங்கள் · நேர்கோட்டுத் தொலைவு')}</h3>
+ ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`
+}
+export function photoView(p, index, total) {
+  return `${closeButton()}<img class="full" alt="${esc(p[lang].alt || p[lang].name)}" src="${p.photo.file || './images/places/atlas-' + p.id + '.webp'}" ><div class="photo-bar">${button('back-photo', t('Previous image', 'முந்தைய படம்'), 'ArrowLeft')}<div id="caption"><button class="inline" ${p.lightIndex !== undefined ? `data-light-story="${p.lightIndex}"` : ''} data-story="${p.id}">${index + 1} / ${total} · ${name(p)} ${icon('ArrowUpRight', 16)}</button><figcaption>${credit(p)}</figcaption></div>${button('next-photo', t('Next image', 'அடுத்த படம்'), 'ArrowRight')}</div>`
+}

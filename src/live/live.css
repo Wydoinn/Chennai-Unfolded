@@ -1,0 +1,140 @@
+.transport-links {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.live-panels > *,
+.bulletins > *,
+[data-city],
+[data-city] article > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bulletins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 5vw;
+  margin-top: 44px;
+}
+.bulletins h2,
+#schedule h2 {
+  font-size: clamp(28px, 3vw, 52px);
+  margin: 0 0 12px;
+}
+.city-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+.city-filters input,
+.city-filters select {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-height: 46px;
+  min-width: 0;
+  max-width: 100%;
+}
+.city-filters [type='search'] {
+  flex: 1 1 260px;
+}
+.city-filters select {
+  text-overflow: ellipsis;
+}
+.feed-check,
+.city-source small {
+  display: block;
+  font: 400 13px/1.55 var(--sans);
+  color: var(--soft);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.city-source small.stale {
+  color: var(--accent);
+  font-weight: 600;
+}
+.city-source .inline,
+[data-city] .inline {
+  font: 550 14px/1.45 var(--sans);
+  margin-right: 10px;
+  text-align: left;
+  min-height: 34px;
+}
+.city-source {
+  margin: 4px 0;
+}
+.event-time {
+  font-size: 15px;
+  margin-top: 6px;
+  font-weight: 550;
+}
+.event-time span {
+  color: var(--soft);
+  font-weight: 400;
+}
+.event-row .row {
+  gap: 14px;
+  align-items: flex-end;
+  flex-direction: column;
+}
+[data-city] .event-row h3 {
+  line-height: 1.28;
+}
+.bulletin,
+.city-item {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.bulletin:first-child {
+  margin-top: 16px;
+}
+.bulletin p,
+.city-item p:not(.eyebrow) {
+  font: 400 15px/1.5 var(--sans);
+  margin: 4px 0;
+}
+.city-item h3 {
+  font-size: 19px;
+  margin-top: 8px;
+}
+.related-events {
+  margin-block: 24px;
+}
+.related-events > h3 {
+  margin-bottom: 14px;
+}
+.publisher-list,
+.bulletin + details,
+[data-city] details {
+  margin: 14px 0;
+  font-size: 15px;
+}
+.publisher-list summary,
+[data-city] summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+}
+.publisher-list .row {
+  margin: 12px 0;
+}
+.guide > [data-city] {
+  grid-column: 1/-1;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+[data-city]:empty {
+  display: none;
+}
+@media (max-width: 840px) {
+  .bulletins {
+    grid-template-columns: 1fr;
+  }
+  .event-row .row {
+    flex-direction: row;
+    align-items: center;
+  }
+}

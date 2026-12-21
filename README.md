@@ -1,0 +1,82 @@
+# Chennai Unfolded · விரியும் சென்னை
+
+Explore Chennai in English and Tamil. Browse landmarks, follow neighbourhood walks, compare old and modern maps, build a trip and find events with links to their publishers.
+
+![Illustrated fishing boat and Chennai waterfront](public/images/art/marina-small.webp)
+
+The guide includes a local place catalog, photographs, maps, route graphs and video fallbacks. A Node.js server refreshes programmes, civic notices and visitor information. No database, API key or scheduled rebuild is required.
+
+## Run locally
+
+Use Node.js 26 and npm. The [version file](.nvmrc) selects the tested Node major for compatible version managers. From the project directory, run
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the address printed by Vite, usually [localhost on port 5173](http://127.0.0.1:5173/). No environment file is required. Dev mode loads the city feeds on demand.
+
+## Build and serve
+
+```sh
+npm ci --include=dev
+npm run check
+npm start
+```
+
+Open the [home page](http://127.0.0.1:4173/) or [Live](http://127.0.0.1:4173/?view=live). The production server listens on port 4173 on all interfaces by default. Set `HOST=127.0.0.1` for local-only access.
+
+**For a public deployment**, follow the [production guide](docs/PRODUCTION.md). It covers the release files, public URL, persistent cache, provider settings, health checks and rollback. A static copy of `dist/` alone cannot run the publisher scheduler.
+
+## Using the guide
+
+| View | Features |
+| --- | --- |
+| Home | Animated waterfront, landmark film, neighbourhood postcards and guided flyovers |
+| Discover and map | Bilingual search, landmark stories, station information and a low-power local map |
+| Time Travel | Archival photographs and an interactive historic street comparison |
+| Plan | Seven days of five stops each, walking and driving estimates, Metro connections and shareable previews |
+| Live | Chennai time, weather, air quality, transport news, access notices and events filtered by date, type or venue |
+
+The [city update service](docs/CITY_UPDATES.md) uses Asia/Kolkata dates, displays source links and marks older information during outages. Event titles retain their original language when a translation is unavailable. Check with the organizer before travelling.
+
+Plans, language, bookmarks and viewing preferences stay in browser storage. Shared links can include selected places and itinerary stops. Map tiles and environmental estimates use external services. See [data sources](docs/DATA_SOURCES.md) for details.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Build the site in `dist/` |
+| `npm start` | Serve the build and run scheduled publisher checks |
+| `npm run lint` | Check JavaScript with ESLint |
+| `npm run format` | Format application, API, script and test code in place |
+| `npm test` | Run deterministic unit and repository checks |
+| `npm run check` | Run lint, tests, asset verification, build and a production HTTP smoke test |
+| `npm run qa` | Run the browser suites against the existing default build, starting a temporary local server |
+| `npm run clean` | Remove build output, local caches, reports and temporary metadata |
+
+For a source-only directory, stop local servers, save any reports or staged imports you need and run `npm run clean -- --fresh`. This also removes `node_modules/`. Restore dependencies with `npm ci`. Keep a production cache outside the checkout.
+
+## Verify in browsers
+
+After `npm run check`, install the browser engines and run the full suite.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run qa
+```
+
+See the [release checklist](docs/REVIEW.md) for browser coverage, individual checks and optional profiling.
+
+## Project guide
+
+- [Architecture](docs/ARCHITECTURE.md) describes the browser views, API, caching and offline support.
+- [Publisher inventory](docs/CITY_UPDATES.md) lists sources, refresh intervals, expiry rules and coverage limits.
+- [Data and attribution](docs/DATA_SOURCES.md) records catalog inputs, map data and maintenance procedures.
+- [Artwork and media](docs/ARTWORK.md) explains how to regenerate the optional visual assets.
+
+## Distribution
+
+This source distribution does not specify a license for the original application code. The package is marked private to prevent accidental npm publication. Review the separate [third-party notices and credits](docs/DATA_SOURCES.md#distribution-notices) before redistribution. Preserve the attribution files and in-app credits.

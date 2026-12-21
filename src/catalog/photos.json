@@ -1,0 +1,74 @@
+{
+  "ripon": {
+    "source": "https://commons.wikimedia.org/wiki/File:Ripon_Building-2-central-chennai-India.jpg",
+    "date": "2026-01-23",
+    "author": "Yercaud-elango",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "width": 1200,
+    "height": 540
+  },
+  "victoria": {
+    "source": "https://commons.wikimedia.org/wiki/File:Victoria_Public_Hall-4-central-chennai-India.jpg",
+    "date": "2026-01-23",
+    "author": "Yercaud-elango",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "width": 960,
+    "height": 720
+  },
+  "fort": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai-Fort_St._George-The_Exchange_Building-WUS01575.jpg",
+    "date": "2025-02-19",
+    "author": "Rainer Halama",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960,
+    "height": 1440
+  },
+  "museum": {
+    "source": "https://commons.wikimedia.org/wiki/File:Government_Museum_Chennai_on_6th_June_2026.jpg",
+    "date": "2026-06-10",
+    "author": "Alnitak-Alnilam-Mintaka",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 900,
+    "height": 1600
+  },
+  "valluvar": {
+    "source": "https://commons.wikimedia.org/wiki/File:Valluvar_Kottam-7-Nungambakkam-chennai-India.jpg",
+    "date": "2026-01-23",
+    "author": "Yercaud-elango",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "width": 960,
+    "height": 720
+  },
+  "library": {
+    "source": "https://commons.wikimedia.org/wiki/File:Anna_Centenary_Library_2026-entrance-large_book-multi_lingual-Thiruk_kural.jpg",
+    "date": "2026-09-20",
+    "author": "Info-farmer",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 1200,
+    "height": 904
+  },
+  "bridge": {
+    "source": "https://commons.wikimedia.org/wiki/File:Broken_Bridge_-_Adyar_River.jpg",
+    "date": "2025-09-27",
+    "author": "Shivashanky",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "width": 960,
+    "height": 720
+  },
+  "kovalam": {
+    "source": "https://commons.wikimedia.org/wiki/File:2026_Chennai-Kovalam_beach.jpg",
+    "date": "2026-09-20",
+    "author": "Info-farmer",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "width": 1200,
+    "height": 904
+  }
+}

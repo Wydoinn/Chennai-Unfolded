@@ -1,0 +1,1992 @@
+{
+  "version": 1,
+  "checked": "2026-12-12",
+  "places": [
+    {
+      "id": "ripon",
+      "category": "heritage",
+      "coordinates": [
+        80.2716,
+        13.0817
+      ],
+      "q": "Q3521669",
+      "title": "Ripon Building",
+      "en": "",
+      "ta": "",
+      "area": "Park Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "victoria",
+      "category": "heritage",
+      "coordinates": [
+        80.2726,
+        13.0819
+      ],
+      "q": "Q7926978",
+      "title": "Victoria Public Hall",
+      "en": "",
+      "ta": "",
+      "area": "Park Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "fort",
+      "category": "heritage",
+      "coordinates": [
+        80.287544,
+        13.080695
+      ],
+      "q": "Q97481094",
+      "title": "Fort St. George Museum",
+      "en": "",
+      "ta": "",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "museum",
+      "category": "culture",
+      "coordinates": [
+        80.257289,
+        13.07065
+      ],
+      "q": "Q3536763",
+      "title": "Government Museum, Chennai",
+      "en": "",
+      "ta": "",
+      "area": "Egmore",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "valluvar",
+      "category": "culture",
+      "coordinates": [
+        80.241667,
+        13.054444
+      ],
+      "q": "Q2509435",
+      "title": "Valluvar Kottam",
+      "en": "",
+      "ta": "",
+      "area": "Nungambakkam",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "library",
+      "category": "culture",
+      "coordinates": [
+        80.2391,
+        13.0175
+      ],
+      "q": "Q4766909",
+      "title": "Anna Centenary Library",
+      "en": "",
+      "ta": "",
+      "area": "Kotturpuram",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "bridge",
+      "category": "coast",
+      "coordinates": [
+        80.2759,
+        13.0125
+      ],
+      "q": "Q4973513",
+      "title": "Broken Bridge, Chennai",
+      "en": "",
+      "ta": "",
+      "area": "Adyar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "kovalam",
+      "category": "coast",
+      "coordinates": [
+        80.250861,
+        12.787333
+      ],
+      "q": "Q4991956",
+      "title": "Covelong",
+      "en": "",
+      "ta": "",
+      "area": "Kovalam",
+      "aliases": "Covelong",
+      "scope": "coastal"
+    },
+    {
+      "id": "marina",
+      "category": "coast",
+      "coordinates": [
+        80.28368,
+        13.05418
+      ],
+      "q": "Q673659",
+      "title": "Marina Beach",
+      "en": "Marina Beach",
+      "ta": "மெரினா கடற்கரை",
+      "area": "Marina",
+      "aliases": "Merina",
+      "scope": "city"
+    },
+    {
+      "id": "central",
+      "category": "transit",
+      "coordinates": [
+        80.274856,
+        13.084761
+      ],
+      "q": "Q257382",
+      "title": "Chennai Central railway station",
+      "en": "Chennai Central",
+      "ta": "சென்னை சென்ட்ரல்",
+      "area": "Park Town",
+      "aliases": "MGR Central Madras Central",
+      "scope": "city"
+    },
+    {
+      "id": "kapali",
+      "category": "heritage",
+      "coordinates": [
+        80.269722,
+        13.033889
+      ],
+      "q": "Q1587164",
+      "title": "Kapaleeshwarar Temple",
+      "en": "Kapaleeshwarar Temple",
+      "ta": "கபாலீசுவரர் கோயில்",
+      "area": "Mylapore",
+      "aliases": "Kapaleeswarar Kapali Kovil",
+      "scope": "city"
+    },
+    {
+      "id": "light",
+      "category": "coast",
+      "coordinates": [
+        80.2795,
+        13.0396
+      ],
+      "q": "Q111728267",
+      "title": "Chennai Lighthouse",
+      "en": "Chennai Lighthouse",
+      "ta": "சென்னை கலங்கரை விளக்கம்",
+      "area": "Marina",
+      "aliases": "Madras light house",
+      "scope": "city"
+    },
+    {
+      "id": "santhome",
+      "category": "heritage",
+      "coordinates": [
+        80.277831,
+        13.0336
+      ],
+      "q": "Q733577",
+      "title": "St. Thomas Cathedral Basilica, Chennai",
+      "en": "San Thome Basilica",
+      "ta": "சாந்தோம் பேராலயம்",
+      "area": "Santhome",
+      "aliases": "Santhome Cathedral",
+      "scope": "city"
+    },
+    {
+      "id": "elliot",
+      "category": "coast",
+      "coordinates": [
+        80.272411,
+        12.999529
+      ],
+      "q": "Q4455449",
+      "title": "Edward Elliot's Beach",
+      "en": "Elliot’s Beach",
+      "ta": "எலியட்ஸ் கடற்கரை",
+      "area": "Besant Nagar",
+      "aliases": "Bessie Besant Nagar Beach",
+      "scope": "city"
+    },
+    {
+      "id": "schmidt",
+      "category": "coast",
+      "coordinates": [
+        80.272159,
+        12.999443
+      ],
+      "q": "Q6372233",
+      "title": "Kaj Schmidt Memorial",
+      "en": "Karl Schmidt Memorial",
+      "ta": "கார்ல் ஷ்மிட் நினைவிடம்",
+      "area": "Besant Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "ashta",
+      "category": "heritage",
+      "coordinates": [
+        80.2706,
+        12.9925
+      ],
+      "q": "Q4805940",
+      "title": "Ashtalakshmi Temple, Chennai",
+      "en": "Ashtalakshmi Temple",
+      "ta": "அஷ்டலட்சுமி கோயில்",
+      "area": "Besant Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "marundeeswarar",
+      "category": "heritage",
+      "coordinates": [
+        80.261389,
+        12.985556
+      ],
+      "q": "Q6777963",
+      "title": "Marundeeswarar Temple",
+      "en": "Marundeeswarar Temple",
+      "ta": "மருந்தீசுவரர் கோயில்",
+      "area": "Thiruvanmiyur",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "partha",
+      "category": "heritage",
+      "coordinates": [
+        80.27675,
+        13.05395
+      ],
+      "q": "Q3522649",
+      "title": "Parthasarathy Temple, Chennai",
+      "en": "Parthasarathy Temple",
+      "ta": "பார்த்தசாரதி கோயில்",
+      "area": "Triplicane",
+      "aliases": "Thiruvallikeni",
+      "scope": "city"
+    },
+    {
+      "id": "vadapalani",
+      "category": "heritage",
+      "coordinates": [
+        80.2136,
+        13.0527
+      ],
+      "q": "Q16902435",
+      "title": "Vadapalani Andavar Temple",
+      "en": "Vadapalani Murugan Temple",
+      "ta": "வடபழனி ஆண்டவர் கோயில்",
+      "area": "Vadapalani",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "thousand",
+      "category": "heritage",
+      "coordinates": [
+        80.255,
+        13.055
+      ],
+      "q": "Q3535254",
+      "title": "Thousand Lights Mosque",
+      "en": "Thousand Lights Mosque",
+      "ta": "ஆயிரம் விளக்கு மசூதி",
+      "area": "Thousand Lights",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "armenian",
+      "category": "heritage",
+      "coordinates": [
+        80.2873,
+        13.0891
+      ],
+      "q": "Q4504905",
+      "title": "Armenian Church, Chennai",
+      "en": "Armenian Church",
+      "ta": "ஆர்மேனிய தேவாலயம்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "mary",
+      "category": "heritage",
+      "coordinates": [
+        80.2866,
+        13.0787
+      ],
+      "q": "Q3595679",
+      "title": "St. Mary's Church, Chennai",
+      "en": "St Mary’s Church",
+      "ta": "புனித மேரி தேவாலயம்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "highcourt",
+      "category": "heritage",
+      "coordinates": [
+        80.28812,
+        13.08778
+      ],
+      "q": "Q502531",
+      "title": "Madras High Court",
+      "en": "Madras High Court",
+      "ta": "சென்னை உயர் நீதிமன்றம்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "station-egmore",
+      "category": "transit",
+      "coordinates": [
+        80.260193,
+        13.077678
+      ],
+      "q": "Q3536643",
+      "title": "Chennai Egmore railway station",
+      "en": "Egmore Railway Station",
+      "ta": "எழும்பூர் ரயில் நிலையம்",
+      "area": "Egmore",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "university",
+      "category": "culture",
+      "coordinates": [
+        80.282634,
+        13.065924
+      ],
+      "q": "Q1364464",
+      "title": "University of Madras",
+      "en": "University of Madras",
+      "ta": "சென்னைப் பல்கலைக்கழகம்",
+      "area": "Chepauk",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "senate",
+      "category": "heritage",
+      "coordinates": [
+        80.282909,
+        13.065082
+      ],
+      "q": "Q7450007",
+      "title": "Senate House (University of Madras)",
+      "en": "Senate House",
+      "ta": "செனட் மாளிகை",
+      "area": "Chepauk",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "palace",
+      "category": "heritage",
+      "coordinates": [
+        80.281713,
+        13.063363
+      ],
+      "q": "Q5091701",
+      "title": "Chepauk Palace",
+      "en": "Chepauk Palace",
+      "ta": "சேப்பாக்கம் அரண்மனை",
+      "area": "Chepauk",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "stadium",
+      "category": "culture",
+      "coordinates": [
+        80.279444,
+        13.062778
+      ],
+      "q": "Q1188061",
+      "title": "M. A. Chidambaram Stadium",
+      "en": "M. A. Chidambaram Stadium",
+      "ta": "எம். ஏ. சிதம்பரம் அரங்கம்",
+      "area": "Chepauk",
+      "aliases": "Cricket",
+      "scope": "city"
+    },
+    {
+      "id": "presidency",
+      "category": "culture",
+      "coordinates": [
+        80.28212,
+        13.06007
+      ],
+      "q": "Q3276757",
+      "title": "Presidency College, Chennai",
+      "en": "Presidency College",
+      "ta": "மாநிலக் கல்லூரி",
+      "area": "Chepauk",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "vivekananda",
+      "category": "culture",
+      "coordinates": [
+        80.2803,
+        13.0492
+      ],
+      "q": "Q3350092",
+      "title": "Vivekanandar Illam",
+      "en": "Vivekanandar Illam",
+      "ta": "விவேகானந்தர் இல்லம்",
+      "area": "Marina",
+      "aliases": "Ice House",
+      "scope": "city"
+    },
+    {
+      "id": "anna",
+      "category": "heritage",
+      "coordinates": [
+        80.2844,
+        13.0656
+      ],
+      "q": "Q4767341",
+      "title": "Anna Memorial",
+      "en": "Anna Memorial",
+      "ta": "அண்ணா நினைவிடம்",
+      "area": "Marina",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "mgr",
+      "category": "heritage",
+      "coordinates": [
+        80.285,
+        13.064167
+      ],
+      "q": "Q6715769",
+      "title": "M.G.R. and Amma Memorial",
+      "en": "MGR Memorial",
+      "ta": "எம்.ஜி.ஆர். நினைவிடம்",
+      "area": "Marina",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "war",
+      "category": "heritage",
+      "coordinates": [
+        80.2856,
+        13.0733
+      ],
+      "q": "Q7927570",
+      "title": "Victory War Memorial",
+      "en": "Victory War Memorial",
+      "ta": "வெற்றி நினைவுச் சின்னம்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "gallery",
+      "category": "culture",
+      "coordinates": [
+        80.255833,
+        13.069444
+      ],
+      "q": "Q7753143",
+      "title": "National Art Gallery, Chennai",
+      "en": "National Art Gallery",
+      "ta": "தேசியக் கலைக்கூடம்",
+      "area": "Egmore",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "connemara",
+      "category": "culture",
+      "coordinates": [
+        80.256667,
+        13.070556
+      ],
+      "q": "Q5161767",
+      "title": "Connemara Public Library",
+      "en": "Connemara Public Library",
+      "ta": "கன்னிமாரா பொது நூலகம்",
+      "area": "Egmore",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "rail-museum",
+      "category": "culture",
+      "coordinates": [
+        80.2075,
+        13.100278
+      ],
+      "q": "Q7309131",
+      "title": "Chennai Rail Museum",
+      "en": "Chennai Rail Museum",
+      "ta": "சென்னை ரயில் அருங்காட்சியகம்",
+      "area": "Perambur",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "planetarium",
+      "category": "culture",
+      "coordinates": [
+        80.2437,
+        13.012
+      ],
+      "q": "Q4916535",
+      "title": "Birla Planetarium, Chennai",
+      "en": "Birla Planetarium",
+      "ta": "பிர்லா கோளரங்கம்",
+      "area": "Kotturpuram",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "music",
+      "category": "culture",
+      "coordinates": [
+        80.259494,
+        13.045878
+      ],
+      "q": "Q10981461",
+      "title": "Madras Music Academy",
+      "en": "The Music Academy",
+      "ta": "சங்கீத வித்வத் சபை",
+      "area": "Royapettah",
+      "aliases": "Carnatic",
+      "scope": "city"
+    },
+    {
+      "id": "dance",
+      "category": "culture",
+      "coordinates": [
+        80.265,
+        12.9881
+      ],
+      "q": "Q1431414",
+      "title": "Kalakshetra Foundation",
+      "en": "Kalakshetra",
+      "ta": "கலாக்ஷேத்ரா",
+      "area": "Thiruvanmiyur",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "artists",
+      "category": "culture",
+      "coordinates": [
+        80.251944,
+        12.922222
+      ],
+      "q": "Q5104278",
+      "title": "Cholamandal Artists' Village",
+      "en": "Cholamandal Artists’ Village",
+      "ta": "சோழமண்டல ஓவியர்கள் கிராமம்",
+      "area": "Injambakkam",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "dakshina",
+      "category": "culture",
+      "coordinates": [
+        80.241989,
+        12.822995
+      ],
+      "q": "Q5210095",
+      "title": "DakshinaChitra",
+      "en": "DakshinaChitra",
+      "ta": "தட்சிணசித்ரா",
+      "area": "Muttukadu",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "adyar",
+      "category": "nature",
+      "coordinates": [
+        80.27028,
+        13.01016
+      ],
+      "q": "Q17070077",
+      "title": "Theosophical Society Adyar",
+      "en": "Theosophical Society",
+      "ta": "பிரம்மஞான சபை",
+      "area": "Adyar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "guindy",
+      "category": "nature",
+      "coordinates": [
+        80.23079,
+        13.00259
+      ],
+      "q": "Q648548",
+      "title": "Guindy National Park",
+      "en": "Guindy National Park",
+      "ta": "கிண்டி தேசியப் பூங்கா",
+      "area": "Guindy",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "snake",
+      "category": "nature",
+      "coordinates": [
+        80.225945,
+        13.006899
+      ],
+      "q": "Q5091461",
+      "title": "Chennai Snake Park",
+      "en": "Chennai Snake Park",
+      "ta": "சென்னை பாம்புப் பூங்கா",
+      "area": "Guindy",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "iit",
+      "category": "culture",
+      "coordinates": [
+        80.233889,
+        12.991667
+      ],
+      "q": "Q858662",
+      "title": "IIT Madras",
+      "en": "IIT Madras",
+      "ta": "இந்தியத் தொழில்நுட்பக் கழகம் சென்னை",
+      "area": "Guindy",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "anna-uni",
+      "category": "culture",
+      "coordinates": [
+        80.236362,
+        13.01268
+      ],
+      "q": "Q165053",
+      "title": "Anna University",
+      "en": "Anna University",
+      "ta": "அண்ணா பல்கலைக்கழகம்",
+      "area": "Guindy",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "semmozhi",
+      "category": "nature",
+      "coordinates": [
+        80.25104,
+        13.05238
+      ],
+      "q": "Q12068695",
+      "title": "Semmozhi Poonga",
+      "en": "Semmozhi Poonga",
+      "ta": "செம்மொழிப் பூங்கா",
+      "area": "Teynampet",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "tol",
+      "category": "nature",
+      "coordinates": [
+        80.265004,
+        13.020241
+      ],
+      "q": "Q7786692",
+      "title": "Tholkappia Poonga",
+      "en": "Tholkappia Poonga",
+      "ta": "தொல்காப்பியப் பூங்கா",
+      "area": "Adyar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "tower",
+      "category": "nature",
+      "coordinates": [
+        80.214722,
+        13.086111
+      ],
+      "q": "Q4767371",
+      "title": "Anna Nagar Tower Park",
+      "en": "Anna Nagar Tower Park",
+      "ta": "அண்ணா நகர் கோபுரப் பூங்கா",
+      "area": "Anna Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "panagal",
+      "category": "nature",
+      "coordinates": [
+        80.2331,
+        13.0413
+      ],
+      "q": "Q7129811",
+      "title": "Panagal Park",
+      "en": "Panagal Park",
+      "ta": "பனகல் பூங்கா",
+      "area": "T. Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "natesan",
+      "category": "nature",
+      "coordinates": [
+        80.236111,
+        13.0375
+      ],
+      "q": "Q6968765",
+      "title": "Natesan Park",
+      "en": "Natesan Park",
+      "ta": "நடேசன் பூங்கா",
+      "area": "T. Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "chetpet",
+      "category": "nature",
+      "coordinates": [
+        80.24238,
+        13.07412
+      ],
+      "q": "Q5094189",
+      "title": "Chetpet Lake",
+      "en": "Chetpet Lake",
+      "ta": "சேத்துப்பட்டு ஏரி",
+      "area": "Chetpet",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "pallikaranai",
+      "category": "nature",
+      "coordinates": [
+        80.2153,
+        12.9377
+      ],
+      "q": "Q7127876",
+      "title": "Pallikaranai Marsh",
+      "en": "Pallikaranai Marsh",
+      "ta": "பள்ளிக்கரணை சதுப்புநிலம்",
+      "area": "Pallikaranai",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "porur",
+      "category": "nature",
+      "coordinates": [
+        80.15065,
+        13.034223
+      ],
+      "q": "Q5185746",
+      "title": "Porur Lake",
+      "en": "Porur Lake",
+      "ta": "போரூர் ஏரி",
+      "area": "Porur",
+      "aliases": "",
+      "scope": "metroArea"
+    },
+    {
+      "id": "puzhal",
+      "category": "nature",
+      "coordinates": [
+        80.171528,
+        13.166667
+      ],
+      "q": "Q1340242",
+      "title": "Puzhal Lake",
+      "en": "Puzhal Lake",
+      "ta": "புழல் ஏரி",
+      "area": "Puzhal",
+      "aliases": "",
+      "scope": "metroArea"
+    },
+    {
+      "id": "zoo",
+      "category": "nature",
+      "coordinates": [
+        80.0953,
+        12.885
+      ],
+      "q": "Q647587",
+      "title": "Arignar Anna Zoological Park",
+      "en": "Vandalur Zoo",
+      "ta": "வண்டலூர் உயிரியல் பூங்கா",
+      "area": "Vandalur",
+      "aliases": "Arignar Anna",
+      "scope": "metroArea"
+    },
+    {
+      "id": "croc",
+      "category": "nature",
+      "coordinates": [
+        80.240107,
+        12.743875
+      ],
+      "q": "Q3043083",
+      "title": "Madras Crocodile Bank Trust",
+      "en": "Madras Crocodile Bank",
+      "ta": "மெட்ராஸ் முதலைப் பண்ணை",
+      "area": "East Coast Road",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "beach-muttukadu",
+      "category": "coast",
+      "coordinates": [
+        80.24192,
+        12.805809
+      ],
+      "q": "Q6944128",
+      "title": "Muttukadu boat house",
+      "en": "Muttukadu Boat House",
+      "ta": "முட்டுக்காடு படகுத் துறை",
+      "area": "Muttukadu",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "ranganathan",
+      "category": "markets",
+      "coordinates": [
+        80.22931,
+        13.0371
+      ],
+      "q": "Q11461692",
+      "title": "Ranganathan Street",
+      "en": "Ranganathan Street",
+      "ta": "ரங்கநாதன் தெரு",
+      "area": "T. Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "pondy",
+      "category": "markets",
+      "coordinates": [
+        80.239969,
+        13.040431
+      ],
+      "q": "Q7227753",
+      "title": "Pondy Bazaar",
+      "en": "Pondy Bazaar",
+      "ta": "பாண்டி பஜார்",
+      "area": "T. Nagar",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "spencer",
+      "category": "markets",
+      "coordinates": [
+        80.2611,
+        13.0613
+      ],
+      "q": "Q3493024",
+      "title": "Spencer Plaza",
+      "en": "Spencer Plaza",
+      "ta": "ஸ்பென்சர் பிளாசா",
+      "area": "Anna Salai",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "express",
+      "category": "markets",
+      "coordinates": [
+        80.264153,
+        13.058606
+      ],
+      "q": "Q5421659",
+      "title": "Express Avenue",
+      "en": "Express Avenue",
+      "ta": "எக்ஸ்பிரஸ் அவென்யூ",
+      "area": "Royapettah",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "burma",
+      "category": "markets",
+      "coordinates": [
+        80.290044,
+        13.089772
+      ],
+      "q": "Q4999328",
+      "title": "Burma Bazaar",
+      "en": "Burma Bazaar",
+      "ta": "பர்மா பஜார்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "chennai-beach",
+      "category": "transit",
+      "coordinates": [
+        80.291601,
+        13.09034
+      ],
+      "q": "Q3532688",
+      "title": "Chennai Beach railway station",
+      "en": "Chennai Beach Station",
+      "ta": "சென்னை கடற்கரை ரயில் நிலையம்",
+      "area": "George Town",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "tambaram",
+      "category": "transit",
+      "coordinates": [
+        80.119157,
+        12.926036
+      ],
+      "q": "Q7681017",
+      "title": "Tambaram railway station",
+      "en": "Tambaram Station",
+      "ta": "தாம்பரம் ரயில் நிலையம்",
+      "area": "Tambaram",
+      "aliases": "",
+      "scope": "metroArea"
+    },
+    {
+      "id": "airport",
+      "category": "transit",
+      "coordinates": [
+        80.163611,
+        12.982222
+      ],
+      "q": "Q502670",
+      "title": "Chennai International Airport",
+      "en": "Chennai Airport",
+      "ta": "சென்னை விமான நிலையம்",
+      "area": "Meenambakkam",
+      "aliases": "MAA",
+      "scope": "metroArea"
+    },
+    {
+      "id": "bus",
+      "category": "transit",
+      "coordinates": [
+        80.20566,
+        13.06745
+      ],
+      "q": "Q3522609",
+      "title": "Chennai Mofussil Bus Terminus",
+      "en": "CMBT",
+      "ta": "கோயம்பேடு பேருந்து நிலையம்",
+      "area": "Koyambedu",
+      "aliases": "",
+      "scope": "city"
+    },
+    {
+      "id": "mount",
+      "category": "heritage",
+      "coordinates": [
+        80.193306,
+        13.005056
+      ],
+      "q": "Q217341",
+      "title": "St. Thomas Mount",
+      "en": "St Thomas Mount",
+      "ta": "பரங்கிமலை",
+      "area": "St Thomas Mount",
+      "aliases": "Parangimalai",
+      "scope": "metroArea"
+    },
+    {
+      "id": "beach",
+      "category": "coast",
+      "coordinates": [
+        80.25276,
+        12.91307
+      ],
+      "q": "Q5579191",
+      "title": "Golden Beach, Chennai",
+      "en": "Golden Beach",
+      "ta": "தங்கக் கடற்கரை",
+      "area": "East Coast Road",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "shore",
+      "category": "heritage",
+      "coordinates": [
+        80.198611,
+        12.616389
+      ],
+      "q": "Q1144279",
+      "title": "Shore Temple",
+      "en": "Shore Temple",
+      "ta": "கடற்கரைக் கோயில்",
+      "area": "Mamallapuram",
+      "aliases": "Mahabalipuram",
+      "scope": "coastal"
+    },
+    {
+      "id": "rathas",
+      "category": "heritage",
+      "coordinates": [
+        80.18958,
+        12.6088
+      ],
+      "q": "Q2445615",
+      "title": "Pancha Rathas",
+      "en": "Pancha Rathas",
+      "ta": "பஞ்ச ரதங்கள்",
+      "area": "Mamallapuram",
+      "aliases": "Mahabalipuram",
+      "scope": "coastal"
+    },
+    {
+      "id": "monolith",
+      "category": "heritage",
+      "coordinates": [
+        80.192417,
+        12.619083
+      ],
+      "q": "Q24192141",
+      "title": "Krishna's Butterball",
+      "en": "Krishna’s Butterball",
+      "ta": "கிருஷ்ணரின் வெண்ணெய் உருண்டை",
+      "area": "Mamallapuram",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "rock",
+      "category": "heritage",
+      "coordinates": [
+        80.191667,
+        12.616667
+      ],
+      "q": "Q1753664",
+      "title": "Descent of the Ganges (Mahabalipuram)",
+      "en": "Arjuna’s Penance",
+      "ta": "அர்ஜுனன் தபசு",
+      "area": "Mamallapuram",
+      "aliases": "",
+      "scope": "coastal"
+    },
+    {
+      "id": "mint",
+      "category": "food",
+      "coordinates": [
+        80.2781,
+        13.0839
+      ],
+      "q": "Q16895226",
+      "title": "Mint Street, Chennai",
+      "en": "Mint Street",
+      "ta": "தங்கசாலை தெரு",
+      "area": "George Town",
+      "aliases": "Sowcarpet Chaat",
+      "scope": "city"
+    },
+    {
+      "id": "sowcarpet",
+      "category": "food",
+      "coordinates": [
+        80.278969,
+        13.0895
+      ],
+      "q": "Q7571852",
+      "title": "Sowcarpet",
+      "en": "Sowcarpet",
+      "ta": "சௌகார்பேட்டை",
+      "area": "George Town",
+      "aliases": "Chaat",
+      "scope": "city"
+    },
+    {
+      "id": "port",
+      "category": "heritage",
+      "coordinates": [
+        80.293152,
+        13.103503
+      ],
+      "q": "Q7375145",
+      "title": "Royapuram railway station",
+      "en": "Royapuram Station",
+      "ta": "ராயபுரம் நிலையம்",
+      "area": "Royapuram",
+      "aliases": "Rail",
+      "scope": "city"
+    },
+    {
+      "id": "labour",
+      "category": "heritage",
+      "coordinates": [
+        80.2837,
+        13.0641
+      ],
+      "q": "Q7844567",
+      "title": "Triumph of Labour",
+      "en": "Triumph of Labour",
+      "ta": "உழைப்பாளர் சிலை",
+      "area": "Marina",
+      "aliases": "Labour Statue",
+      "scope": "city"
+    },
+    {
+      "id": "luz",
+      "category": "nature",
+      "coordinates": [
+        80.263056,
+        13.036389
+      ],
+      "q": "Q6958785",
+      "title": "Nageshwara Rao Park",
+      "en": "Nageswara Rao Park",
+      "ta": "நாகேஸ்வர ராவ் பூங்கா",
+      "area": "Mylapore",
+      "aliases": "Luz Park",
+      "scope": "city"
+    },
+    {
+      "id": "metro-washermanpet",
+      "category": "metro",
+      "coordinates": [
+        80.280527,
+        13.107067
+      ],
+      "q": "Q48732079",
+      "title": "Washermanpet metro station",
+      "en": "Washermanpet Metro",
+      "ta": "வண்ணாரப்பேட்டை மெட்ரோ",
+      "area": "Washermanpet",
+      "aliases": "",
+      "order": 0,
+      "scope": "city"
+    },
+    {
+      "id": "metro-mannadi",
+      "category": "metro",
+      "coordinates": [
+        80.28616,
+        13.095166
+      ],
+      "q": "Q62005430",
+      "title": "Mannadi metro station",
+      "en": "Mannadi Metro",
+      "ta": "மண்ணடி மெட்ரோ",
+      "area": "Mannadi",
+      "aliases": "",
+      "order": 1,
+      "scope": "city"
+    },
+    {
+      "id": "metro-high-court",
+      "category": "metro",
+      "coordinates": [
+        80.285025,
+        13.087069
+      ],
+      "q": "Q62005403",
+      "title": "High Court metro station",
+      "en": "High Court Metro",
+      "ta": "உயர் நீதிமன்றம் மெட்ரோ",
+      "area": "High Court",
+      "aliases": "",
+      "order": 2,
+      "scope": "city"
+    },
+    {
+      "id": "metro-chennai-central",
+      "category": "metro",
+      "coordinates": [
+        80.272907,
+        13.081428
+      ],
+      "q": "Q5091428",
+      "title": "Chennai Central metro station",
+      "en": "Chennai Central Metro",
+      "ta": "சென்னை சென்ட்ரல் மெட்ரோ",
+      "area": "Chennai Central",
+      "aliases": "",
+      "order": 3,
+      "scope": "city"
+    },
+    {
+      "id": "metro-government-estate",
+      "category": "metro",
+      "coordinates": [
+        80.272851,
+        13.069571
+      ],
+      "q": "Q62005539",
+      "title": "Government Estate metro station",
+      "en": "Government Estate Metro",
+      "ta": "அரசினர் தோட்டம் மெட்ரோ",
+      "area": "Government Estate",
+      "aliases": "",
+      "order": 4,
+      "scope": "city"
+    },
+    {
+      "id": "metro-lic",
+      "category": "metro",
+      "coordinates": [
+        80.266049,
+        13.064523
+      ],
+      "q": "Q62005418",
+      "title": "LIC metro station",
+      "en": "LIC Metro",
+      "ta": "எல்.ஐ.சி. மெட்ரோ",
+      "area": "LIC",
+      "aliases": "",
+      "order": 5,
+      "scope": "city"
+    },
+    {
+      "id": "metro-thousand-lights",
+      "category": "metro",
+      "coordinates": [
+        80.258517,
+        13.058356
+      ],
+      "q": "Q62005544",
+      "title": "Thousand Lights metro station",
+      "en": "Thousand Lights Metro",
+      "ta": "ஆயிரம் விளக்கு மெட்ரோ",
+      "area": "Thousand Lights",
+      "aliases": "",
+      "order": 6,
+      "scope": "city"
+    },
+    {
+      "id": "metro-ag-dms",
+      "category": "metro",
+      "coordinates": [
+        80.248033,
+        13.044683
+      ],
+      "q": "Q55602937",
+      "title": "AG – DMS metro station",
+      "en": "AG-DMS Metro",
+      "ta": "ஏ.ஜி. டி.எம்.எஸ். மெட்ரோ",
+      "area": "AG-DMS",
+      "aliases": "",
+      "order": 7,
+      "scope": "city"
+    },
+    {
+      "id": "metro-teynampet",
+      "category": "metro",
+      "coordinates": [
+        80.246461,
+        13.037118
+      ],
+      "q": "Q55634996",
+      "title": "Teynampet metro station",
+      "en": "Teynampet Metro",
+      "ta": "தேனாம்பேட்டை மெட்ரோ",
+      "area": "Teynampet",
+      "aliases": "",
+      "order": 8,
+      "scope": "city"
+    },
+    {
+      "id": "metro-nandanam",
+      "category": "metro",
+      "coordinates": [
+        80.241043,
+        13.031651
+      ],
+      "q": "Q55624607",
+      "title": "Nandanam metro station",
+      "en": "Nandanam Metro",
+      "ta": "நந்தனம் மெட்ரோ",
+      "area": "Nandanam",
+      "aliases": "",
+      "order": 9,
+      "scope": "city"
+    },
+    {
+      "id": "metro-saidapet",
+      "category": "metro",
+      "coordinates": [
+        80.228209,
+        13.02372
+      ],
+      "q": "Q55632346",
+      "title": "Saidapet metro station",
+      "en": "Saidapet Metro",
+      "ta": "சைதாப்பேட்டை மெட்ரோ",
+      "area": "Saidapet",
+      "aliases": "",
+      "order": 10,
+      "scope": "city"
+    },
+    {
+      "id": "metro-little-mount",
+      "category": "metro",
+      "coordinates": [
+        80.224019,
+        13.014554
+      ],
+      "q": "Q30639073",
+      "title": "Little Mount metro station",
+      "en": "Little Mount Metro",
+      "ta": "சின்னமலை மெட்ரோ",
+      "area": "Little Mount",
+      "aliases": "",
+      "order": 11,
+      "scope": "city"
+    },
+    {
+      "id": "metro-guindy",
+      "category": "metro",
+      "coordinates": [
+        80.213199,
+        13.009229
+      ],
+      "q": "Q18357501",
+      "title": "Guindy metro station",
+      "en": "Guindy Metro",
+      "ta": "கிண்டி மெட்ரோ",
+      "area": "Guindy",
+      "aliases": "",
+      "order": 12,
+      "scope": "city"
+    },
+    {
+      "id": "metro-alandur",
+      "category": "metro",
+      "coordinates": [
+        80.201549,
+        13.004215
+      ],
+      "q": "Q4708199",
+      "title": "Alandur metro station",
+      "en": "Alandur Metro",
+      "ta": "ஆலந்தூர் மெட்ரோ",
+      "area": "Alandur",
+      "aliases": "",
+      "order": 13,
+      "scope": "city"
+    },
+    {
+      "id": "metro-nanganallur-road",
+      "category": "metro",
+      "coordinates": [
+        80.193973,
+        12.999934
+      ],
+      "q": "Q19894462",
+      "title": "Nanganallur Road metro station",
+      "en": "Nanganallur Road Metro",
+      "ta": "நங்கநல்லூர் சாலை மெட்ரோ",
+      "area": "Nanganallur Road",
+      "aliases": "",
+      "order": 14,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-meenambakkam",
+      "category": "metro",
+      "coordinates": [
+        80.176502,
+        12.987659
+      ],
+      "q": "Q19893884",
+      "title": "Meenambakkam metro station",
+      "en": "Meenambakkam Metro",
+      "ta": "மீனம்பாக்கம் மெட்ரோ",
+      "area": "Meenambakkam",
+      "aliases": "",
+      "order": 15,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-chennai-international-airport",
+      "category": "metro",
+      "coordinates": [
+        80.164209,
+        12.980825
+      ],
+      "q": "Q5091440",
+      "title": "Chennai International Airport metro station",
+      "en": "Chennai International Airport Metro",
+      "ta": "சென்னை விமான நிலையம் மெட்ரோ",
+      "area": "Chennai International Airport",
+      "aliases": "",
+      "order": 16,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-egmore",
+      "category": "metro",
+      "coordinates": [
+        80.261106,
+        13.079059
+      ],
+      "q": "Q30638926",
+      "title": "Egmore metro station",
+      "en": "Egmore Metro",
+      "ta": "எழும்பூர் மெட்ரோ",
+      "area": "Egmore",
+      "aliases": "",
+      "order": 17,
+      "scope": "city"
+    },
+    {
+      "id": "metro-nehru-park",
+      "category": "metro",
+      "coordinates": [
+        80.250854,
+        13.078627
+      ],
+      "q": "Q30638924",
+      "title": "Nehru Park metro station",
+      "en": "Nehru Park Metro",
+      "ta": "நேரு பூங்கா மெட்ரோ",
+      "area": "Nehru Park",
+      "aliases": "",
+      "order": 18,
+      "scope": "city"
+    },
+    {
+      "id": "metro-kilpauk",
+      "category": "metro",
+      "coordinates": [
+        80.242778,
+        13.0775
+      ],
+      "q": "Q30638925",
+      "title": "Kilpauk Medical College metro station",
+      "en": "Kilpauk Metro",
+      "ta": "கீழ்ப்பாக்கம் மெட்ரோ",
+      "area": "Kilpauk",
+      "aliases": "",
+      "order": 19,
+      "scope": "city"
+    },
+    {
+      "id": "metro-pachaiyappa-s-college",
+      "category": "metro",
+      "coordinates": [
+        80.232315,
+        13.075574
+      ],
+      "q": "Q30638918",
+      "title": "Pachaiyappa's College metro station",
+      "en": "Pachaiyappa's College Metro",
+      "ta": "பச்சையப்பன் கல்லூரி மெட்ரோ",
+      "area": "Pachaiyappa's College",
+      "aliases": "",
+      "order": 20,
+      "scope": "city"
+    },
+    {
+      "id": "metro-shenoy-nagar",
+      "category": "metro",
+      "coordinates": [
+        80.22517,
+        13.07881
+      ],
+      "q": "Q30623617",
+      "title": "Shenoy Nagar metro station",
+      "en": "Shenoy Nagar Metro",
+      "ta": "ஷெனாய் நகர் மெட்ரோ",
+      "area": "Shenoy Nagar",
+      "aliases": "",
+      "order": 21,
+      "scope": "city"
+    },
+    {
+      "id": "metro-anna-nagar-east",
+      "category": "metro",
+      "coordinates": [
+        80.219518,
+        13.084654
+      ],
+      "q": "Q30638919",
+      "title": "Anna Nagar East metro station",
+      "en": "Anna Nagar East Metro",
+      "ta": "அண்ணா நகர் கிழக்கு மெட்ரோ",
+      "area": "Anna Nagar East",
+      "aliases": "",
+      "order": 22,
+      "scope": "city"
+    },
+    {
+      "id": "metro-anna-nagar-tower",
+      "category": "metro",
+      "coordinates": [
+        80.208725,
+        13.084975
+      ],
+      "q": "Q30638909",
+      "title": "Anna Nagar Tower metro station",
+      "en": "Anna Nagar Tower Metro",
+      "ta": "அண்ணா நகர் கோபுரம் மெட்ரோ",
+      "area": "Anna Nagar Tower",
+      "aliases": "",
+      "order": 23,
+      "scope": "city"
+    },
+    {
+      "id": "metro-thirumangalam",
+      "category": "metro",
+      "coordinates": [
+        80.20159,
+        13.08526
+      ],
+      "q": "Q20718160",
+      "title": "Thirumangalam metro station",
+      "en": "Thirumangalam Metro",
+      "ta": "திருமங்கலம் மெட்ரோ",
+      "area": "Thirumangalam",
+      "aliases": "",
+      "order": 24,
+      "scope": "city"
+    },
+    {
+      "id": "metro-koyambedu",
+      "category": "metro",
+      "coordinates": [
+        80.194867,
+        13.073496
+      ],
+      "q": "Q6435138",
+      "title": "Koyambedu metro station",
+      "en": "Koyambedu Metro",
+      "ta": "கோயம்பேடு மெட்ரோ",
+      "area": "Koyambedu",
+      "aliases": "",
+      "order": 25,
+      "scope": "city"
+    },
+    {
+      "id": "metro-cmbt",
+      "category": "metro",
+      "coordinates": [
+        80.20396,
+        13.06853
+      ],
+      "q": "Q5012859",
+      "title": "CMBT metro station",
+      "en": "CMBT Metro",
+      "ta": "கோயம்பேடு பேருந்து நிலையம் மெட்ரோ",
+      "area": "CMBT",
+      "aliases": "",
+      "order": 26,
+      "scope": "city"
+    },
+    {
+      "id": "metro-arumbakkam",
+      "category": "metro",
+      "coordinates": [
+        80.2117,
+        13.0622
+      ],
+      "q": "Q19882103",
+      "title": "Arumbakkam metro station",
+      "en": "Arumbakkam Metro",
+      "ta": "அரும்பாக்கம் மெட்ரோ",
+      "area": "Arumbakkam",
+      "aliases": "",
+      "order": 27,
+      "scope": "city"
+    },
+    {
+      "id": "metro-vadapalani",
+      "category": "metro",
+      "coordinates": [
+        80.212072,
+        13.050734
+      ],
+      "q": "Q17075798",
+      "title": "Vadapalani metro station",
+      "en": "Vadapalani Metro",
+      "ta": "வடபழனி மெட்ரோ",
+      "area": "Vadapalani",
+      "aliases": "",
+      "order": 28,
+      "scope": "city"
+    },
+    {
+      "id": "metro-ashok-nagar",
+      "category": "metro",
+      "coordinates": [
+        80.211135,
+        13.035538
+      ],
+      "q": "Q18378132",
+      "title": "Ashok Nagar metro station",
+      "en": "Ashok Nagar Metro",
+      "ta": "அசோக் நகர் மெட்ரோ",
+      "area": "Ashok Nagar",
+      "aliases": "",
+      "order": 29,
+      "scope": "city"
+    },
+    {
+      "id": "metro-ekkattuthangal",
+      "category": "metro",
+      "coordinates": [
+        80.205302,
+        13.017128
+      ],
+      "q": "Q19891416",
+      "title": "Ekkattuthangal metro station",
+      "en": "Ekkattuthangal Metro",
+      "ta": "ஈக்காட்டுத்தாங்கல் மெட்ரோ",
+      "area": "Ekkattuthangal",
+      "aliases": "",
+      "order": 30,
+      "scope": "city"
+    },
+    {
+      "id": "metro-st-thomas-mount",
+      "category": "metro",
+      "coordinates": [
+        80.19837,
+        12.99504
+      ],
+      "q": "Q17074640",
+      "title": "St. Thomas Mount metro station",
+      "en": "St. Thomas Mount Metro",
+      "ta": "பரங்கிமலை மெட்ரோ",
+      "area": "St. Thomas Mount",
+      "aliases": "",
+      "order": 31,
+      "scope": "city"
+    },
+    {
+      "id": "metro-sir-theagaraya-college",
+      "category": "metro",
+      "coordinates": [
+        80.28474,
+        13.11575
+      ],
+      "q": "Q105676245",
+      "title": "Sir Theagaraya College metro station",
+      "en": "Sir Theagaraya College Metro",
+      "ta": "சர் தியாகராயா கல்லூரி மெட்ரோ",
+      "area": "Sir Theagaraya College",
+      "aliases": "",
+      "order": 32,
+      "scope": "city"
+    },
+    {
+      "id": "metro-tondiarpet",
+      "category": "metro",
+      "coordinates": [
+        80.28886,
+        13.12453
+      ],
+      "q": "Q105584483",
+      "title": "Tondiarpet metro station",
+      "en": "Tondiarpet Metro",
+      "ta": "தண்டையார்பேட்டை மெட்ரோ",
+      "area": "Tondiarpet",
+      "aliases": "",
+      "order": 33,
+      "scope": "city"
+    },
+    {
+      "id": "metro-new-washermanpet",
+      "category": "metro",
+      "coordinates": [
+        80.293,
+        13.13452
+      ],
+      "q": "Q105584479",
+      "title": "New Washermanpet metro station",
+      "en": "New Washermanpet Metro",
+      "ta": "புது வண்ணாரப்பேட்டை மெட்ரோ",
+      "area": "New Washermanpet",
+      "aliases": "",
+      "order": 34,
+      "scope": "city"
+    },
+    {
+      "id": "metro-tollgate",
+      "category": "metro",
+      "coordinates": [
+        80.29633,
+        13.14314
+      ],
+      "q": "Q105605215",
+      "title": "Tollgate metro station",
+      "en": "Tollgate Metro",
+      "ta": "சுங்கச்சாவடி மெட்ரோ",
+      "area": "Tollgate",
+      "aliases": "",
+      "order": 35,
+      "scope": "city"
+    },
+    {
+      "id": "metro-kaladipet",
+      "category": "metro",
+      "coordinates": [
+        80.29939,
+        13.15067
+      ],
+      "q": "Q105584475",
+      "title": "Kaladipet metro station",
+      "en": "Kaladipet Metro",
+      "ta": "காலடிப்பேட்டை மெட்ரோ",
+      "area": "Kaladipet",
+      "aliases": "",
+      "order": 36,
+      "scope": "city"
+    },
+    {
+      "id": "metro-tiruvottriyur-theradi",
+      "category": "metro",
+      "coordinates": [
+        80.30245,
+        13.16022
+      ],
+      "q": "Q105605207",
+      "title": "Tiruvottriyur Theradi metro station",
+      "en": "Tiruvottriyur Theradi Metro",
+      "ta": "திருவொற்றியூர் தேரடி மெட்ரோ",
+      "area": "Tiruvottriyur Theradi",
+      "aliases": "",
+      "order": 37,
+      "scope": "city"
+    },
+    {
+      "id": "metro-tiruvottriyur",
+      "category": "metro",
+      "coordinates": [
+        80.30527,
+        13.1718
+      ],
+      "q": "Q105759658",
+      "title": "Tiruvottriyur metro station",
+      "en": "Tiruvottriyur Metro",
+      "ta": "திருவொற்றியூர் மெட்ரோ",
+      "area": "Tiruvottriyur",
+      "aliases": "",
+      "order": 38,
+      "scope": "city"
+    },
+    {
+      "id": "metro-wimco-nagar",
+      "category": "metro",
+      "coordinates": [
+        80.30733,
+        13.17929
+      ],
+      "q": "Q104856728",
+      "title": "Wimco Nagar metro station",
+      "en": "Wimco Nagar Metro",
+      "ta": "விம்கோ நகர் மெட்ரோ",
+      "area": "Wimco Nagar",
+      "aliases": "",
+      "order": 39,
+      "scope": "city"
+    },
+    {
+      "id": "metro-wimco-nagar-depot",
+      "category": "metro",
+      "coordinates": [
+        80.30854,
+        13.18341
+      ],
+      "q": "Q110588986",
+      "title": "Wimco Nagar Depot metro station",
+      "en": "Wimco Nagar Depot Metro",
+      "ta": "விம்கோ நகர் பணிமனை மெட்ரோ",
+      "area": "Wimco Nagar Depot",
+      "aliases": "",
+      "order": 40,
+      "scope": "city"
+    },
+    {
+      "id": "metro-poonamallee-bypass",
+      "category": "metro",
+      "coordinates": [
+        80.0818,
+        13.048
+      ],
+      "q": "Q110324106",
+      "title": "Poonamallee Bypass metro station",
+      "en": "Poonamallee Bypass Metro",
+      "ta": "பூந்தமல்லி புறவழிச்சாலை மெட்ரோ",
+      "area": "Poonamallee Bypass",
+      "aliases": "Poonamalle Poonamalli",
+      "order": 41,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-poonamallee-bus-stand",
+      "category": "metro",
+      "coordinates": [
+        80.0955,
+        13.05082
+      ],
+      "q": "Q134412413",
+      "title": "Poonamallee Bus Stand metro station",
+      "en": "Poonamallee Bus Stand Metro",
+      "ta": "பூந்தமல்லி பேருந்து நிலையம் மெட்ரோ",
+      "area": "Poonamallee Bus Stand",
+      "aliases": "Poonamalle Poonamalli",
+      "order": 42,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-poonamallee-government-hospital",
+      "category": "metro",
+      "coordinates": [
+        80.10218,
+        13.04978
+      ],
+      "q": "Q134412416",
+      "title": "Poonamallee Government Hospital metro station",
+      "en": "Poonamallee Government Hospital Metro",
+      "ta": "பூந்தமல்லி அரசு மருத்துவமனை மெட்ரோ",
+      "area": "Poonamallee Government Hospital",
+      "aliases": "Poonamallee Govt Hospital",
+      "order": 43,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-karayanchavadi",
+      "category": "metro",
+      "coordinates": [
+        80.11111,
+        13.04676
+      ],
+      "q": "Q134412417",
+      "title": "Karayanchavadi metro station",
+      "en": "Karayanchavadi Metro",
+      "ta": "கரையான்சாவடி மெட்ரோ",
+      "area": "Karayanchavadi",
+      "aliases": "Karayan Chavadi",
+      "order": 44,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-kumananchavadi",
+      "category": "metro",
+      "coordinates": [
+        80.11866,
+        13.04476
+      ],
+      "q": "Q134412418",
+      "title": "Kumananchavadi metro station",
+      "en": "Kumananchavadi Metro",
+      "ta": "குமணன்சாவடி மெட்ரோ",
+      "area": "Kumananchavadi",
+      "aliases": "Kumanchavadi",
+      "order": 45,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-kattupakkam",
+      "category": "metro",
+      "coordinates": [
+        80.12456,
+        13.04241
+      ],
+      "q": "Q134412420",
+      "title": "Kattupakkam metro station",
+      "en": "Kattupakkam Metro",
+      "ta": "காட்டுப்பாக்கம் மெட்ரோ",
+      "area": "Kattupakkam",
+      "aliases": "Kattu pakkam",
+      "order": 46,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-iyyapanthangal",
+      "category": "metro",
+      "coordinates": [
+        80.13535,
+        13.03811
+      ],
+      "q": "Q134412421",
+      "title": "Iyyapanthangal metro station",
+      "en": "Iyyapanthangal Metro",
+      "ta": "ஐயப்பன்தாங்கல் மெட்ரோ",
+      "area": "Iyyapanthangal",
+      "aliases": "Iyappanthangal Iyyappanthangal",
+      "order": 47,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-thelliyaragaram",
+      "category": "metro",
+      "coordinates": [
+        80.14173,
+        13.03691
+      ],
+      "q": "Q134043115",
+      "title": "Thelliyaragaram metro station",
+      "en": "Thelliyaragaram Metro",
+      "ta": "தெள்ளியகரம் மெட்ரோ",
+      "area": "Thelliyaragaram",
+      "aliases": "Thelliyagaram",
+      "order": 48,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-porur-bypass",
+      "category": "metro",
+      "coordinates": [
+        80.15017,
+        13.03628
+      ],
+      "q": "Q134043107",
+      "title": "Porur Bypass metro station",
+      "en": "Porur Bypass Metro",
+      "ta": "போரூர் புறவழிச்சாலை மெட்ரோ",
+      "area": "Porur Bypass",
+      "aliases": "Porur",
+      "order": 49,
+      "scope": "metroArea"
+    },
+    {
+      "id": "metro-porur-junction",
+      "category": "metro",
+      "coordinates": [
+        80.15683,
+        13.03587
+      ],
+      "q": "Q135003335",
+      "title": "Porur Junction metro station",
+      "en": "Porur Junction Metro",
+      "ta": "போரூர் சந்திப்பு மெட்ரோ",
+      "area": "Porur Junction",
+      "aliases": "Porur",
+      "order": 50,
+      "scope": "metroArea"
+    }
+  ]
+}

@@ -1,0 +1,650 @@
+import { selectLight, lightPhotos } from './home/lights.js'
+import { walk, downloadCard } from './home/postcards.js'
+import { refreshCity, filterEvents, keepCalendarState } from './live/events.js'
+import { showCinema } from './cinema/cinema.js'
+import './styles/styles.css'
+import './styles/edition.css'
+import './styles/atlas.css'
+import { byId, gallery } from './catalog/content.js'
+import { search, nearest, ids } from './shared/core.js'
+import {
+  $,
+  t,
+  lang,
+  language,
+  link,
+  href,
+  clock,
+  toast,
+  modal,
+  get,
+  save,
+  closeButton,
+  lite,
+  reduced,
+  km,
+} from './shared/ui.js'
+import { home, updateSoundControl } from './home/home.js'
+import { header, footer, titles } from './shared/navigation.js'
+import { atlas, results, filtered, filters, guideStrip } from './catalog/discover.js'
+import { historyView } from './history/history.js'
+import { listing, saved, visited, recent, track, bookmark } from './catalog/cards.js'
+import { story, photoView, credits } from './catalog/story.js'
+import {
+  compareDay,
+  loadRoad,
+  planner,
+  openPlan,
+  change,
+  day,
+  add,
+  planLink,
+  ideas,
+  copyDay,
+} from './planner/plan.js'
+import { live, refresh } from './live/live.js'
+import { surf, surfPlaying } from './shared/sound.js'
+
+const main = $('main'),
+  dialog = $('#modal'),
+  box = $('#lightbox')
+const params = () => new URLSearchParams(location.search)
+let view,
+  sound = get('sound', true) !== false,
+  picking = false,
+  photos = [],
+  photoIndex = 0,
+  viewSession
+const power = get('lite', navigator.connection?.saveData === true)
+document.documentElement.classList.toggle('lite', power === true)
+const updateFoot = () => ($('footer').innerHTML = footer())
+const updateHead = () => ($('header').innerHTML = header(view))
+function render(navigated = false) {
+  const query = params()
+  const requested = query.get('view')
+  view = Object.hasOwn(titles(), requested) ? requested : byId.has(query.get('place')) ? 'map' : 'home'
+  const changed = main.dataset.view !== view
+  const restoreCalendar = !changed && view === 'live' ? keepCalendarState() : null
+  main.dataset.view = view
+  syncSound()
+  viewSession?.abort()
+  viewSession = null
+  dialog.close()
+  box.close()
+  document.documentElement.lang = lang
+  document.title =
+    t('Chennai Unfolded', 'விரியும் சென்னை') +
+    ' — ' +
+    (view === 'home' ? t('A City Beyond the Map', 'வரைபடத்தைத் தாண்டிய நகரம்') : titles()[view])
+  $('#skip').textContent = t('Skip to content', 'உள்ளடக்கத்திற்குச் செல்க')
+  updateHead()
+  updateFoot()
+  const renderers = {
+    home,
+    walk: () => walk(query.get('guide')),
+    atlas: () => atlas(false, query.get('section')),
+    saved: () => atlas(true),
+    history: () => historyView(Number(query.get('year')) || 0),
+    plan: planner,
+    live,
+  }
+  if (view === 'history' && !/^[0-6]$/.test(query.get('year') || '')) query.set('year', '0')
+  if (['map', 'tour'].includes(view)) {
+    const session = new AbortController()
+    viewSession = session
+    main.innerHTML = `<section class="wrap" role="status">${t('Opening map…', 'வரைபடம் திறக்கிறது…')}</section>`
+    import('./map/explorer.js')
+      .then(({ explore }) => {
+        if (!session.signal.aborted) return explore(main, query, session.signal, share, go)
+      })
+      .catch((e) => {
+        if (session.signal.aborted) return
+        console.error(e)
+        main.innerHTML = `<div class="empty">${t('Map unavailable', 'வரைபடம் கிடைக்கவில்லை')} ${href('atlas', titles().atlas, 'primary')}</div>`
+      })
+  } else main.innerHTML = renderers[view]()
+  if (view === 'home') {
+    soundControls()
+    viewSession = new AbortController()
+    const { signal } = viewSession
+    function loadPreview(target) {
+      if (!target?.dataset.preview || signal.aborted) return
+      previews.unobserve(target)
+      target.src = target.dataset.preview
+      target.removeAttribute('data-preview')
+      if (target.closest('.park-town') && navigator.onLine && !reduced() && !get('paused', false)) {
+        import('./home/rooftops.js')
+          .then(({ rooftops }) => rooftops(target.parentElement, signal))
+          .catch(() => {})
+      }
+    }
+    const previews = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) if (isIntersecting) loadPreview(target)
+      },
+      { rootMargin: '0px 32px' },
+    )
+    // Home and End can move focus across the rail before an observer tick.
+    main.addEventListener(
+      'focusin',
+      (event) => loadPreview(event.target.closest('.print, .study-photo, .tile')?.querySelector('img')),
+      { signal },
+    )
+    main.querySelectorAll('img[data-preview]').forEach((image) => previews.observe(image))
+    viewSession.signal.addEventListener('abort', () => previews.disconnect(), { once: true })
+  }
+  if (view === 'walk')
+    document.title = $('.dispatch h1').textContent + ' — ' + t('Chennai Unfolded', 'விரியும் சென்னை')
+  updateGalleryButton()
+  if (view === 'home' && !lite() && navigator.onLine) {
+    const { signal } = viewSession
+    const hero = $('.hero')
+    import('./home/tide.js')
+      .then(({ mountTide }) => {
+        if (!signal.aborted) return mountTide(hero, signal)
+      })
+      .catch(() => {})
+  }
+  if (view === 'history') {
+    const root = $('.time-map'),
+      session = new AbortController()
+    viewSession = session
+    const print = new Image()
+    print.alt = ''
+    print.draggable = false
+    print.src = './images/art/madras-1914.webp'
+    Promise.all([import('./history/time-map.js'), print.decode()])
+      .then(([{ mountTimeMap }]) => mountTimeMap(root, session.signal, print))
+      .catch(() => {
+        if (session.signal.aborted) return
+        session.abort()
+        const source = print.naturalWidth
+          ? './images/art/madras-1914.webp'
+          : 'https://commons.wikimedia.org/wiki/File:Madras_1914.jpg'
+        root.innerHTML = `<p class="text">${t('Interactive comparison unavailable.', 'வரைபட ஒப்பீடு கிடைக்கவில்லை.')} ${link(source, t('View the 1914 map', '1914 வரைபடத்தைப் பார்') + ' · Wagner &amp; Debes')}</p>`
+      })
+  }
+  if (view === 'plan') void loadRoad()
+  if (view === 'live') {
+    restoreCalendar?.()
+    refresh()
+  }
+  refreshCity()
+  if (navigated && changed && !reduced()) {
+    main
+      .querySelector('.page')
+      ?.animate([{ transform: 'translateY(12px)' }, { transform: 'translateY(0)' }], {
+        duration: 400,
+        easing: 'cubic-bezier(.22,1,.36,1)',
+      })
+  }
+  if (navigated) {
+    window.scrollTo(0, 0)
+    main.focus({ preventScroll: true })
+  }
+  const year = query.get('lighthouse')
+  const light =
+    year && view === 'home' && lightPhotos.find((p) => p.lightYear && String(p.lightYear) === year)
+  if (light) {
+    const field = $('.field')
+    selectLight(field, light.lightIndex)
+    field.scrollIntoView({ block: 'center' })
+    showStory(light.id, light.lightIndex)
+  } else if (byId.has(query.get('story'))) showStory(query.get('story'))
+}
+let updatedGuide = false
+function go(url) {
+  if (updatedGuide) {
+    location.assign(url)
+    return
+  }
+  history.pushState(null, '', url)
+  openPlan(params().get('days'))
+  render(true)
+}
+function showStory(id, lightIndex) {
+  box.close()
+  const place = lightPhotos[lightIndex] ?? byId.get(id)
+  save('recent', track(id))
+  modal(story(place, day))
+  refreshCity()
+}
+function showGallery(id, lightIndex) {
+  photos = lightIndex !== undefined ? lightPhotos : id ? gallery : filtered(false).filter((p) => p.photo)
+  if (!photos.length) {
+    toast(t('No images in this selection', 'இதில் படங்கள் இல்லை'))
+    return
+  }
+  photoIndex =
+    lightIndex !== undefined
+      ? Number(lightIndex)
+      : Math.max(
+          0,
+          photos.findIndex((p) => p.id === id),
+        )
+  stepPhoto(0)
+}
+function stepPhoto(step) {
+  photoIndex = (photoIndex + step + photos.length) % photos.length
+  const action = box.open && document.activeElement.dataset.action
+  modal(photoView(photos[photoIndex], photoIndex, photos.length), '#lightbox')
+  if (action === 'back-photo' || action === 'next-photo')
+    box.querySelector('[data-action="' + action + '"]').focus({ preventScroll: true })
+}
+function toggle(set, key, id) {
+  if (set.has(id)) set.delete(id)
+  else set.add(id)
+  save(key, [...set])
+}
+function listSearch() {
+  const q = $('#query').value
+  const source = q.trim()
+    ? search(q)
+    : [
+        ...ids([
+          ...(picking ? saved : recent),
+          'marina',
+          'kapali',
+          'central',
+          'light',
+          'ripon',
+          'elliot',
+          ...byId.keys(),
+        ]),
+      ].map((id) => byId.get(id))
+  $('#matches').innerHTML = source.length
+    ? source.map((p) => listing(p, '', picking ? 'add' : 'story')).join('')
+    : `<p role="status">${t('No matches. Try an area or another spelling.', 'இடங்கள் இல்லை. வேறு பெயரை முயலவும்.')}</p>`
+}
+function openSearch(pick = false) {
+  picking = pick
+  const label = pick ? t('Add a stop', 'இடம் சேர்') : t('Search places', 'இடங்களைத் தேடுக')
+  modal(`${closeButton()}<section class="pad"><h2 id="modal-title">${label}</h2><input id="query" aria-label="${label}" type="search" placeholder="${t('Place, area or category', 'இடம், பகுதி அல்லது வகை')}" autocomplete="off" autofocus>
+ <button class="inline" data-action="near">${t('Use my location for nearby places', 'அருகிலுள்ள இடங்களைத் தேடு')}</button><div id="matches"></div></section>`)
+  listSearch()
+}
+function locate() {
+  const node = $('#matches'),
+    last = $('#query').value
+  const failure = () => {
+    if (node.isConnected && last === $('#query').value)
+      node.textContent = t(
+        'Location unavailable. Search by neighbourhood instead.',
+        'இருப்பிடம் கிடைக்கவில்லை. பகுதியின் பெயரைத் தேடவும்.',
+      )
+  }
+  node.textContent = t('Finding your location…', 'இருப்பிடத்தைத் தேடுகிறது…')
+  if (!navigator.geolocation) return failure()
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      if (node.isConnected && last === $('#query').value)
+        node.innerHTML = nearest([coords.longitude, coords.latitude])
+          .slice(0, 10)
+          .map(({ p, km: d }) =>
+            listing(p, km(d) + ' · ' + t('direct', 'நேர்கோடு'), picking ? 'add' : 'story'),
+          )
+          .join('')
+    },
+    failure,
+    { timeout: 10000 },
+  )
+}
+async function share(relative) {
+  const url = new URL(relative, location.href).href
+  try {
+    await navigator.clipboard.writeText(url)
+    const message = t('Link copied', 'இணைப்பு நகலெடுக்கப்பட்டது')
+    if (dialog.open && $('#feedback')) $('#feedback').textContent = message
+    else toast(message)
+  } catch {
+    modal(
+      `${closeButton()}<div class="pad"><h2 id="modal-title">${t('Copy link', 'இணைப்பை நகலெடு')}</h2><input id="share" readonly aria-label="URL"></div>`,
+    )
+    $('#share').value = url
+    $('#share').select()
+  }
+}
+function updateGalleryButton() {
+  const galleryButton = $('[data-action=gallery]')
+  if (galleryButton) galleryButton.disabled = !filtered(false).some((p) => p.photo)
+}
+function updateResults() {
+  updateGalleryButton()
+  if ($('#results')) $('#results').innerHTML = results(view === 'saved')
+}
+function syncSound() {
+  const active = view === 'home' && sound && !document.hidden
+  void surf(active, soundControls).catch((error) => {
+    // Some browsers reject resume instead of leaving the request pending.
+    if (error.name === 'NotAllowedError') return
+    if (!active || !sound || view !== 'home') return
+    sound = false
+    soundControls()
+    toast(t('Audio is unavailable', 'ஒலி கிடைக்கவில்லை'))
+  })
+}
+// Resume inside the first eligible input, before click dispatch or any animation work.
+function unlockSound(event) {
+  if (
+    !event.isTrusted ||
+    view !== 'home' ||
+    !sound ||
+    surfPlaying() ||
+    event.target.closest?.('[data-action=sound]')
+  )
+    return
+  if (event.type === 'pointerdown' && event.pointerType !== 'mouse') return
+  if (event.type === 'pointerup' && event.pointerType === 'mouse') return
+  syncSound()
+}
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'])
+  document.addEventListener(type, unlockSound, { capture: true, passive: true })
+addEventListener('pagehide', () => void surf(false))
+addEventListener('pageshow', syncSound)
+function soundControls() {
+  updateSoundControl(sound, surfPlaying())
+}
+function menu(open) {
+  $('nav').classList.toggle('open', open)
+  const trigger = $('.menu')
+  trigger.setAttribute('aria-expanded', String(open))
+  trigger.title = open ? t('Close navigation', 'பட்டியை மூடு') : t('Open navigation', 'பட்டியைத் திற')
+  trigger.setAttribute('aria-label', trigger.title)
+  if (open) $('nav a').focus({ preventScroll: true })
+}
+document.addEventListener('focusin', ({ target }) => {
+  if ($('nav.open') && !target.closest('nav, .menu')) menu(false)
+})
+matchMedia('(max-width: 920px)').addEventListener('change', () => menu(false))
+document.addEventListener('click', (event) => {
+  const el = event.target.closest('a,button')
+  if ($('nav.open') && !event.target.closest('header')) menu(false)
+  if (!el) return
+  if (el.matches('[data-more-events],[data-reset-events]')) return filterEvents(el)
+  const {
+    nav,
+    story: id,
+    action: a,
+    section,
+    year,
+    add: toAdd,
+    gallery: photo,
+    id: placeId,
+    index,
+  } = el.dataset
+  if (nav) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    go(el.href)
+    return
+  }
+  if (el.dataset.light !== undefined) return selectLight(el.closest('.field'), Number(el.dataset.light))
+  if (id) return showStory(id, el.dataset.lightStory)
+  if (photo) return showGallery(photo, el.dataset.lightPhoto)
+  if (year !== undefined) {
+    go('?view=history&year=' + year)
+    $(`[data-year="${year}"]`).focus({ preventScroll: true })
+    $(`[data-year="${year}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    return
+  }
+  if (toAdd) {
+    const msg = add(toAdd)
+    if (dialog.open && $('#feedback')) $('#feedback').textContent = msg
+    else {
+      dialog.close()
+      toast(msg)
+    }
+    if (view === 'plan') {
+      main.innerHTML = planner()
+      refreshCity()
+      void loadRoad()
+    }
+    return
+  }
+  if (section) {
+    filters.section = section
+    main.innerHTML = atlas(true)
+    $(`[data-section="${section}"]`).focus()
+    return
+  }
+  if (!a) return
+  if (a === 'compare-order') void compareDay(el)
+  if (a === 'travel') void loadRoad(el.dataset.mode)
+  if (a === 'menu') menu(!$('nav.open'))
+  if (a === 'language') {
+    language(lang === 'ta' ? 'en' : 'ta')
+    filters.area = ''
+    render()
+    $('.language').focus({ preventScroll: true })
+  }
+  if (a === 'lite') {
+    document.documentElement.classList.toggle('lite')
+    save('lite', lite())
+    render()
+    $('[data-action=lite]').focus({ preventScroll: true })
+  }
+  if (a === 'sound') {
+    // A browser-blocked first click should enable playback, not save a mute.
+    sound = el.getAttribute('aria-pressed') !== 'true'
+    syncSound()
+    soundControls()
+    save('sound', sound)
+  }
+  if (a === 'download') void downloadCard(el.dataset.guide)
+  if (a === 'share-walk') void share('?view=walk&guide=' + el.dataset.guide)
+  if (a === 'cinema') showCinema()
+  if (a === 'credits') modal(credits())
+  if (a === 'ideas')
+    modal(
+      `${closeButton()}<section class="pad"><h2 id="modal-title">${t('Weekend ideas', 'வார இறுதிப் பயணங்கள்')}</h2>${ideas()}</section>`,
+    )
+  if (a === 'close') el.closest('dialog').close()
+  if (a === 'search' || a === 'pick') openSearch(a === 'pick')
+  if (a === 'near') locate()
+  if (a === 'share')
+    share(
+      el.dataset.yearLink ? '?view=home&lighthouse=' + el.dataset.yearLink : '?view=atlas&story=' + placeId,
+    )
+  if (a === 'share-plan') share(planLink())
+  if (['up', 'down', 'remove', 'more', 'less', 'day', 'mine', 'copy-day'].includes(a)) {
+    if (a === 'copy-day') {
+      if (!copyDay()) return
+    } else change(a, Number(index))
+    if (a === 'mine' || a === 'copy-day') history.replaceState(null, '', '?view=plan')
+    main.innerHTML = planner()
+    refreshCity()
+    void loadRoad()
+    const focus =
+      $(`[data-action="${a}"][data-index="${index}"]:enabled`) || $('[data-action=day][aria-pressed=true]')
+    focus?.focus({ preventScroll: a !== 'copy-day' })
+  }
+  if (a === 'save') {
+    toggle(saved, 'saved', placeId)
+    const p = byId.get(placeId)
+    const inside = dialog.open
+    document
+      .querySelectorAll(`[data-action=save][data-id="${placeId}"]`)
+      .forEach((b) => (b.outerHTML = bookmark(p)))
+    $('.saved').classList.toggle('marked', saved.size > 0)
+    if (view === 'saved') updateResults()
+    $(`${inside ? 'dialog' : 'main'} [data-action=save][data-id="${placeId}"]`)?.focus({
+      preventScroll: true,
+    })
+  }
+  if (a === 'clear-recent') {
+    recent.splice(0)
+    save('recent', [])
+    main.innerHTML = atlas(true)
+  }
+  if (a === 'visited') {
+    toggle(visited, 'visited', placeId)
+    el.setAttribute('aria-pressed', String(visited.has(placeId)))
+    $('#feedback').textContent = visited.has(placeId)
+      ? t('Marked visited', 'பார்த்ததாகக் குறிக்கப்பட்டது')
+      : t('Removed from visited', 'நீக்கப்பட்டது')
+    if (view === 'saved') updateResults()
+  }
+  if (a === 'next' || a === 'prev') {
+    const rail = $('.rail'),
+      amount = rail.children[1].offsetLeft - rail.children[0].offsetLeft
+    const end = rail.scrollWidth - rail.clientWidth
+    rail.scrollTo({
+      left:
+        a === 'next'
+          ? rail.scrollLeft >= end - 1
+            ? 0
+            : rail.scrollLeft + amount
+          : rail.scrollLeft < 1
+            ? end
+            : rail.scrollLeft - amount,
+      behavior: reduced() ? 'instant' : 'smooth',
+    })
+  }
+  if (a === 'clear') {
+    Object.assign(filters, { query: '', category: '', area: '' })
+    if (view === 'atlas') render()
+    else go('?view=atlas')
+  }
+  if (['grid', 'list'].includes(a)) {
+    filters.layout = a
+    updateResults()
+    for (const b of document.querySelectorAll('.filters button'))
+      b.setAttribute('aria-pressed', String(b === el))
+  }
+  if (a === 'guide-prev' || a === 'guide-next') {
+    $('.guide').innerHTML = guideStrip(a === 'guide-next' ? 1 : -1)
+    refreshCity()
+    $(`[data-action=${a}]`).focus({ preventScroll: true })
+  }
+  if (a === 'gallery') showGallery()
+  if (a === 'next-photo' || a === 'back-photo') stepPhoto(a === 'next-photo' ? 1 : -1)
+})
+document.addEventListener('input', ({ target: el }) => {
+  if (el.matches('#event-search,#event-date,#event-category')) filterEvents(el)
+  if (el.id === 'query') listSearch()
+  if (['filter', 'category', 'area'].includes(el.id)) {
+    filters[el.id === 'filter' ? 'query' : el.id] = el.value
+    updateResults()
+  }
+})
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && $('nav.open')) {
+    event.preventDefault()
+    menu(false)
+    $('.menu').focus()
+  }
+  if (event.target.closest?.('.print') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+    event.preventDefault()
+    const items = [...document.querySelectorAll('.print')]
+    const i = items.indexOf(event.target.closest('.print'))
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : i + (event.key === 'ArrowLeft' ? -1 : 1)
+    const target = items[(next + items.length) % items.length]
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced() ? 'instant' : 'smooth' })
+  }
+  if (box.open && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    event.preventDefault()
+    stepPhoto(event.key === 'ArrowRight' ? 1 : -1)
+  }
+  if (event.key === 'Enter' && event.target.id === 'query') {
+    event.preventDefault()
+    $('#matches button')?.click()
+  }
+  if (!dialog.open && !box.open && event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+    event.preventDefault()
+    openSearch()
+  }
+})
+addEventListener('online', () => {
+  refreshCity(true)
+  if (view === 'live') refresh(true)
+  if ((view === 'map' || view === 'tour') && !lite() && !dialog.open) render()
+})
+addEventListener('offline', () => {
+  refreshCity()
+  toast(t('Offline · saved guide available where cached', 'இணையமில்லை · சேமித்த தகவல்கள் மட்டும் கிடைக்கும்'))
+})
+let start
+box.addEventListener('touchstart', (e) => (start = e.touches[0].clientX), { passive: true })
+box.addEventListener('touchend', (e) => {
+  const dx = start - e.changedTouches[0].clientX
+  if (Math.abs(dx) > 65) stepPhoto(Math.sign(dx))
+})
+dialog.addEventListener('close', () => {
+  if (!dialog.open && view === 'saved' && filters.section === 'recent') updateResults()
+  if (!dialog.open && params().has('story')) {
+    const url = new URL(location.href)
+    url.searchParams.delete('story')
+    history.replaceState(null, '', url)
+  }
+})
+dialog.addEventListener('click', (e) => {
+  if (e.target !== dialog) return
+  const b = dialog.getBoundingClientRect()
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close()
+})
+function tick() {
+  refreshCity()
+  document.querySelectorAll('[data-time]').forEach((n) => (n.textContent = clock()))
+}
+setInterval(() => {
+  if (!document.hidden) tick()
+}, 15000)
+setInterval(() => {
+  if (!document.hidden && view === 'live') refresh()
+}, 60000)
+document.addEventListener('visibilitychange', () => {
+  syncSound()
+  if (!document.hidden) {
+    tick()
+    if (view === 'live') refresh()
+  }
+})
+addEventListener('popstate', () => {
+  openPlan(params().get('days'))
+  render(true)
+})
+openPlan(params().get('days'))
+render()
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  const workers = navigator.serviceWorker
+  // Only refresh an old entry, never a first installation or the matching build.
+  workers.addEventListener('controllerchange', () => {
+    workers.controller?.postMessage({ type: 'check-entry', entry: import.meta.url })
+  })
+  workers.addEventListener('message', (event) => {
+    if (event.source !== workers.controller || event.data?.type !== 'new-guide' || updatedGuide) return
+    updatedGuide = true
+    if ((view === 'tour' || view === 'map') && !document.querySelector('dialog[open]')) location.reload()
+  })
+  window.addEventListener('load', () =>
+    workers
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        if (!registration?.update) return
+        let lastCheck = Date.now()
+        function check() {
+          if (document.hidden || !navigator.onLine || Date.now() - lastCheck < 30000) return
+          lastCheck = Date.now()
+          registration.update().catch(() => {})
+        }
+        document.addEventListener('visibilitychange', check)
+        window.addEventListener('online', check)
+        window.addEventListener('pageshow', check)
+        // A visitor may stay on the same page through a deploy.
+        document.addEventListener(
+          'click',
+          (event) => {
+            if (event.target.closest('[data-nav="map"],[data-nav="tour"]')) check()
+          },
+          { capture: true },
+        )
+      })
+      .catch(() => toast(t('Offline mode unavailable', 'இணையமில்லா வசதி கிடைக்கவில்லை'))),
+  )
+}

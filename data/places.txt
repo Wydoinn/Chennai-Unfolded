@@ -1,0 +1,91 @@
+# id|category|Wikipedia lookup|English|Tamil|area|aliases
+ripon|heritage|Ripon Building|||Park Town
+victoria|heritage|Victoria Public Hall|||Park Town
+fort|heritage|Fort St. George Museum|||George Town
+museum|culture|Government Museum, Chennai|||Egmore
+valluvar|culture|Valluvar Kottam|||Nungambakkam
+library|culture|Anna Centenary Library|||Kotturpuram
+bridge|coast|Broken Bridge, Chennai|||Adyar
+kovalam|coast|Covelong|||Kovalam|Covelong
+marina|coast|Marina Beach|Marina Beach|மெரினா கடற்கரை|Marina|Merina
+central|transit|Chennai Central railway station|Chennai Central|சென்னை சென்ட்ரல்|Park Town|MGR Central Madras Central
+kapali|heritage|Kapaleeshwarar Temple|Kapaleeshwarar Temple|கபாலீசுவரர் கோயில்|Mylapore|Kapaleeswarar Kapali Kovil
+light|coast|Chennai Lighthouse|Chennai Lighthouse|சென்னை கலங்கரை விளக்கம்|Marina|Madras light house
+santhome|heritage|San Thome Basilica|San Thome Basilica|சாந்தோம் பேராலயம்|Santhome|Santhome Cathedral
+elliot|coast|Elliot's Beach|Elliot’s Beach|எலியட்ஸ் கடற்கரை|Besant Nagar|Bessie Besant Nagar Beach
+schmidt|coast|Karl Schmidt Memorial|Karl Schmidt Memorial|கார்ல் ஷ்மிட் நினைவிடம்|Besant Nagar
+basilica|heritage|Annai Velankanni Church, Chennai|Annai Velankanni Church|அன்னை வேளாங்கண்ணி ஆலயம்|Besant Nagar
+ashta|heritage|Ashtalakshmi Temple, Chennai|Ashtalakshmi Temple|அஷ்டலட்சுமி கோயில்|Besant Nagar
+thiru|coast|Thiruvanmiyur Beach|Thiruvanmiyur Beach|திருவான்மியூர் கடற்கரை|Thiruvanmiyur
+marundeeswarar|heritage|Marundeeswarar Temple|Marundeeswarar Temple|மருந்தீசுவரர் கோயில்|Thiruvanmiyur
+partha|heritage|Parthasarathy Temple, Chennai|Parthasarathy Temple|பார்த்தசாரதி கோயில்|Triplicane|Thiruvallikeni
+vadapalani|heritage|Vadapalani Andavar Temple|Vadapalani Murugan Temple|வடபழனி ஆண்டவர் கோயில்|Vadapalani
+ramakrishna|heritage|Ramakrishna Math, Chennai|Ramakrishna Math|ராமகிருஷ்ண மடம்|Mylapore
+thousand|heritage|Thousand Lights Mosque|Thousand Lights Mosque|ஆயிரம் விளக்கு மசூதி|Thousand Lights
+wallajah|heritage|Triplicane Big Mosque|Wallajah Mosque|வாலாஜா பள்ளிவாசல்|Triplicane|Big Mosque
+armenian|heritage|Armenian Church, Chennai|Armenian Church|ஆர்மேனிய தேவாலயம்|George Town
+mary|heritage|St. Mary's Church, Chennai|St Mary’s Church|புனித மேரி தேவாலயம்|George Town
+highcourt|heritage|Madras High Court|Madras High Court|சென்னை உயர் நீதிமன்றம்|George Town
+station-egmore|transit|Chennai Egmore railway station|Egmore Railway Station|எழும்பூர் ரயில் நிலையம்|Egmore
+university|culture|University of Madras|University of Madras|சென்னைப் பல்கலைக்கழகம்|Chepauk
+senate|heritage|Senate House (University of Madras)|Senate House|செனட் மாளிகை|Chepauk
+palace|heritage|Chepauk Palace|Chepauk Palace|சேப்பாக்கம் அரண்மனை|Chepauk
+stadium|culture|M. A. Chidambaram Stadium|M. A. Chidambaram Stadium|எம். ஏ. சிதம்பரம் அரங்கம்|Chepauk|Cricket
+presidency|culture|Presidency College, Chennai|Presidency College|மாநிலக் கல்லூரி|Chepauk
+vivekananda|culture|Vivekanandar Illam|Vivekanandar Illam|விவேகானந்தர் இல்லம்|Marina|Ice House
+anna|heritage|Anna Memorial|Anna Memorial|அண்ணா நினைவிடம்|Marina
+mgr|heritage|MGR Memorial|MGR Memorial|எம்.ஜி.ஆர். நினைவிடம்|Marina
+war|heritage|Victory War Memorial|Victory War Memorial|வெற்றி நினைவுச் சின்னம்|George Town
+gallery|culture|National Art Gallery, Chennai|National Art Gallery|தேசியக் கலைக்கூடம்|Egmore
+connemara|culture|Connemara Public Library|Connemara Public Library|கன்னிமாரா பொது நூலகம்|Egmore
+rail-museum|culture|Chennai Rail Museum|Chennai Rail Museum|சென்னை ரயில் அருங்காட்சியகம்|Perambur
+planetarium|culture|Birla Planetarium, Chennai|Birla Planetarium|பிர்லா கோளரங்கம்|Kotturpuram
+music|culture|Madras Music Academy|The Music Academy|சங்கீத வித்வத் சபை|Royapettah|Carnatic
+dance|culture|Kalakshetra Foundation|Kalakshetra|கலாக்ஷேத்ரா|Thiruvanmiyur
+artists|culture|Cholamandal Artists' Village|Cholamandal Artists’ Village|சோழமண்டல ஓவியர்கள் கிராமம்|Injambakkam
+dakshina|culture|DakshinaChitra|DakshinaChitra|தட்சிணசித்ரா|Muttukadu
+adyar|nature|Theosophical Society Adyar|Theosophical Society|பிரம்மஞான சபை|Adyar
+guindy|nature|Guindy National Park|Guindy National Park|கிண்டி தேசியப் பூங்கா|Guindy
+snake|nature|Chennai Snake Park Trust|Chennai Snake Park|சென்னை பாம்புப் பூங்கா|Guindy
+iit|culture|IIT Madras|IIT Madras|இந்தியத் தொழில்நுட்பக் கழகம் சென்னை|Guindy
+anna-uni|culture|Anna University|Anna University|அண்ணா பல்கலைக்கழகம்|Guindy
+semmozhi|nature|Semmozhi Poonga|Semmozhi Poonga|செம்மொழிப் பூங்கா|Teynampet
+tol|nature|Tholkappia Poonga|Tholkappia Poonga|தொல்காப்பியப் பூங்கா|Adyar
+tower|nature|Anna Nagar Tower Park|Anna Nagar Tower Park|அண்ணா நகர் கோபுரப் பூங்கா|Anna Nagar
+panagal|nature|Panagal Park|Panagal Park|பனகல் பூங்கா|T. Nagar
+natesan|nature|Natesan Park|Natesan Park|நடேசன் பூங்கா|T. Nagar
+chetpet|nature|Chetput Lake|Chetpet Lake|சேத்துப்பட்டு ஏரி|Chetpet
+pallikaranai|nature|Pallikaranai wetland|Pallikaranai Marsh|பள்ளிக்கரணை சதுப்புநிலம்|Pallikaranai
+porur|nature|Porur Lake|Porur Lake|போரூர் ஏரி|Porur
+puzhal|nature|Puzhal Lake|Puzhal Lake|புழல் ஏரி|Puzhal
+zoo|nature|Arignar Anna Zoological Park|Vandalur Zoo|வண்டலூர் உயிரியல் பூங்கா|Vandalur|Arignar Anna
+croc|nature|Madras Crocodile Bank Trust|Madras Crocodile Bank|மெட்ராஸ் முதலைப் பண்ணை|East Coast Road
+beach-muttukadu|coast|Muttukadu boat house|Muttukadu Boat House|முட்டுக்காடு படகுத் துறை|Muttukadu
+ranganathan|markets|Ranganathan Street|Ranganathan Street|ரங்கநாதன் தெரு|T. Nagar
+pondy|markets|Pondy Bazaar|Pondy Bazaar|பாண்டி பஜார்|T. Nagar
+koyambedu|markets|Koyambedu Wholesale Market Complex|Koyambedu Market|கோயம்பேடு சந்தை|Koyambedu
+spencer|markets|Spencer Plaza|Spencer Plaza|ஸ்பென்சர் பிளாசா|Anna Salai
+express|markets|Express Avenue|Express Avenue|எக்ஸ்பிரஸ் அவென்யூ|Royapettah
+phoenix|markets|Phoenix Marketcity (Chennai)|Phoenix Marketcity|ஃபீனிக்ஸ் மார்க்கெட்சிட்டி|Velachery
+burma|markets|Burma Bazaar|Burma Bazaar|பர்மா பஜார்|George Town
+chennai-beach|transit|Chennai Beach railway station|Chennai Beach Station|சென்னை கடற்கரை ரயில் நிலையம்|George Town
+tambaram|transit|Tambaram railway station|Tambaram Station|தாம்பரம் ரயில் நிலையம்|Tambaram
+airport|transit|Chennai International Airport|Chennai Airport|சென்னை விமான நிலையம்|Meenambakkam|MAA
+bus|transit|Chennai Mofussil Bus Terminus|CMBT|கோயம்பேடு பேருந்து நிலையம்|Koyambedu
+mount|heritage|St. Thomas Mount|St Thomas Mount|பரங்கிமலை|St Thomas Mount|Parangimalai
+church|heritage|Luz Church|Luz Church|லஸ் தேவாலயம்|Mylapore
+beach|coast|Golden Beach, Chennai|Golden Beach|தங்கக் கடற்கரை|East Coast Road
+shore|heritage|Shore Temple|Shore Temple|கடற்கரைக் கோயில்|Mamallapuram|Mahabalipuram
+rathas|heritage|Pancha Rathas|Pancha Rathas|பஞ்ச ரதங்கள்|Mamallapuram|Mahabalipuram
+monolith|heritage|Krishna's Butterball|Krishna’s Butterball|கிருஷ்ணரின் வெண்ணெய் உருண்டை|Mamallapuram
+rock|heritage|Descent of the Ganges (Mahabalipuram)|Arjuna’s Penance|அர்ஜுனன் தபசு|Mamallapuram
+cave|heritage|Tiger Cave|Tiger Cave|புலிக் குகை|Saluvankuppam
+mint|food|Mint Street, Chennai|Mint Street|தங்கசாலை தெரு|George Town|Sowcarpet Chaat
+sowcarpet|food|Sowcarpet|Sowcarpet|சௌகார்பேட்டை|George Town|Chaat
+ratna|food|Ratna Cafe|Ratna Cafe|ரத்னா கஃபே|Triplicane|Sambar Idli
+buhari|food|Buhari Hotel|Buhari Hotel|புஹாரி உணவகம்|Anna Salai|Mount Road
+higginbothams|culture|Higginbotham's|Higginbothams|ஹிக்கின்பாதம்ஸ்|Anna Salai|Bookshop
+theatre|culture|Sathyam Cinemas|Sathyam Cinemas|சத்யம் திரையரங்கம்|Royapettah|Cinema
+port|heritage|Royapuram railway station|Royapuram Station|ராயபுரம் நிலையம்|Royapuram|Rail
+labour|heritage|Triumph of Labour|Triumph of Labour|உழைப்பாளர் சிலை|Marina|Labour Statue
+luz|nature|Nageshwara Rao Park|Nageswara Rao Park|நாகேஸ்வர ராவ் பூங்கா|Mylapore|Luz Park

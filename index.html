@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fcf8ee" />
+    <meta
+      name="description"
+      content="Explore Chennai and the Coromandel Coast with a bilingual 3D map, landmark photography, stories and a personal trip planner."
+    />
+    <meta property="og:title" content="Chennai Unfolded — A City Beyond the Map" />
+    <meta property="og:description" content="An illustrated guide to Chennai, in English and Tamil." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./images/art/marina.webp" />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link
+      rel="preload"
+      href="./images/art/marina-phone.webp"
+      as="image"
+      type="image/webp"
+      media="(max-width: 760px)"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="font" type="font/woff2" href="./fonts/source-serif-4.woff2" crossorigin />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./fonts/source-serif-4-italic.woff2"
+      crossorigin
+    />
+    <title>Chennai Unfolded — A City Beyond the Map</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a id="skip" href="#main">Skip to content</a>
+    <header></header>
+    <main id="main" tabindex="-1">
+      <h1>Chennai Unfolded</h1>
+      <noscript
+        ><p>
+          A city beyond the map. Enable JavaScript for the guide to Chennai. சென்னையை ஆராய ஜாவாஸ்கிரிப்டை
+          இயக்கவும்.
+        </p>
+        <img src="./images/art/marina-small.webp" alt="An illustrated view of Chennai's coast" /><a
+          href="https://chennai.nic.in/tourism/places-of-interest/"
+          >Chennai District</a
+        >
+        · <a href="./places.html">Place index</a></noscript
+      >
+    </main>
+    <footer></footer>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <dialog id="lightbox" aria-labelledby="caption"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

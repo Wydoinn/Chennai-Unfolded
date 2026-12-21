@@ -1,0 +1,26 @@
+{
+  "release": "2026-11-18.0",
+  "bbox": [
+    80.02,
+    12.58,
+    80.35,
+    13.22
+  ],
+  "source": "https://docs.overturemaps.org/guides/transportation/",
+  "license": "ODbL-1.0",
+  "credit": "Overture Maps, \u00a9 OpenStreetMap contributors, TomTom",
+  "processed": "2026-12-13",
+  "inputHash": "d2b0c8233210867eb57b093787ab110d81894345d4dfb3024b0c3d28ea56e8ff",
+  "networks": {
+    "walk": {
+      "anchors": 127,
+      "edges": 42554,
+      "sha256": "06f096a416967ee7d722bea1d983bf3c7a49e54d481dc12cd06296f5b2aa414c"
+    },
+    "drive": {
+      "anchors": 127,
+      "edges": 20653,
+      "sha256": "99672de43458b06431afc34ef208309b782e884bb6123f2f35a330f30c334272"
+    }
+  }
+}

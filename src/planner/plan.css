@@ -1,0 +1,174 @@
+.planner .day-tabs {
+  align-items: center;
+  gap: 8px;
+}
+.day-tabs button {
+  display: flex;
+  min-height: 44px;
+  padding: 8px 16px;
+  gap: 12px;
+}
+.day-tabs span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.84;
+}
+.day-tabs button.round {
+  padding: 0;
+}
+.plan-start {
+  display: grid;
+  grid-template-columns: 1fr 42%;
+  background: #f3eddf;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.plan-start > div {
+  padding: clamp(26px, 3vw, 60px);
+  align-self: center;
+}
+.plan-start p {
+  max-width: 46ch;
+  color: var(--soft);
+  margin: 14px 0 24px;
+}
+.plan-start img {
+  object-position: 78% 60%;
+  min-height: 100%;
+  max-height: 320px;
+}
+.plan-start .row {
+  gap: 12px 26px;
+}
+.planner .plan-start h2,
+.planner .ideas h2 {
+  font-size: clamp(29px, 2.9vw, 54px);
+}
+.route-ideas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin-top: 20px;
+}
+.route-idea {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  font-weight: 600;
+  text-align: left;
+  gap: 12px;
+}
+.route-idea > img {
+  grid-column: 1/-1;
+  aspect-ratio: 1.85;
+  height: auto;
+  border-radius: 12px;
+}
+.route-idea small {
+  margin-top: 4px;
+}
+.route-idea svg {
+  margin-top: 3px;
+}
+.planner .stop {
+  gap: 6px;
+}
+.stop .stop-index {
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: white;
+  font-size: 14px;
+}
+.next-stops h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin: 32px 0 12px;
+}
+.nearby-stop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.nearby-stop .listing {
+  border-bottom: 0;
+}
+.nearby-stop .listing img {
+  width: 50px;
+  height: 46px;
+}
+.nearby-stop .round {
+  flex: none;
+}
+.plan > *,
+.planner aside {
+  min-width: 0;
+}
+.planner aside {
+  padding: clamp(18px, 2.25vw, 38px);
+}
+@media (max-width: 880px) {
+  .route-ideas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px 14px;
+  }
+  .plan-start {
+    grid-template-columns: 1fr 34%;
+  }
+}
+@media (max-width: 620px) {
+  .plan-start {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .plan-start img {
+    height: 116px;
+    min-height: 0;
+    object-position: 75% 55%;
+  }
+  .plan-start > div {
+    width: 100%;
+    padding: 20px;
+  }
+  .plan-start p {
+    font-size: 14px;
+    margin: 10px 0 16px;
+  }
+  .route-idea {
+    font-size: 14px;
+    display: block;
+  }
+  .route-idea img {
+    margin-bottom: 10px;
+    aspect-ratio: 1.4;
+  }
+  .route-idea svg {
+    display: none;
+  }
+  .planner .stop .listing {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .stop .stop-index {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .planner .stop .bare {
+    width: 33px;
+  }
+  .day-tabs button {
+    padding: 7px 12px;
+    gap: 7px;
+  }
+  .next-stops {
+    margin-bottom: 12px;
+  }
+}

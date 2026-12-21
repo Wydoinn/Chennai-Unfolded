@@ -1,0 +1,79 @@
+# Application architecture
+
+[Chennai Unfolded](../README.md) is a bilingual Vite application. The browser renders the views and stores personal plans. The production Node server serves the built files, same-origin city feeds and a lightweight health check.
+
+## Code layout
+
+| Area | Responsibility |
+| --- | --- |
+| [src/main.js](../src/main.js) | Read the URL, mount the current view, handle navigation and dialogs, and release the previous view’s resources |
+| [src/shared](../src/shared/) and [src/styles](../src/styles/) | English and Tamil UI, search, link parsing, browser storage, audio and shared styles |
+| [src/home](../src/home/) and [src/cinema](../src/cinema/) | Waterfront, maritime history, postcards and interactive landmark film |
+| [src/catalog](../src/catalog/) | Place records, photographs, station data, Discover, saved places and credits |
+| [src/map](../src/map/) | MapLibre rendering, local map, flyovers, search and selection |
+| [src/planner](../src/planner/) | Shared and personal itineraries, Metro connections and street estimates |
+| [src/history](../src/history/) | Historical chapters, station photographs and map comparison |
+| [src/live](../src/live/) and [api/calendar.js](../api/calendar.js) | Weather, air quality, calendar, reports, transport and expiring notices |
+| [media](../media/) | Source illustrations, variable fonts and depth inputs for offline preparation |
+| [public](../public/) | Files copied to the deployment, including compressed illustrations, scene data, route graphs and license files |
+| [scripts](../scripts/) and [tests](../tests/) | Production server, data and media tools, build checks and browser tests |
+
+## Navigation and state
+
+The app uses query parameters so a visitor can share a specific view. Append the examples below to the site root.
+
+| Example | Opens |
+| --- | --- |
+| `?view=home&lighthouse=1844` | The freestanding stone tower story |
+| `?view=home&lighthouse=1894` | The High Court dome story |
+| `?view=atlas&story=marina` | Marina Beach details |
+| `?view=atlas&section=guides` | Neighbourhood guides |
+| `?view=atlas&section=metro` | Stations, mapped lines and planned extensions |
+| `?view=map&layer=metro&place=metro-vadapalani` | The Green and Yellow interchange |
+| `?view=tour&place=fort` | A citywide flyover starting at Fort St. George |
+| `?view=plan&days=fort,central~marina,light` | A two-day itinerary preview |
+| `?view=history` | The historical timeline and street comparison |
+| `?view=live` | Current conditions, events and transport |
+
+[Catalog assembly](../src/catalog/content.js) joins records by stable place ID. The two High Court lights share one map pin and bookmark. Their timelines, detail views and galleries use the selected year to distinguish the structures.
+
+[Map scope](../src/map/map-scope.js) determines which pins and stops belong to a view. A curated trip uses its own stop list. The citywide flyover visits each eligible place once. **All places** clears the restricted view. The local renderer uses the same catalog and selection rules as the interactive map.
+
+Plans store up to seven days with five stops per day. A shared URL opens a preview. Copying a day adds it to the personal plan. The browser also stores language, bookmarks, recent places, visit history, low-power mode and explicit sound preferences. Cleaning the checkout leaves this browser data intact.
+
+## Media and accessibility
+
+Home requests synthesized surf as soon as it knows the view and saved sound preference. A 55 ms volume ramp softens the onset. If the browser blocks autoplay, the control shows **Play sound** until playback starts on an eligible interaction. Leaving Home or hiding the tab suspends audio.
+
+The illustrated cover has a static poster, a real-time scene and a video fallback. The city film can show photographs when 3D rendering is unavailable. Test the low-power and reduced-motion paths after changing visuals. See the [media workflow](ARTWORK.md).
+
+The waterfront shader targets 30 draws per second at rest and up to 60 during pointer or light changes. It stops drawing when hidden or covered by a dialog. Keyboard focus starts loading a postcard even when an intersection observer has yet to see it. Park Town loads its depth renderer near the viewport and redraws as the camera settles.
+
+The film loads its Three.js scene on demand. [Caption and fade timing](../src/cinema/titles.js) is derived directly from the scrubber position. Pausing or enabling reduced motion leaves the caption visible. Standard screens use resized local photographs and matching masks. The original plates remain available for higher resolution.
+
+## Live data
+
+The [city information system](CITY_UPDATES.md) supplies the Live calendar, visitor notes, seasonal guides, neighbourhood walks, landmark stories, Metro releases and planner. The Node server checks the fixed publisher registry in the background. It keeps a separate last-good snapshot and retry deadline for each resource. Clients independently enforce Chennai deadlines even while disconnected.
+
+Weather and air quality remain independent browser requests with a fixed Chennai coordinate. A failed refresh marks recent observations stale. The guide omits readings over two hours old and hides past forecast days.
+
+## Hosting
+
+Follow the [production guide](PRODUCTION.md) for environment variables, deployment files, health probes and rollback. Vite mounts both API handlers under the configured base path during development. These handlers refresh on demand. The production Node server serves the site from the domain root.
+
+The client libraries are compiled into the browser bundles during the build. The deployed Node process uses `sirv`, `cheerio/slim`, `robots-parser`, the local API modules and the shared response headers. Build with development dependencies installed. The separate runtime can install only production dependencies.
+
+| Path | Handler |
+| --- | --- |
+| `/healthz` | Node liveness probe. No network or publisher calls. |
+| `/api/updates` | Shared versioned snapshot with publisher health, checked times and expiry limits. |
+| `/api/calendar` | Compatibility array of dated city listings from the same cache. |
+| Other paths | Static build files. Unknown paths return HTTP 404. The query string controls the active application view. |
+
+### Offline behavior
+
+[Vite’s build plugin](../vite.config.js) hashes the offline file list into the [service worker](../src/sw.js). The first successful installation caches the app shell, thumbnails, fonts, artwork and routing data. A full-size photograph can fall back to its thumbnail. Videos, large 3D assets and live feeds require separate requests.
+
+The worker registers after page load and requests its installation files at low priority. Offline maps include the map code. The film scene and rooftop renderer stay outside this cache. The Node server negotiates Brotli and gzip variants generated after hashing. A different host needs equivalent compression to reproduce the transfer measurements. Leave the route binaries unchanged.
+
+Revalidate the HTML and service worker. Use immutable caching only for hashed assets. Preserve the [response headers](../scripts/headers.mjs), MIME types and byte-range support for video. Serve `routes/*.bin` with their embedded gzip bytes intact. After changing paths or caching, run `npm run check` and `npm run qa` to exercise subdirectory hosting and worker replacement.
