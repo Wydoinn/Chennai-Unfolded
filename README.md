@@ -80,3 +80,10 @@ See the [release checklist](docs/REVIEW.md) for browser coverage, individual che
 ## Distribution
 
 This source distribution does not specify a license for the original application code. The package is marked private to prevent accidental npm publication. Review the separate [third-party notices and credits](docs/DATA_SOURCES.md#distribution-notices) before redistribution. Preserve the attribution files and in-app credits.
+
+## Support the Project
+
+If you enjoy this project, consider supporting its continued development.
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Wydoinn)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/wydoinn)
