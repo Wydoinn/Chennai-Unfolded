@@ -1,6 +1,6 @@
-import { sources } from '../api/sources.js'
-import { normalize, combine } from '../api/records.js'
-import { instant } from '../api/dates.js'
+import { sources } from '../server/sources.js'
+import { normalize, combine } from '../server/records.js'
+import { instant } from '../server/dates.js'
 
 // Synthetic publisher snapshots only for controlled-clock browser tests.
 export function snapshot(at, rows) {

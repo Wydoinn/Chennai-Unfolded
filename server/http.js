@@ -27,7 +27,7 @@ async function read(response, max) {
 // publisher-provided fetch targets, browser impersonation or redirects.
 export function downloader({ request = fetch, now = Date.now, wait = sleep } = {}) {
   const hosts = new Map()
-  async function fetchOne(host, url, options) {
+  async function fetchOne(host, url, options, timeoutMs = 10000) {
     if (host.next > now()) {
       if (host.next - now() > 5000) throw Object.assign(Error('Publisher cooldown'), { retry: host.next })
       await wait(host.next - now())
@@ -36,7 +36,7 @@ export function downloader({ request = fetch, now = Date.now, wait = sleep } = {
       headers: { 'User-Agent': agent, ...options },
       credentials: 'omit',
       redirect: 'error',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     host.next = now() + host.delay
     if (res.status === 429 || res.status === 503) {
@@ -71,7 +71,7 @@ export function downloader({ request = fetch, now = Date.now, wait = sleep } = {
     const headers = {}
     if (cache.etag) headers['If-None-Match'] = cache.etag
     if (cache.modified) headers['If-Modified-Since'] = cache.modified
-    const res = await fetchOne(host, source.url, headers)
+    const res = await fetchOne(host, source.url, headers, source.timeoutMs)
     if (res.status === 304 && cache.checked && (cache.etag || cache.modified)) return { unchanged: true }
     const type = res.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
     if (res.status !== 200 || !types[source.format].test(type)) {

@@ -176,7 +176,7 @@ export function bhavan(html, source) {
         range(
           $(e)
             .attr('alt')
-            .replace(/^programme schedule\s+/i, ''),
+            .replace(/^(?:.*\s[-–—]\s+)?programme schedule\s+/i, ''),
         ),
       )
       .get()

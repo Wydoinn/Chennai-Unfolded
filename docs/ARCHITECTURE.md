@@ -13,7 +13,7 @@
 | [src/map](../src/map/) | MapLibre rendering, local map, flyovers, search and selection |
 | [src/planner](../src/planner/) | Shared and personal itineraries, Metro connections and street estimates |
 | [src/history](../src/history/) | Historical chapters, station photographs and map comparison |
-| [src/live](../src/live/) and [api/calendar.js](../api/calendar.js) | Weather, air quality, calendar, reports, transport and expiring notices |
+| [src/live](../src/live/) and [server/calendar.js](../server/calendar.js) | Weather, air quality, calendar, reports, transport and expiring notices |
 | [media](../media/) | Source illustrations, variable fonts and depth inputs for offline preparation |
 | [public](../public/) | Files copied to the deployment, including compressed illustrations, scene data, route graphs and license files |
 | [scripts](../scripts/) and [tests](../tests/) | Production server, data and media tools, build checks and browser tests |
@@ -59,7 +59,7 @@ Weather and air quality remain independent browser requests with a fixed Chennai
 
 ## Hosting
 
-Follow the [production guide](PRODUCTION.md) for environment variables, deployment files, health probes and rollback. Vite mounts both API handlers under the configured base path during development. These handlers refresh on demand. The production Node server serves the site from the domain root.
+Follow the [production guide](PRODUCTION.md) for environment variables, deployment files, health probes and rollback. Vite mounts both API handlers under the configured base path during development. These handlers refresh on demand. The standalone Node server serves the site from the domain root. On [Vercel](PRODUCTION.md#deploy-on-vercel), the [functions](../api/) handle health and feeds while the CDN serves the built site.
 
 The client libraries are compiled into the browser bundles during the build. The deployed Node process uses `sirv`, `cheerio/slim`, `robots-parser`, the local API modules and the shared response headers. Build with development dependencies installed. The separate runtime can install only production dependencies.
 

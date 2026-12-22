@@ -1,0 +1,43 @@
+export function handler(service, legacy = false, keepAlive) {
+  return async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method !== 'GET') {
+      res.writeHead(405, { Allow: 'GET' })
+      res.end()
+      return
+    }
+    const job = service.refresh()
+    keepAlive?.(job)
+    if (!service.warmed()) {
+      // Limit cold-start latency. Slow sources finish independently.
+      let timer
+      await Promise.race([
+        job,
+        new Promise((resolve) => {
+          timer = setTimeout(resolve, 2600)
+        }),
+      ])
+      clearTimeout(timer)
+    }
+    const { items, publishers, at, version } = service.snapshot()
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    if (legacy) {
+      const good = publishers.filter(
+        (s) => ['rss', 'city'].includes(s.id) && ['ok', 'stale'].includes(s.status),
+      )
+      if (!good.length) res.statusCode = 503
+      else res.setHeader('X-Feed-Checked', new Date(Math.min(...good.map((s) => s.checked))).toISOString())
+      res.end(
+        JSON.stringify(
+          items
+            .filter((r) => ['city', 'rss'].includes(r.sourceId))
+            .map((r) => ({
+              title: r.title,
+              link: r.url,
+              start: r.start + 'T' + (r.time || '00:00') + ':00+05:30',
+            })),
+        ),
+      )
+    } else res.end(JSON.stringify({ version, at, publishers, items }))
+  }
+}

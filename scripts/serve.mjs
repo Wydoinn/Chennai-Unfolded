@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { existsSync } from 'node:fs'
 import sirv from 'sirv'
 import { headers } from './headers.mjs'
-import calendar, { city, updates } from '../api/calendar.js'
+import calendar, { city, updates } from '../server/local.js'
 
 const port = process.env.PORT || '4173'
 if (!/^\d+$/.test(port) || Number(port) > 65535) throw Error('PORT must be an integer from 0 to 65535')

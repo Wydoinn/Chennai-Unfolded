@@ -36,7 +36,7 @@ export const publishers = [
     48,
   ),
   source('croc', 'Madras Crocodile Bank', 'https://madrascrocodilebank.org/visit_us', 'croc', 720, 48),
-  source('zoo', 'Arignar Anna Zoological Park', 'https://www.aazp.in/zoo-timings/', 'zoo', 720, 48),
+  source('zoo', 'Arignar Anna Zoological Park', 'https://aazp.in/zoo-timings/', 'zoo', 720, 48),
   source(
     'metro',
     'Chennai Metro Rail',
@@ -80,7 +80,8 @@ export const publishers = [
     180,
     24,
   ),
-  source('city', 'mychennaicity.in', city, 'structured', 60, 12),
+  // The full event index can take over ten seconds to respond.
+  { ...source('city', 'mychennaicity.in', city, 'structured', 60, 12), timeoutMs: 18000 },
   source('rss', 'mychennaicity.in', city + '/feed.xml', 'cityRSS', 90, 12, 'xml'),
   source(
     'city-news',

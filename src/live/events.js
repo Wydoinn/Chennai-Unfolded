@@ -3,7 +3,7 @@ import { escapeHTML as esc } from '../shared/core.js'
 import { byId } from '../catalog/content.js'
 import { visits } from '../catalog/visits.js'
 import { cityData, readCity, publisherLink } from './feeds.js'
-import { localDate } from '../../api/dates.js'
+import { localDate } from '../../server/dates.js'
 
 const categories = {
   all: ['All events', 'அனைத்து நிகழ்வுகள்'],

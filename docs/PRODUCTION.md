@@ -1,6 +1,32 @@
 # Production and operations
 
-[Chennai Unfolded](../README.md) runs as a built browser application and a small Node server. Use a persistent Node process at the domain root for the full Live calendar. Only the built website belongs in the public document root. The build and the runtime can run in separate directories.
+[Chennai Unfolded](../README.md) runs as a built browser application and a small Node server. Choose Vercel for on-demand updates or a persistent Node process for unattended polling. Only the built website belongs in the public document root. The build and the runtime can run in separate directories.
+
+## Deploy on Vercel
+
+1. From the repository root, run `npm ci --include=dev` and `npm run check`. Commit the changes including [vercel.json](../vercel.json), [api](../api/), [server](../server/) and the lockfile. Push the reviewed release to `main` on GitHub.
+2. Open [New Project](https://vercel.com/new), select your intended team and connect GitHub if needed. Import `Wydoinn/Chennai-Unfolded`. Confirm the production branch is `main`, the root directory is `./` and the framework is Vite.
+3. Keep the repository settings. The install command is `npm ci --include=dev`, the build command is `npm run check` and the output directory is `dist`. The package selects Node.js 26.x. Vercel serves the built files and runs the functions in Mumbai. Leave the start command unset.
+4. Click **Deploy**. No manual environment variables, database, API keys or cron setup are needed for the default guide. The production build uses Vercel’s [production hostname](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_project_production_url) for the sitemap and sharing image. To use a custom domain, add it under **Settings → Domains**, follow Vercel’s DNS instructions, set `SITE_URL` for Production to its full HTTPS URL with a trailing slash and redeploy.
+5. Open the assigned HTTPS address. Test a Tamil search, save a place, load the map and reload `/?view=live`. Check **Sources and refresh status** after the first refresh. Replace the example host below with the deployed domain.
+
+```sh
+site=https://your-project.vercel.app
+curl -fsS "$site/healthz"
+curl -fsS "$site/api/updates" | node -e 'console.table(JSON.parse(require("node:fs").readFileSync(0, "utf8")).publishers)'
+curl -fsSI "$site/sw.js"
+curl -fsS "$site/robots.txt"
+```
+
+Expect `{"status":"ok"}`, a table of publisher statuses, `Cache-Control: no-cache` on the worker and the correct sitemap URL. Open `/sitemap.xml` and check its domain. The health probe checks function availability independently of external publishers. If the API returns HTML, check the root directory and remove catch-all dashboard rewrites. If a build or function fails, inspect the deployment’s build logs or project runtime logs.
+
+### Live on Vercel
+
+[Live](../server/vercel.js) refreshes due sources when a visitor requests updates. Cold requests can return partial results after 2.6 seconds. [waitUntil](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package#waituntil) lets the remaining work finish within the function timeout. [Runtime Cache](https://vercel.com/docs/runtime-cache) shares validated snapshots and retry times across instances. Entries can be evicted and simultaneous cold starts may repeat a check. The original verification time still controls expiry. No publisher checks run during idle periods. For continuous polling without visitors, use the standalone Node deployment below.
+
+Keep `HOST`, `PORT` and `CITY_CACHE_DIR` unset on Vercel. See the settings table below for optional service switches. Review [provider terms](DATA_SOURCES.md#live-publishers) before public use.
+
+After [Git integration](https://vercel.com/docs/git), use a branch preview to test changes before merging to `main`. For a broken release, select the last working production deployment in **Deployments** and use [Instant Rollback](https://vercel.com/docs/instant-rollback). Recheck the probes and a previously opened tab. After fixing the issue, promote the verified replacement to resume automatic production updates.
 
 ## Build a release
 
@@ -40,7 +66,7 @@ Rebuild after changing any build setting. Review the [Live data sources](DATA_SO
 Build once with the intended site URL and public settings. For a standalone runtime, copy the following files from the same release.
 
 - The complete `dist/` directory, including precompressed variants, the service worker, licenses and routing data
-- The complete `api/` directory
+- The complete `server/` directory
 - `scripts/serve.mjs` and `scripts/headers.mjs`
 - `package.json` and `package-lock.json`
 
@@ -83,15 +109,15 @@ If a release fails, route traffic back to the previous complete build, including
 
 ## Static hosting and on-demand updates
 
-A static host can publish only `dist/`, including under a subdirectory. Configure the public URL with that path at build time. Mount the named `updates` export of the [Node handler](../api/calendar.js) at `api/updates` under the same base for on-demand updates. A persistent Node process provides background refresh. A static-only deployment retains publisher links and marks updates unavailable. The Node health route is available only on the bundled Node server.
+A static host can publish only `dist/`, including under a subdirectory. Configure the public URL with that path at build time. Mount the named `updates` export of the [Node handler](../server/local.js) at `api/updates` under the same base for on-demand updates. A persistent Node process provides background refresh. A static-only deployment retains publisher links and marks updates unavailable. Vercel and the standalone server both provide a health route.
 
 The repository’s [hosting test](../tests/hosting.mjs) covers a subdirectory, disabled services, search metadata, the worker scope and offline navigation. The [update test](../tests/map-update.mjs) covers replacing a build while a map is open.
 
 ## Sharing the source
 
-Share a clean source tree with the [README](../README.md), `package.json`, `package-lock.json`, build and lint configuration, `index.html`, `.env.example`, version and Git settings, and the complete `api/`, `data/`, `docs/`, `media/`, `public/`, `scripts/`, `src/` and `tests/` directories.
+Share a clean source tree with the [README](../README.md), `package.json`, `package-lock.json`, build and lint configuration, `index.html`, `.env.example`, version and Git settings, and the complete `api/`, `server/`, `data/`, `docs/`, `media/`, `public/`, `scripts/`, `src/` and `tests/` directories.
 
 1. Stop any server using that directory. Save staged work elsewhere, then run `npm run clean -- --fresh`. The command leaves personal environment files and virtual environments intact.
 2. Exclude local settings, credentials, private keys, virtual environments, previous releases, editor settings, caches and reports. A ZIP utility may ignore [.gitignore](../.gitignore), so inspect the archive itself.
-3. Retain the [distribution notices](DATA_SOURCES.md#distribution-notices) and check publication rights for any additions. The original project has no declared open-source license.
+3. Retain the [distribution notices](DATA_SOURCES.md#distribution-notices) and check publication rights for any additions. Retain the [project license](../LICENSE).
 4. Extract the archive into an empty directory and repeat the [release checks](REVIEW.md#automated-checks). Keep generated dependencies and test evidence out of the final source archive.

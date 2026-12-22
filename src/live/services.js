@@ -1,4 +1,4 @@
-import { instant, localDate } from '../../api/dates.js'
+import { instant, localDate } from '../../server/dates.js'
 const cache = new Map()
 const endpoints = {
   forecast: ['api.open-meteo.com', 'forecast', 'temperature_2m,relative_humidity_2m'],

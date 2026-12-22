@@ -6,6 +6,10 @@ Explore Chennai in English and Tamil. Browse landmarks, follow neighbourhood wal
 
 The guide includes a local place catalog, photographs, maps, route graphs and video fallbacks. A Node.js server refreshes programmes, civic notices and visitor information. No database, API key or scheduled rebuild is required.
 
+## Deploy on Vercel
+
+Push the complete project to GitHub, then [import the repository](https://vercel.com/new) with Vite and the default project root. [vercel.json](vercel.json) runs the release checks, serves `dist/` and maps the health probe. Live refreshes on demand using Vercel Functions and Runtime Cache. No manual environment settings are required. Follow the [Vercel guide](docs/PRODUCTION.md#deploy-on-vercel) for verification, custom domains and rollback.
+
 ## Run locally
 
 Use Node.js 26 and npm. The [version file](.nvmrc) selects the tested Node major for compatible version managers. From the project directory, run
@@ -79,7 +83,7 @@ See the [release checklist](docs/REVIEW.md) for browser coverage, individual che
 
 ## Distribution
 
-This source distribution does not specify a license for the original application code. The package is marked private to prevent accidental npm publication. Review the separate [third-party notices and credits](docs/DATA_SOURCES.md#distribution-notices) before redistribution. Preserve the attribution files and in-app credits.
+See the [MIT license](LICENSE) for the application code. The package is marked private to prevent accidental npm publication. Review the separate [third-party notices and credits](docs/DATA_SOURCES.md#distribution-notices) before redistribution. Preserve the attribution files and in-app credits.
 
 ## Support the Project
 

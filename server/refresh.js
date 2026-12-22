@@ -23,11 +23,11 @@ function validCachedRow(r, source) {
   return ['notice', 'venue'].includes(r.kind) && typeof r.detail === 'string' && !!r.place
 }
 
-function restore(path, source, now) {
+function restore(read, source, now) {
   try {
-    const entry = JSON.parse(readFileSync(path, 'utf8'))
+    const entry = read()
     if (
-      entry.version === version &&
+      entry?.version === version &&
       entry.url === source.url &&
       Array.isArray(entry.items) &&
       entry.items.length <= 500 &&
@@ -46,6 +46,7 @@ export function createRefresh({
   now = Date.now,
   download = downloader(),
   directory,
+  getCache,
   enabled = true,
 } = {}) {
   const state = new Map(),
@@ -53,23 +54,46 @@ export function createRefresh({
   let timer,
     writingError = false
   const file = (id) => join(directory, id + '.json')
-  for (const s of registry)
-    state.set(s.id, (directory && restore(file(s.id), s, now())) || { checked: 0, next: 0, items: [] })
+  const cacheKey = (id) => 'city-v' + version + '-' + id
+  for (const s of registry) {
+    const cached = directory && restore(() => JSON.parse(readFileSync(file(s.id), 'utf8')), s, now())
+    state.set(s.id, cached || { checked: 0, next: 0, items: [] })
+  }
   async function save(source, entry) {
     state.set(source.id, entry)
-    if (!directory) return
+    if (!directory && !getCache) return
     try {
+      const data = { ...entry, url: source.url, version }
+      if (getCache) {
+        await getCache().set(cacheKey(source.id), data, { ttl: source.limit / 1000 })
+        return
+      }
       await mkdir(directory, { recursive: true })
       const path = file(source.id),
         tmp = path + '.' + process.pid + '.tmp'
-      await writeFile(tmp, JSON.stringify({ ...entry, url: source.url, version }), { mode: 0o600 })
+      await writeFile(tmp, JSON.stringify(data), { mode: 0o600 })
       await rename(tmp, path)
     } catch {
-      if (!writingError) console.warn('Publisher cache is memory-only. Check CITY_CACHE_DIR permissions.')
+      if (!writingError) console.warn('Publisher cache write failed. Using process memory.')
       writingError = true
     }
   }
   async function refreshOne(source, prior) {
+    // Other instances may have refreshed this source or received a cooldown.
+    // Only consult shared storage when the in-memory copy is due.
+    if (getCache) {
+      try {
+        const data = await getCache().get(cacheKey(source.id))
+        const cached = restore(() => data, source, now())
+        if (cached && (cached.checked > prior.checked || cached.next > prior.next)) {
+          prior = cached
+          state.set(source.id, cached)
+          if (now() < cached.next) return
+        }
+      } catch {
+        console.warn('Publisher cache read failed for ' + source.id)
+      }
+    }
     let entry
     try {
       const res = await download(source, prior)

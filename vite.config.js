@@ -1,4 +1,4 @@
-import calendar, { updates } from './api/calendar.js'
+import calendar, { updates } from './server/local.js'
 import { metadata } from './scripts/metadata.mjs'
 import { defineConfig } from 'vite'
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'

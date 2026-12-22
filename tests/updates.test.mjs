@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { clock, range, instant, localDate, localTime, day } from '../api/dates.js'
-import { combine, normalize, sameSite } from '../api/records.js'
-import { sources } from '../api/sources.js'
-import { createRefresh } from '../api/refresh.js'
-import { downloader } from '../api/http.js'
+import { clock, range, instant, localDate, localTime, day } from '../server/dates.js'
+import { combine, normalize, sameSite } from '../server/records.js'
+import { sources } from '../server/sources.js'
+import { createRefresh } from '../server/refresh.js'
+import { downloader } from '../server/http.js'
 import { validItem } from '../src/live/feeds.js'
 
 const now = instant('2028-12-12')
@@ -61,6 +61,9 @@ test('Organizer pages discover new captions, links and years independently of th
   assert.throws(() => parse('heritage', heritage.replace('musicacademymadras.in', 'untrusted.example')))
   const bhavan =
     '<div class="modal-content"><h5 class="modal-title">Arts – Programme Schedule</h5><img alt="Programme Schedule 15.12.2028 to 30.12.2028"><img alt="Programme Schedule 31.12.2028 to 03.01.2029"><a href="/new.pdf"></a></div>'
+  const prefixed = bhavan.replaceAll('alt="Programme', 'alt="Arts 2028 Second Edition - Programme')
+  assert.deepEqual(parse('bhavan', prefixed), parse('bhavan', bhavan))
+  assert.throws(() => parse('bhavan', prefixed.replaceAll('Programme Schedule ', 'Poster ')))
   assert.equal(parse('bhavan', bhavan)[0].end, '2029-01-03')
   assert.equal(parse('bhavan', bhavan)[0].url, 'https://www.bhavanschennai.org/new.pdf')
   assert.equal(
@@ -449,4 +452,35 @@ test('RSS can discover new links after prolonged primary downtime without revivi
     service.snapshot().items.map((r) => r.title),
     [next.title],
   )
+})
+
+test('Function instances share publisher checks and retry times without extending expiry', async () => {
+  let at = now,
+    calls = 0
+  const cache = new Map()
+  const source = { ...get('kalakshetra'), interval: 300000, limit: 600000, read: JSON.parse }
+  const start = () =>
+    createRefresh({
+      registry: [source],
+      getCache: () => cache,
+      now: () => at,
+      download: async () => {
+        if (++calls > 1) throw Error('offline')
+        return { body: JSON.stringify([base]) }
+      },
+    })
+  const first = start()
+  await first.refresh()
+  const second = start()
+  await second.refresh()
+  assert.equal(calls, 1)
+  assert.deepEqual(second.snapshot(), first.snapshot())
+  at += source.interval
+  await second.refresh()
+  await first.refresh()
+  assert.equal(calls, 2)
+  assert.equal(first.snapshot().items[0].stale, true)
+  assert.equal(first.snapshot().items[0].checked, now)
+  at += source.interval
+  assert.deepEqual(first.snapshot().items, [])
 })

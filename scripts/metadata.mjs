@@ -3,8 +3,10 @@ import { writeFileSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { places } from '../src/catalog/content.js'
 import { escapeHTML as esc } from '../src/shared/core.js'
-export function metadata(dir) {
-  const base = process.env.SITE_URL ? new URL(process.env.SITE_URL) : null
+export function metadata(dir, env = process.env) {
+  const productionHost = env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL
+  const origin = env.SITE_URL || (productionHost && 'https://' + productionHost + '/')
+  const base = origin ? new URL(origin) : null
   if (
     base &&
     (base.protocol !== 'https:' ||

@@ -58,7 +58,7 @@ The local Latin fonts use [Inter](https://github.com/rsms/inter) and [Source Ser
 
 ## Distribution notices
 
-Keep the source links, attribution text and license files with the material they describe. The original application code has no project-wide license declaration. Bundled materials have their own notices.
+Keep the source links, attribution text and license files with the material they describe. See the [project license](../LICENSE) for the application code. Bundled materials have their own notices.
 
 | Material | Record or notice |
 | --- | --- |

@@ -1,7 +1,7 @@
 import js from '@eslint/js'
 import globals from 'globals'
 export default [
-  { ignores: ['dist/**', '.cache/**', '.venv-media/**'] },
+  { ignores: ['dist/**', '.cache/**', '.vercel/**', '.venv-media/**'] },
   js.configs.recommended,
   {
     files: ['**/*.js', '**/*.mjs'],

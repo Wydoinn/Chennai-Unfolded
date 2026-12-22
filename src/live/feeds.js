@@ -1,6 +1,6 @@
 import { byId } from '../catalog/content.js'
-import { publishers } from '../../api/publishers.js'
-import { instant, day, localDate } from '../../api/dates.js'
+import { publishers } from '../../server/publishers.js'
+import { instant, day, localDate } from '../../server/dates.js'
 
 const directory = new Map(publishers.map((s) => [s.id, s]))
 export function publisherLink(id) {
