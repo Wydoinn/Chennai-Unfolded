@@ -479,7 +479,7 @@ nav a[aria-current] {
   margin-top: 1.6vw;
 }
 .journeys .wrap {
-  min-height: 38.5vw;
+  min-height: min(38.5vw, 650px);
   padding-block: clamp(50px, 5.4vw, 140px);
   display: flex;
   align-items: center;
