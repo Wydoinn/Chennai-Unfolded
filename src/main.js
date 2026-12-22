@@ -74,7 +74,7 @@ function render(navigated = false) {
   document.documentElement.lang = lang
   document.title =
     t('Chennai Unfolded', 'விரியும் சென்னை') +
-    ' — ' +
+    ' - ' +
     (view === 'home' ? t('A City Beyond the Map', 'வரைபடத்தைத் தாண்டிய நகரம்') : titles()[view])
   $('#skip').textContent = t('Skip to content', 'உள்ளடக்கத்திற்குச் செல்க')
   updateHead()
@@ -134,7 +134,7 @@ function render(navigated = false) {
     viewSession.signal.addEventListener('abort', () => previews.disconnect(), { once: true })
   }
   if (view === 'walk')
-    document.title = $('.dispatch h1').textContent + ' — ' + t('Chennai Unfolded', 'விரியும் சென்னை')
+    document.title = $('.dispatch h1').textContent + ' - ' + t('Chennai Unfolded', 'விரியும் சென்னை')
   updateGalleryButton()
   if (view === 'home' && !lite() && navigator.onLine) {
     const { signal } = viewSession

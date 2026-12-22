@@ -40,7 +40,7 @@ export function metadata(dir, env = process.env) {
     'places.html',
     '<!doctype html><html lang="en"><head>' +
       head +
-      '<title>Place index — Chennai Unfolded</title></head><body><main><h1>Chennai Unfolded · இடங்கள்</h1><ol>' +
+      '<title>Place index - Chennai Unfolded</title></head><body><main><h1>Chennai Unfolded · இடங்கள்</h1><ol>' +
       list +
       '</ol></main></body></html>',
   )

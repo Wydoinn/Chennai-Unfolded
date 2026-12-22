@@ -36,7 +36,7 @@ try {
     if (request.url().startsWith('http') && !request.url().startsWith(base)) external.add(request.url())
   })
   await page.goto(base + 'places.html')
-  assert.equal(await page.title(), 'Place index — Chennai Unfolded')
+  assert.equal(await page.title(), 'Place index - Chennai Unfolded')
   await page.evaluate(async () => {
     await caches.open('chennai-scape:/guide/:previous')
     await caches.open('chennai-ula:/guide/:previous')
@@ -51,10 +51,10 @@ try {
     'https://example.org/guide/images/art/marina.webp',
   )
   await page.waitForSelector('[data-live]')
-  assert.equal(await page.title(), 'Chennai Unfolded — Live')
+  assert.equal(await page.title(), 'Chennai Unfolded - Live')
   assert.equal(
     await page.getAttribute('[property="og:title"]', 'content'),
-    'Chennai Unfolded — A City Beyond the Map',
+    'Chennai Unfolded - A City Beyond the Map',
   )
   assert.equal(
     JSON.parse(await page.textContent('script[type="application/ld+json"]')).name,

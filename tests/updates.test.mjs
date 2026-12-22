@@ -122,9 +122,9 @@ test('JSON-LD graph and list items carry structured times, status and ticket fie
 })
 test('Deduplicate editions, remove cancellations and superseded dates, retain distinct sessions', () => {
   const a = event(),
-    copy = event({ title: 'CHENNAI — concert!', venue: 'Music Academy Madras' }, 'heritage')
+    copy = event({ title: 'CHENNAI - concert!', venue: 'Music Academy Madras' }, 'heritage')
   assert.equal(combine([a, copy], now).length, 1)
-  assert.deepEqual(combine([a, event({ title: 'Cancelled — Chennai Concert' })], now), [])
+  assert.deepEqual(combine([a, event({ title: 'Cancelled - Chennai Concert' })], now), [])
   assert.deepEqual(combine([a, event({ status: 'https://schema.org/EventPostponed' })], now), [])
   const moved = event({ status: 'EventRescheduled', previous: a.start, start: '2028-12-20' })
   assert.deepEqual(combine([a, moved, copy], now), [moved])

@@ -40,7 +40,7 @@ export function range(value) {
     .replaceAll(',', ' ')
     .replace(/\s+/g, ' ')
     .trim()
-  const pieces = s.split(/\s+to\s+|\s+-\s+|\s*[–—]\s*|(?<=^\d{1,2})-(?=\d{1,2} [a-z])/)
+  const pieces = s.split(/\s+to\s+|\s+-\s+|\s*[–\u2014]\s*|(?<=^\d{1,2})-(?=\d{1,2} [a-z])/)
   if (pieces.length > 2) return null
   const a = parts(pieces[0]),
     b = parts(pieces.at(-1))

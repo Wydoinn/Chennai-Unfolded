@@ -5,7 +5,7 @@ import { t, icon, link, pic, name } from '../shared/ui.js'
 function comparison() {
   const p = byId.get('central')
   return `<section class="comparison">
- <div><p class="eyebrow">1905 — 2006</p><h2>${t('Central, a century apart', 'ஒரு நூற்றாண்டு இடைவெளியில் சென்ட்ரல்')}</h2>
+ <div><p class="eyebrow">1905 - 2006</p><h2>${t('Central, a century apart', 'ஒரு நூற்றாண்டு இடைவெளியில் சென்ட்ரல்')}</h2>
  <p class="text">${t('Find the clock tower in each frame. From street level in 1905, it rises above carts and pedestrians. The later view looks down on the station from a different angle.', 'இரு படங்களிலும் கடிகாரக் கோபுரத்தைக் கண்டுபிடியுங்கள். 1905 இல் தெருவிலிருந்து எடுத்த படத்தில் வண்டிகளுக்கும் பாதசாரிகளுக்கும் மேலே கோபுரம் தெரிகிறது. பிந்தைய படம் உயரத்திலிருந்து வேறு கோணத்தில் எடுக்கப்பட்டது.')}</p></div>
  <div class="then-now"><figure><img loading="lazy" width="597" height="408" src="./images/art/central-1905.webp" alt="${t('Carts and people outside Madras Central in 1905', '1905 இல் மதராஸ் சென்ட்ரலுக்கு முன் வண்டிகளும் மக்களும்')}"><figcaption>1905 · ${link('https://commons.wikimedia.org/wiki/File:The_Central_Station,_Chennai.jpeg', 'India Illustrated')} · ${t('Public domain', 'பொதுக் களம்')}<br><span lang="en">Courtesy of Special Collections, University of Houston Libraries.</span></figcaption></figure>
  <figure>${pic(p, true)}<figcaption>2006 · ${credit(p)}</figcaption></figure></div>

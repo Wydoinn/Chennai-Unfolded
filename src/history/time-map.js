@@ -184,7 +184,7 @@ export async function mountTimeMap(root, signal, image) {
     'Drag the divider or use the arrow keys to compare the maps.',
     'இரு வரைபடங்களையும் ஒப்பிட நடுக்கோட்டை இழுக்கவும் அல்லது அம்புக்குறி விசைகளைப் பயன்படுத்தவும்.',
   )
-  root.innerHTML = `<div class="sheet-heading"><div><p class="eyebrow">1914 — ${alignment.release.slice(0, 4)}</p>
+  root.innerHTML = `<div class="sheet-heading"><div><p class="eyebrow">1914 - ${alignment.release.slice(0, 4)}</p>
   <h2>${t('The streets of Madras', 'மதராசின் தெருக்கள்')}</h2></div><p id="sheet-help">${copy}</p></div>
   <div class="sheet-layout"><div class="sheet-view">
   <canvas aria-hidden="true"></canvas><div aria-hidden="true" class="sheet-pins"></div><div class="sheet-old"></div>

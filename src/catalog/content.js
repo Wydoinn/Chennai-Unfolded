@@ -230,7 +230,7 @@ export const places = data.places.map((r) => {
       note = landmark
         ? [
             `${label[0]}${end && routes.length === 1 ? ' terminus' : ''} at ${r.area}. CMRL lists entrance ${landmark[0]} for ${landmark[1]}.`,
-            `${areaTA} · ${label[1]}${end && routes.length === 1 ? ' முனையம்' : ''}. நுழைவாயில் ${landmark[0]} வழியாகச் செல்லும் இடங்கள் — ${landmark[2]}.`,
+            `${areaTA} · ${label[1]}${end && routes.length === 1 ? ' முனையம்' : ''}. நுழைவாயில் ${landmark[0]} வழியாகச் செல்லும் இடங்கள் - ${landmark[2]}.`,
           ]
         : [
             'The Green Line ends here, one stop beyond Alandur. The hilltop shrine is west of the railway station. Check the onward route before you leave the platform.',
