@@ -6,7 +6,15 @@ import { itinerary, compareOrders } from './streets.js'
 import { metroLeg, timetable, stations, metroLines } from './transit.js'
 import { byId, sources, tours, places } from '../catalog/content.js'
 import { t, button, icon, link, pic, href, name, km, get, save, toast } from '../shared/ui.js'
-import { nearest, normalizeDays, serialize, fromLink, distance, directions } from '../shared/core.js'
+import {
+  nearest,
+  normalizeDays,
+  mergeDays,
+  serialize,
+  fromLink,
+  distance,
+  directions,
+} from '../shared/core.js'
 let local = normalizeDays(get('plan', []))
 let days = local
 export let day = 0
@@ -37,15 +45,28 @@ export function copyDay() {
   persist()
   return true
 }
+export const savedDays = () => local
+export function restoreDays(incoming) {
+  const result = mergeDays(local, incoming)
+  local = result.days
+  if (!shared) days = local
+  save('plan', local)
+  return result.skipped
+}
 function persist() {
   if (shared) return
   local = days
   save('plan', local)
 }
-export function add(id) {
+export function add(id, replace = null) {
   if (shared)
     return t('Close the shared preview to edit your plan.', 'உங்கள் திட்டத்தை மாற்ற பகிர்ந்த காட்சியை மூடவும்.')
   if (days[day].includes(id)) return t('Already on this day', 'இந்த நாளில் ஏற்கெனவே உள்ளது')
+  if (Number.isInteger(replace) && days[day][replace]) {
+    days[day][replace] = id
+    persist()
+    return t('Stop replaced', 'இடம் மாற்றப்பட்டது')
+  }
   if (days[day].length >= 5)
     return t(
       'Five stops per day. Select another day in Plan.',
@@ -142,6 +163,15 @@ function emptyDay() {
  ${updatesFor('season')}
  <section class="ideas"><h2>${t('Ready-made days', 'ஒரு நாள் பயணங்கள்')}</h2><div class="route-ideas">${ideas(true)}</div></section>`
 }
+export function schedulePanel(node) {
+  const ids = days[day].slice(),
+    index = day
+  import('./assistant.js')
+    .then(({ setup }) => setup(node, ids, index))
+    .catch(() => {
+      node.textContent = t('Planner unavailable. Reload when online.', 'இணையம் வந்ததும் மீண்டும் முயலுங்கள்.')
+    })
+}
 export function planner() {
   const list = days[day]
   let total = 0
@@ -151,7 +181,7 @@ export function planner() {
     total += d
     const attrs = `data-index="${i}"`
     return `<div class="stop"><button class="listing" data-story="${id}"><span class="stop-index">${i + 1}</span>${pic(p)}<span>${name(p)}<small>${i ? km(d) + ' · ' + t('direct', 'நேர்கோடு') : t('Start', 'தொடக்கம்')}</small></span></button>
- ${shared ? '' : `<div>${button('up', t('Move up', 'மேலே'), 'ArrowUp', 'bare', attrs + (i ? '' : ' disabled'))}${button('down', t('Move down', 'கீழே'), 'ArrowDown', 'bare', attrs + (i === list.length - 1 ? ' disabled' : ''))}${button('remove', t('Remove', 'நீக்கு'), 'Trash2', 'bare', attrs)}</div>`}</div>`
+ ${shared ? '' : `<div>${button('replace', t('Replace stop', 'இடத்தை மாற்று'), 'Search', 'bare', attrs)}${button('up', t('Move up', 'மேலே'), 'ArrowUp', 'bare', attrs + (i ? '' : ' disabled'))}${button('down', t('Move down', 'கீழே'), 'ArrowDown', 'bare', attrs + (i === list.length - 1 ? ' disabled' : ''))}${button('remove', t('Remove', 'நீக்கு'), 'Trash2', 'bare', attrs)}</div>`}</div>`
   }
   const stops = list.map(stop).join('')
   const idea =
@@ -159,10 +189,12 @@ export function planner() {
   return `<section class="wrap page planner"><div class="section-line"><h1>${idea ? t(...idea.title) : shared ? t('Shared itinerary', 'பகிரப்பட்ட பயணம்') : t('Plan <em>your trip</em>', 'பயணத் திட்டம்')}</h1>${days.flat().length ? button('share-plan', t('Share itinerary', 'திட்டத்தைப் பகிர்'), 'Share2') : ''}</div>
  <div class="tabs day-tabs">${days.map((stops, i) => `<button data-index="${i}" data-action="day" aria-pressed="${i === day}">${t('Day', 'நாள்')} ${i + 1} <span>${stops.length}/5</span></button>`).join('')}
  ${shared ? `<button data-action="mine">${t('My own plan', 'என் திட்டம்')}</button>` : `${days.length < 7 ? button('more', t('Add day', 'நாள் சேர்'), 'Plus') : ''}${days.length > 1 && !list.length ? button('less', t('Remove empty day', 'காலி நாளை நீக்கு'), 'Minus') : ''}`}</div>
+ <details class="fold" id="schedule-plan"><summary>${t('Plan by time, budget and access', 'நேரம், செலவு, வசதிக்கு ஏற்ப திட்டமிடுங்கள்')}</summary><div></div></details>
  ${
    !list.length && !shared
      ? emptyDay()
      : `<div class="plan"><div>
+ ${list.length ? `<p><button class="primary" data-action="print">${t('Print this day', 'இந்த நாளை அச்சிடு')}</button></p>` : ''}
  ${stops || `<p>${t('No stops on this day', 'இந்த நாளில் இடங்கள் இல்லை')}</p>`}
  ${dayActions(list)}${updatesFor('plan', list)}${suggestions(list)}</div>
  ${

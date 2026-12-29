@@ -1,3 +1,5 @@
+import { areas } from '../src/catalog/neighbourhoods.js'
+import { collections } from '../src/catalog/guides.js'
 import { guides } from '../src/catalog/guides.js'
 import { build, preview } from 'vite'
 import { chromium } from 'playwright'
@@ -18,9 +20,12 @@ let server, browser
 try {
   await build(config)
   const sitemap = await readFile(outDir + '/sitemap.xml', 'utf8')
-  assert.equal(sitemap.match(/<loc>/g)?.length, places.length + guides.length + 5)
+  assert.equal(
+    sitemap.match(/<loc>/g)?.length,
+    places.length + guides.length + 5 + areas.length + Object.keys(collections).length,
+  )
   for (const g of guides) assert.ok(sitemap.includes('?view=walk&amp;guide=' + g.image))
-  assert.ok(sitemap.includes('https://example.org/guide/?view=atlas&amp;story=marina'))
+  assert.ok(sitemap.includes('https://example.org/guide/place/marina.html'))
   server = await preview({
     ...config,
     base: '/guide/',
@@ -75,6 +80,7 @@ try {
   await page.context().setOffline(true)
   await page.goto(base + 'places.html')
   assert.equal(await page.locator('main li').count(), places.length)
+  assert.equal(await page.locator('main').evaluate((el) => getComputedStyle(el).maxWidth), '672px')
   await page.locator('[href$="story=marina"]').click()
   await page.waitForSelector('#modal[open] [data-add=marina]')
   assert.deepEqual([...external], [])

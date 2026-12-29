@@ -34,9 +34,14 @@ export function mapScope(query) {
         .slice(0, 5)
         .map((id) => byId.get(id))
   const metro = !tour && !route.length && query.get('layer') === 'metro'
+  const pins =
+    !tour && !metro && !route.length
+      ? ids(query.get('pins')?.slice(0, 5000).split(',')).map((id) => byId.get(id))
+      : []
   const key = query.get('category')
-  const category = !trip && !metro && !route.length && Object.hasOwn(categories, key) ? key : ''
-  const pool = category ? places.filter((p) => p.category === category) : places
+  const category =
+    !pins.length && !trip && !metro && !route.length && Object.hasOwn(categories, key) ? key : ''
+  const pool = pins.length ? pins : category ? places.filter((p) => p.category === category) : places
   const pick = byId.get(query.get('place'))
   const start = byId.get(query.get('start'))
   const origin = [start, pick, byId.get('marina')].find((p) => pool.includes(p)) ?? pool[0]
@@ -52,5 +57,5 @@ export function mapScope(query) {
   const selected = list.includes(pick) ? pick : null
   const current =
     selected || (metro ? byId.get('metro-chennai-central') : tour || route.length ? list[0] : origin)
-  return { tour, trip, route, metro, category, list, selected, current }
+  return { pins, tour, trip, route, metro, category, list, selected, current }
 }

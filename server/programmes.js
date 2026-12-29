@@ -1,4 +1,4 @@
-import { load } from 'cheerio/slim'
+import { load } from './dom.js'
 import { clean, sameSite } from './records.js'
 import { clock, range, instant, localDate, localTime } from './dates.js'
 

@@ -27,12 +27,13 @@ async function read(response, max) {
 // publisher-provided fetch targets, browser impersonation or redirects.
 export function downloader({ request = fetch, now = Date.now, wait = sleep } = {}) {
   const hosts = new Map()
-  async function fetchOne(host, url, options, timeoutMs = 10000) {
+  async function fetchOne(host, url, options, timeoutMs = 10000, method = 'GET') {
     if (host.next > now()) {
       if (host.next - now() > 5000) throw Object.assign(Error('Publisher cooldown'), { retry: host.next })
       await wait(host.next - now())
     }
     const res = await request(url, {
+      method,
       headers: { 'User-Agent': agent, ...options },
       credentials: 'omit',
       redirect: 'error',
@@ -68,6 +69,10 @@ export function downloader({ request = fetch, now = Date.now, wait = sleep } = {
     }
     if (host.rules.isAllowed(source.url, agent) !== true)
       throw Object.assign(Error('Disallowed'), { retry: host.until, blocked: true })
+    if (source.checkOnly) {
+      const response = await fetchOne(host, source.url, {}, 10000, 'HEAD')
+      return response.status
+    }
     const headers = {}
     if (cache.etag) headers['If-None-Match'] = cache.etag
     if (cache.modified) headers['If-Modified-Since'] = cache.modified

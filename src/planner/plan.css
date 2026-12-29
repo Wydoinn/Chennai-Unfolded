@@ -172,3 +172,54 @@
     margin-bottom: 12px;
   }
 }
+
+/* Printing keeps only the title and the current day's stops. */
+@media print {
+  body > :not(main),
+  main > :not(.planner),
+  .planner > :not(.section-line, .plan),
+  .planner .section-line :is(a, button),
+  .planner .plan > aside,
+  .planner .plan > div > :not(.stop),
+  .planner .stop > div {
+    display: none !important;
+  }
+  .planner .plan {
+    display: block;
+  }
+}
+#schedule-plan [role='status'] ol {
+  padding-inline-start: 1.5rem;
+}
+#schedule-plan [role='status'] li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+#schedule-plan [role='status'] button {
+  margin: 10px 16px 10px 0;
+}
+#schedule-plan [role='status'] h3 {
+  margin: 18px 0;
+}
+@media (max-width: 530px) {
+  .planner .stop {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .planner .stop .listing {
+    width: 100%;
+    flex: auto;
+  }
+  .planner .stop .bare {
+    width: 42px;
+  }
+}
+@media print {
+  .planner > #schedule-plan[open] {
+    display: block !important;
+  }
+  #schedule-plan :is(form, summary, button, a) {
+    display: none;
+  }
+}

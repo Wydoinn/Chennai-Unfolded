@@ -44,7 +44,8 @@ self.addEventListener('fetch', (event) => {
   const navigation = req.mode === 'navigate' && (path === '' || path === 'index.html')
   const file = navigation ? absolute('index.html') : url.href
   const photo = /^images\/places\/atlas-[a-z-]+\.webp$/.test(path) && !url.search
-  if (!shell.has(file) && !photo) return
+  const guide = /^(?:area|collection|place)\/[a-zA-Z-]+\.(?:html|css)$/.test(path) && !url.search
+  if (!shell.has(file) && !photo && !guide) return
   event.respondWith(
     (async () => {
       const cache = await caches.open(current)
@@ -63,7 +64,14 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached
       try {
         const response = await fetch(req)
-        if (photo && response.ok && response.headers.get('content-type')?.includes('image/webp')) {
+        if (
+          (photo || guide) &&
+          response.ok &&
+          !response.redirected &&
+          response.headers
+            .get('content-type')
+            ?.includes(photo ? 'image/webp' : path.endsWith('.css') ? 'text/css' : 'text/html')
+        ) {
           try {
             await cache.put(file, response.clone())
           } catch {

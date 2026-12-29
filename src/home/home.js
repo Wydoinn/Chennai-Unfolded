@@ -48,6 +48,16 @@ export function home() {
  </section>
  <section class="wrap features">
  ${postcards()}
+ <div class="row home-trails">${[
+   ['north', 'North Chennai', 'வட சென்னை'],
+   ['cinema', 'Tamil cinema', 'தமிழ் சினிமா'],
+   ['monsoon', 'Rainy days', 'மழை நாட்கள்'],
+   ['sunrise', 'Sunrise walks', 'விடியல் நடை'],
+ ]
+   .map(([key, en, ta]) =>
+     href('atlas', t(en, ta) + icon('ArrowUpRight', 16), 'inline', '&amp;collection=' + key),
+   )
+   .join('')}</div>
  ${lightStudy()}
 <div class="section-line"><h2>${t('City <em>highlights</em>', 'நகரின் சிறப்புகள்')}</h2>${href('atlas', t('View all', 'அனைத்தும்') + ' ' + icon('ArrowUpRight', 17), 'inline')}</div>
  <div class="grid">${['kapali', 'central', 'marina', 'santhome'].map((id) => card(byId.get(id))).join('')}</div>

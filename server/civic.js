@@ -1,4 +1,4 @@
-import { load } from 'cheerio/slim'
+import { load } from './dom.js'
 import { clean, sameSite } from './records.js'
 import { range, clock } from './dates.js'
 import { requireShape } from './programmes.js'

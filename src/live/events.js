@@ -1,3 +1,4 @@
+import { editorial } from './editorial.js'
 import { t, link, date, icon, name } from '../shared/ui.js'
 import { escapeHTML as esc } from '../shared/core.js'
 import { byId } from '../catalog/content.js'
@@ -85,7 +86,7 @@ function event(row, compact, mode) {
   ].filter((s, i, all) => s && !all.slice(0, i).some((v) => v?.toLowerCase().includes(s.toLowerCase())))
   const type = t(...(Object.hasOwn(categories, row.category) ? categories[row.category] : categories.city))
   return `<article class="${compact ? 'city-item' : 'event-row'}" data-event="${esc(row.place || 'city')}">
-   <div><p class="eyebrow">${row.status === 'rescheduled' ? t('Rescheduled', 'நேர மாற்றம்') + ' · ' : ''}${type}</p>
+   <div><p class="eyebrow">${row.status === 'rescheduled' ? t('Rescheduled', 'நேர மாற்றம்') + ' · ' : ''}${type} · ${t('Feed', 'தானியக்கம்')}</p>
    <div class="event-time">${when(row)}</div></div>
    <div><h3>${original(row.title)}</h3><p>${info.map(esc).join(' · ')}</p>
    ${attribution(row)}</div>${actions ? `<div class="row">${actions}</div>` : ''}</article>`
@@ -209,7 +210,25 @@ function results(node, data) {
             .includes(query)),
     )
     const limit = node.limit || 12
-    return `<p class="feed-check" role="status">${all.length ? rows.length + ' ' + t('events', 'நிகழ்வுகள்') : empty}</p>
+    const changes = data.changes
+      .map(
+        (r) =>
+          `<p><strong>${r.status === 'cancelled' ? t('Cancelled', 'ரத்து') : t('Postponed', 'ஒத்திவைப்பு')}</strong> · ${esc(r.start)} ${esc(r.time)} · ${link(r.url, esc(r.title))} · ${esc(r.venue)} · ${stamp(r.checked)}</p>`,
+      )
+      .join('')
+    const picks = editorial(Date.now(), [...all, ...data.changes])
+      .filter(
+        (n) =>
+          (!picker.value || (n.start <= picker.value && picker.value <= n.end)) &&
+          ['all', 'season', n.category].includes(type) &&
+          [...n.title, ...n.venue].join(' ').toLowerCase().includes(query),
+      )
+      .map(
+        (n) =>
+          `<aside class="field-intro"><small>${t('Editorial calendar', 'ஆசிரியர் தொகுப்பு')} · ${date(n.checked)}</small><h3>${t(...n.title)}</h3><p>${date(n.start)} – ${date(n.end)} · ${t(...n.venue)}</p>${link(n.url, esc(n.organizer))} · ${link(n.programme, t('Programme', 'நிகழ்ச்சி நிரல்'))}</aside>`,
+      )
+      .join('')
+    return `${changes}${picks}<p class="feed-check" role="status">${t('Automatic listings', 'தானியக்கப் பட்டியல்')} · ${all.length ? rows.length + ' ' + t('events', 'நிகழ்வுகள்') : empty}</p>
       ${rows
         .slice(0, limit)
         .map((r) => event(r, false, mode))
@@ -251,7 +270,7 @@ function paint() {
   if (!nodes.length) return
   const data = cityData()
   data.featured = new Set()
-  const earliest = Math.min(...data.items.map((r) => r.validUntil))
+  const earliest = Math.min(...[...data.items, ...data.changes].map((r) => r.validUntil))
   if (Number.isFinite(earliest)) expiryTimer = setTimeout(paint, Math.max(1, earliest - Date.now()))
   for (const node of nodes) {
     const html = results(node, data)

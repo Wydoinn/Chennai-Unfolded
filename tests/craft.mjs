@@ -1,3 +1,4 @@
+import { chapters } from '../src/catalog/content.js'
 import '../scripts/results.mjs'
 import { chromium } from 'playwright'
 import { writeFile } from 'node:fs/promises'
@@ -92,7 +93,7 @@ try {
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320, view + lang)
       if (view === 'history') {
         const years = p.locator('.years')
-        assert.equal(await years.locator('button').count(), 7)
+        assert.equal(await years.locator('button').count(), chapters.length)
         assert.ok(await years.evaluate((el) => el.scrollWidth <= el.clientWidth), 'timeline ' + lang)
       }
       if (view === 'home') {

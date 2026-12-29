@@ -1,3 +1,4 @@
+import { places } from '../src/catalog/content.js'
 import '../scripts/results.mjs'
 import { day, localDate, localTime } from '../server/dates.js'
 import { chromium } from 'playwright'
@@ -126,7 +127,7 @@ try {
   await fallback.click('.map-back')
   await fallback.waitForSelector('#map-category')
   await fallback.waitForSelector('.local')
-  assert.equal(await fallback.locator('.local [data-select]').count(), 129)
+  assert.equal(await fallback.locator('.local [data-select]').count(), places.length)
   const width = await fallback.locator('.local').evaluate((svg) => svg.viewBox.baseVal.width)
   await fallback.mouse.move(152, 347)
   await fallback.mouse.wheel(0, -120)
@@ -136,7 +137,9 @@ try {
     { timeout: 4000 },
   )
   assert.equal(await fallback.evaluate(() => scrollY), 0)
-  pass('Fallback camera interpolates without WebGL, exits four stops to 129 and zooms with the wheel')
+  pass(
+    'Fallback camera interpolates without WebGL, exits four stops to the whole catalog and zooms with the wheel',
+  )
   let movieRequests = 0
   fallback.on('request', (r) => {
     if (r.url().endsWith('/video/marina.mp4')) movieRequests++

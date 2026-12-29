@@ -1,3 +1,4 @@
+import { additions } from '../src/catalog/fieldwork.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -18,13 +19,24 @@ import { validate } from '../src/live/services.js'
 
 test('catalog, references and bilingual content', () => {
   assert.equal(byId.size, places.length)
-  assert.equal(places.filter((p) => p.q).length, places.length)
-  assert.equal(gallery.length, places.length)
+  assert.ok(gallery.every((p) => p.q))
+  assert.deepEqual(
+    places.filter((p) => !p.photo).map((p) => p.id),
+    [
+      'thyagaraja',
+      'kalikambal',
+      'co-cathedral',
+      'kasimedu',
+      'ennore-creek',
+      'ennore-station',
+      ...additions.map((p) => p.id),
+    ],
+  )
   assert.deepEqual(
     gallery.filter((p) => p.photo.artificial).map((p) => p.id),
     ['burma', 'metro-karayanchavadi', 'metro-kumananchavadi', 'metro-kattupakkam', 'metro-iyyapanthangal'],
   )
-  assert.equal(new Set(gallery.map((p) => p.photo.source || p.id)).size, places.length)
+  assert.equal(new Set(gallery.map((p) => p.photo.source || p.id)).size, gallery.length)
   const coords = new Set()
   for (const p of places) {
     assert.match(p.id, /^[a-z-]+$/)
@@ -38,7 +50,7 @@ test('catalog, references and bilingual content', () => {
     const [lng, lat] = p.coordinates
     assert.ok(lng >= 80 && lng <= 80.33 && lat >= 12.55 && lat <= 13.25)
     coords.add(p.coordinates.join())
-    assert.ok(p.photo, p.id)
+    if (!p.photo) continue
     if (!p.photo.artificial) {
       assert.match(p.photo.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
       assert.match(p.photo.licenseUrl, /^https:\/\/creativecommons\.org\//)
@@ -50,7 +62,7 @@ test('catalog, references and bilingual content', () => {
     )
   }
   assert.equal(coords.size, places.length)
-  for (const [, id] of chapters) assert.ok(byId.get(id)?.photo)
+  for (const [, id] of chapters) assert.ok(byId.get(id)?.photo || byId.get(id)?.pin)
   for (const tour of tours) assert.ok(tour.ids.every((id) => byId.has(id)))
 })
 test('cross-language search, spelling, aliases and markup', () => {
@@ -178,7 +190,17 @@ test('Both road graphs support the published guide sequences and a documented fa
         .filter((p) => !road.anchors[p.id])
         .map((p) => p.id)
         .sort(),
-      ['guindy', 'zoo'],
+      [
+        'co-cathedral',
+        'ennore-creek',
+        'ennore-station',
+        'guindy',
+        'kalikambal',
+        'kasimedu',
+        'thyagaraja',
+        'zoo',
+        ...additions.map((p) => p.id),
+      ].sort(),
     )
     assert.equal(routeThrough(road, ['zoo', 'central']), null)
     assert.equal(routeThrough(road, ['central', 'unknown']), null)
@@ -261,7 +283,10 @@ test('Driving order preserves the first stop, respects one-way costs and never m
     'drive',
   )
   const list = ['a', 'b', 'c']
-  assert.deepEqual(fastestOrder(road, list), { ids: ['a', 'c', 'b'], seconds: 12 })
+  assert.deepEqual(fastestOrder(road, list), {
+    ids: ['a', 'c', 'b'],
+    seconds: 12,
+  })
   assert.deepEqual(list, ['a', 'b', 'c'])
   assert.equal(fastestOrder(road, ['a', 'unknown', 'b']), null)
   assert.equal(fastestOrder(road, ['b', 'a', 'c']), null)
@@ -284,7 +309,7 @@ test('Metro cards use unique station pages and bilingual access notes', () => {
 const scope = (query) => mapScope(new URLSearchParams(query))
 test('A city flyover includes every place exactly once and preserves the origin when reopened', () => {
   const directory = scope('view=map')
-  assert.equal(directory.list.length, 129)
+  assert.equal(directory.list.length, places.length)
   for (const suffix of ['', '&trip=', '&trip=all', '&trip=unknown']) {
     const { list, current } = scope('view=tour&place=fort' + suffix)
     assert.equal(current.id, 'fort')

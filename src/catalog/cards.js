@@ -18,7 +18,7 @@ export function bookmark(p) {
   )
 }
 export const artwork = (p) =>
-  p.photo.diagram ? t('Station diagram', 'நிலைய வரைவு') : t('AI illustration', 'செயற்கை நுண்ணறிவு ஓவியம்')
+  p.photo?.diagram ? t('Station diagram', 'நிலைய வரைவு') : t('AI illustration', 'செயற்கை நுண்ணறிவு ஓவியம்')
 export function card(p, preview = false) {
   const meta = p.line ? t(...p.line) : area(p) + ' · ' + category(p)
   return `<article class="card"><button class="tile" data-story="${p.id}">
@@ -30,6 +30,8 @@ export function listing(p, meta = '', attr = 'story') {
   return `<button class="listing" data-${attr}="${p.id}">${pic(p)}<span>${name(p)}<small>${meta || (p.line ? t(...p.line) : area(p) + ' · ' + category(p))}</small></span>${icon('ArrowUpRight', 18)}</button>`
 }
 export const credit = (p) =>
-  p.photo.artificial
-    ? artwork(p) + ' · Chennai Unfolded'
-    : `${link(p.photo.source, esc(p.photo.author))} · ${link(p.photo.licenseUrl, esc(p.photo.license))}`
+  !p.photo
+    ? ''
+    : p.photo.artificial
+      ? artwork(p) + ' · Chennai Unfolded'
+      : `${link(p.photo.source, esc(p.photo.author))} · ${link(p.photo.licenseUrl, esc(p.photo.license))}`

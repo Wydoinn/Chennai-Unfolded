@@ -1,6 +1,6 @@
 import { byId, chapters, sources } from '../catalog/content.js'
 import { credit } from '../catalog/cards.js'
-import { t, icon, link, pic, name } from '../shared/ui.js'
+import { t, icon, link, pic, name, href } from '../shared/ui.js'
 
 function comparison() {
   const p = byId.get('central')
@@ -16,7 +16,11 @@ export function historyView(index) {
   const [year, id, source, title, story] = chapters[index],
     p = byId.get(id)
   return `<section class="wrap page"><div class="section-line mast"><h1>${t('Madras <em>to Chennai</em>', 'மதராசிலிருந்து சென்னை வரை')}</h1><img alt="" src="./images/art/prints/central.webp"></div>
- <div class="years">${chapters.map(([y], i) => `<button data-year="${i}" aria-pressed="${index === i}">${y}</button>`).join('')}</div>
- <article class="chapter"><figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date.slice(0, 4)} · ${credit(p)}</figcaption></figure>
- <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div></article><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
+ <div class="years">${chapters
+   .map(([y], i) => ({ y, i }))
+   .sort((a, b) => a.y - b.y)
+   .map(({ y, i }) => `<button data-year="${i}" aria-pressed="${index === i}">${y}</button>`)
+   .join('')}</div>
+ <article class="chapter">${p.photo ? `<figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date?.slice(0, 4) || t('Undated', 'தேதி இல்லை')} · ${credit(p)}</figcaption></figure>` : `<div class="archive-caption"><strong>${year}</strong>${name(p)}</div>`}
+ <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${href('atlas', t('Related trail', 'தொடர்புடைய பயணம்'), 'inline', '&amp;collection=' + (['icf', 'royapuram', 'rail'].includes(source) ? 'railway' : source === 'avm' ? 'cinema' : source === 'acl' ? 'books' : source === 'light' ? 'maritime' : 'architecture'))}${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div></article><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
 }

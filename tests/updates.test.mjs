@@ -377,6 +377,7 @@ test('A structured cancellation with only a permalink removes a listing even whi
     at += 60000
     await service.refresh()
     assert.deepEqual(service.snapshot().items, [])
+    assert.equal(service.snapshot().changes[0].status, 'cancelled')
     assert.ok(service.snapshot().publishers.every((p) => p.status === 'ok'))
   }
 })

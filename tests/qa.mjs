@@ -21,6 +21,7 @@ const suites = [
   'contrast moon',
   'hosting',
   'map-update',
+  'discovery',
 ]
 const server = await startServer()
 try {

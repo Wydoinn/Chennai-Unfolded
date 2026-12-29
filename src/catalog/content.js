@@ -1,3 +1,4 @@
+import { additions } from './fieldwork.js'
 import stationPages from './station-pages.json' with { type: 'json' }
 import { linesAt } from './lines.js'
 import { landmarks } from './station-landmarks.js'
@@ -8,6 +9,8 @@ import legacy from './photos.json' with { type: 'json' }
 import images from './extra-photos.json' with { type: 'json' }
 
 const areas = {
+  Ennore: 'எண்ணூர்',
+  Tiruvottiyur: 'திருவொற்றியூர்',
   Royapuram: 'ராயபுரம்',
   'Park Town': 'பார்க் டவுன்',
   Egmore: 'எழும்பூர்',
@@ -59,7 +62,7 @@ export const categories = {
 export const scopes = {
   city: ['Chennai', 'சென்னை'],
   metroArea: ['Greater Chennai area', 'சென்னைப் பெருநகரப் பகுதி'],
-  coastal: ['South coast', 'தெற்குக் கடற்கரை'],
+  coastal: ['South coast · day trip', 'தெற்குக் கடற்கரை · ஒரு நாள் பயணம்'],
 }
 const notes = {
   ...fieldNotes,
@@ -132,7 +135,8 @@ export const sources = {
   district: 'https://chennai.nic.in/tourism/places-of-interest/',
   light: 'https://www.dgll.nic.in/DGLL-light-house-location/about-chennai/chennai-lighthouse',
   ripon: 'https://chennaicorporation.gov.in/gcc/council/about-council/',
-  victoria: 'https://chennaicorporation.gov.in/news/news_20260103_1.pdf',
+  victoria:
+    'https://www.newindianexpress.com/cities/chennai/2025/Dec/24/victoria-hall-gets-back-its-lost-glory-opened-to-public-in-chennai',
   metro: 'https://travelplanner.chennaimetrorail.org/',
   rail: 'https://chennaimetrorail.org/wp-content/uploads/2023/11/CMRL-9th-Annual-Report_2015-2016.pdf#page=13',
 }
@@ -193,7 +197,7 @@ const diagrams = new Set([
   'metro-kattupakkam',
   'metro-iyyapanthangal',
 ])
-export const places = data.places.map((r) => {
+export const places = [...data.places, ...additions].map((r) => {
   const old = original.find((p) => p.id === r.id)
   const item = {
     ...r,
@@ -208,13 +212,14 @@ export const places = data.places.map((r) => {
   const isMetro = item.category === 'metro'
   item.url = isMetro
     ? 'https://chennaimetrorail.org/station-information/' + stationPages[r.id] + '/'
-    : sources[r.id] ||
+    : r.reference ||
+      sources[r.id] ||
       (['museum', 'fort', 'marina'].includes(r.id)
         ? sources.district
         : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(r.title.replaceAll(' ', '_')))
   if (!old) {
-    const areaTA = isMetro ? r.ta.replace(/ மெட்ரோ$/, '') : areas[r.area]
-    let note = notes[r.id]
+    const areaTA = isMetro ? r.ta.replace(/ மெட்ரோ$/, '') : r.areaTa || areas[r.area]
+    let note = r.note || notes[r.id]
     if (isMetro) {
       const routes = linesAt(r.order)
       const label =
@@ -246,6 +251,19 @@ export const places = data.places.map((r) => {
       item.aliases = [item.aliases, en, ta, ...item.line].join(' ')
     }
   }
+  if (r.note) item.pin = r.pin || 'https://en.wikipedia.org/wiki/' + r.title.replaceAll(' ', '_')
+  if (!r.q && !item.checked) item.checked = '2026-12-28'
+  if (r.area === 'George Town') item.aliases += ' Parrys பாரிமுனை'
+  if (r.id === 'sowcarpet' || r.id === 'mint') item.aliases += ' Sowkarpet Sowcarpettai Sowcarpet'
+  if (r.id === 'rail-washermanpet') item.aliases += ' Vannarapettai'
+  if (r.id === 'rail-kodambakkam') item.aliases += ' Kollywood film studios'
+  if (r.id === 'rayar') item.aliases += ' Mylai மயிலை'
+  if (r.id === 'kasimedu') item.aliases += ' காசிமேடு'
+  if (r.id === 'thyagaraja') item.url = 'https://en.wikipedia.org/wiki/Thiruvotriyur_Temple'
+  if (['artists', 'beach'].includes(r.id)) item.scope = 'city'
+  if (r.id === 'planetarium') item.aliases += ' Periyar Science and Technology Centre அறிவியல் மையம்'
+  if (r.id === 'rail-museum') item.aliases += ' ICF Integral Coach Factory'
+  if (r.id === 'chetpet') item.aliases += ' EcoPark Chetput'
   const detail = imageDetails[r.id]
   if (detail) {
     item.en.alt = detail[0]
@@ -343,3 +361,52 @@ export const chapters = [
     ],
   ],
 ]
+
+// Append to preserve existing ?year=N links. Render the buttons in date order.
+sources.royapuram =
+  'https://swr.indianrailways.gov.in/uploads/files/1600160163987-Formal%20opening%20of%20Madras%20Railway.pdf'
+sources.icf = 'https://icf.indianrailways.gov.in/ministry/about-us'
+sources.avm = 'https://www.avm.in/avm-heritage-museum'
+chapters.push(
+  [
+    '1856',
+    'port',
+    'royapuram',
+    ['A railway from Royapuram', 'ராயபுரத்திலிருந்து ரயில்'],
+    [
+      'Madras Railway celebrated its inauguration in June. Regular traffic was scheduled for 1 July. Look for the long station frontage in Royapuram, then compare it with the later skyline at Central.',
+      'ஜூன் மாதத்தில் மதராஸ் ரயில்வே தொடக்க விழா நடந்தது. வழக்கமான போக்குவரத்துக்கு ஜூலை 1 குறிக்கப்பட்டது. ராயபுரத்தின் நீண்ட நிலைய முகப்பையும் பிற்கால சென்ட்ரல் நிலையத்தையும் ஒப்பிடுங்கள்.',
+    ],
+  ],
+  [
+    '1955',
+    'rail-museum',
+    'icf',
+    ['Building coaches in Perambur', 'பெரம்பூரில் ரயில் பெட்டிகள்'],
+    [
+      'The Integral Coach Factory opened on 2 October. Its first steel shells marked a shift from running trains to building them in the city. The museum offers a public window on this industrial history.',
+      'அக்டோபர் 2 அன்று இணைப்புப் பெட்டித் தொழிற்சாலை திறக்கப்பட்டது. ரயில் போக்குவரத்துடன் எஃகுப் பெட்டித் தயாரிப்பும் நகரின் அடையாளமானது. அருங்காட்சியகத்தில் இந்தத் தொழில் வரலாற்றை அறியலாம்.',
+    ],
+  ],
+  [
+    '2010',
+    'library',
+    'acl',
+    ['A library for the city', 'நகருக்கு ஒரு நூலகம்'],
+    [
+      'Anna Centenary Library welcomed the public in September. Compare its Tamil collections with the research materials at Roja Muthiah Research Library in Taramani.',
+      'செப்டம்பரில் அண்ணா நூற்றாண்டு நூலகம் பொதுமக்களுக்குத் திறக்கப்பட்டது. இங்குள்ள தமிழ் நூல்களையும் தரமணி ரோஜா முத்தையா ஆராய்ச்சி நூலகத்தின் ஆவணங்களையும் ஒப்பிடுங்கள்.',
+    ],
+  ],
+  [
+    '2023',
+    'avm',
+    'avm',
+    ['Cinema enters the archive', 'திரை வரலாறும் ஆவணங்களும்'],
+    [
+      'On 7 May, AVM opened a museum in its studio compound. Film archives and vintage vehicles now share a visitor space. The studio floors remain separate.',
+      'மே 7 அன்று ஏவிஎம் படப்பிடிப்பு வளாகத்தில் அருங்காட்சியகம் திறக்கப்பட்டது. திரைப்பட ஆவணங்களையும் பழைய வாகனங்களையும் இங்கு காணலாம். படப்பிடிப்புத் தளங்கள் தனியாக உள்ளன.',
+    ],
+  ],
+)
+sources.acl = 'https://www.annacentenarylibrary.org/'

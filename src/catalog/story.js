@@ -1,8 +1,12 @@
+import { contribution } from './contribute.js'
+import { information } from './practical.js'
+import { listPicker } from './personal.js'
+import { trait } from './visits.js'
 import frames from '../cinema/film-photos.json' with { type: 'json' }
 import archive from '../../data/old-lighthouse.json' with { type: 'json' }
 import { metroLines, stations } from '../planner/transit.js'
 import { updatesFor } from '../live/events.js'
-import { visits } from './visits.js'
+import { visits, hours } from './visits.js'
 import { byId, places, sources, gallery, scopes, checked } from './content.js'
 import { bookmark, listing, credit, visited, artwork } from './cards.js'
 import { directions, nearest, escapeHTML as esc } from '../shared/core.js'
@@ -66,7 +70,8 @@ function connections(p) {
 }
 export function story(p, day) {
   const info = p[lang],
-    visit = visits[p.id]
+    visit = visits[p.id],
+    open = hours[p.id]
   const near = nearest(
     p.coordinates,
     places.filter((other) => other.id !== p.id && !other.line),
@@ -74,18 +79,21 @@ export function story(p, day) {
   return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')}">${pic(p, true, true)}${p.photo.artificial ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
  <div class="pad"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
  <p>${esc(info.story)}</p>
+ ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}
+ ${open ? `<p>${esc(open[lang])}<br><small>${t('Checked', 'சரிபார்த்தது')} ${date(open.checked)}</small> ${link(open.source, t('Source', 'ஆதாரம்'))}</p>` : ''}
 
  <div class="row">${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', '&amp;place=' + p.id)}
  <button class="outline" data-add="${p.id}">${icon('Plus', 17)} ${t('Day', 'நாள்')} ${day + 1}</button>${bookmark(p)}
  ${button('visited', t('Visited', 'பார்த்தேன்'), 'Check', 'round', `aria-pressed="${visited.has(p.id)}" data-id="${p.id}"`)}
  ${button('share', t('Share place', 'பகிர்'), 'Share2', 'round', `data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''}`)}</div><div role="status" id="feedback"></div>
- <div class="row refs">${link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
+ <div class="row refs">${trait(p, 'context') ? '' : link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
  ${link(p.url, p.line ? t('Station & entrances', 'நிலையமும் நுழைவாயில்களும்') : t('Reference', 'ஆதாரம்'))}
  ${p.q ? link('https://www.wikidata.org/wiki/' + p.q, 'Wikidata') : ''}</div>
  ${visit ? link(visit, t('Check with the venue', 'நிர்வாகத்தை அணுகுக')) : ''}
  ${p.line ? `<small>${t('Network and entrances mapped', 'வழித்தடம் மற்றும் நுழைவாயில் பதிவு')} · ${date(checked)}</small>` + updatesFor('metro') : updatesFor('story', [p.id])}
  <small>${t('Approximate pin. Confirm access and hours locally.', 'தோராயமான இடம். அனுமதி மற்றும் நேரத்தை உறுதி செய்யவும்.')}</small>
  ${p.photo ? `<figcaption>${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</figcaption>` : ''}
+ ${information(p)}${listPicker(p.id)}${contribution(p.id)}
  ${connections(p)}
  <h3>${t('Closest places · straight line', 'அருகிலுள்ள இடங்கள் · நேர்கோட்டுத் தொலைவு')}</h3>
  ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`

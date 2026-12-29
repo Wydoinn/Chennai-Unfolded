@@ -1,3 +1,5 @@
+import { registerLists, lists, mergeLists } from './catalog/personal.js'
+import { defaults } from './catalog/explore.js'
 import { selectLight, lightPhotos } from './home/lights.js'
 import { walk, downloadCard } from './home/postcards.js'
 import { refreshCity, filterEvents, keepCalendarState } from './live/events.js'
@@ -5,8 +7,8 @@ import { showCinema } from './cinema/cinema.js'
 import './styles/styles.css'
 import './styles/edition.css'
 import './styles/atlas.css'
-import { byId, gallery } from './catalog/content.js'
-import { search, nearest, ids } from './shared/core.js'
+import { byId, gallery, chapters } from './catalog/content.js'
+import { search, nearest, ids, readBackup } from './shared/core.js'
 import {
   $,
   t,
@@ -41,6 +43,9 @@ import {
   planLink,
   ideas,
   copyDay,
+  savedDays,
+  schedulePanel,
+  restoreDays,
 } from './planner/plan.js'
 import { live, refresh } from './live/live.js'
 import { surf, surfPlaying } from './shared/sound.js'
@@ -51,6 +56,7 @@ const main = $('main'),
 const params = () => new URLSearchParams(location.search)
 let view,
   sound = get('sound', true) !== false,
+  replacing = null,
   picking = false,
   photos = [],
   photoIndex = 0,
@@ -78,17 +84,18 @@ function render(navigated = false) {
     (view === 'home' ? t('A City Beyond the Map', 'வரைபடத்தைத் தாண்டிய நகரம்') : titles()[view])
   $('#skip').textContent = t('Skip to content', 'உள்ளடக்கத்திற்குச் செல்க')
   updateHead()
+  networkIndicator()
   updateFoot()
   const renderers = {
     home,
     walk: () => walk(query.get('guide')),
-    atlas: () => atlas(false, query.get('section')),
+    atlas: () => atlas(false, query.get('section'), query),
     saved: () => atlas(true),
     history: () => historyView(Number(query.get('year')) || 0),
     plan: planner,
     live,
   }
-  if (view === 'history' && !/^[0-6]$/.test(query.get('year') || '')) query.set('year', '0')
+  if (view === 'history' && !chapters[Number(query.get('year'))]) query.set('year', '0')
   if (['map', 'tour'].includes(view)) {
     const session = new AbortController()
     viewSession = session
@@ -133,6 +140,8 @@ function render(navigated = false) {
     main.querySelectorAll('img[data-preview]').forEach((image) => previews.observe(image))
     viewSession.signal.addEventListener('abort', () => previews.disconnect(), { once: true })
   }
+  if (view === 'atlas' && $('.field-intro h2'))
+    document.title = $('.field-intro h2').textContent + ' - ' + document.title
   if (view === 'walk')
     document.title = $('.dispatch h1').textContent + ' - ' + t('Chennai Unfolded', 'விரியும் சென்னை')
   updateGalleryButton()
@@ -256,7 +265,8 @@ function listSearch() {
     ? source.map((p) => listing(p, '', picking ? 'add' : 'story')).join('')
     : `<p role="status">${t('No matches. Try an area or another spelling.', 'இடங்கள் இல்லை. வேறு பெயரை முயலவும்.')}</p>`
 }
-function openSearch(pick = false) {
+function openSearch(pick = false, index = null) {
+  replacing = index
   picking = pick
   const label = pick ? t('Add a stop', 'இடம் சேர்') : t('Search places', 'இடங்களைத் தேடுக')
   modal(`${closeButton()}<section class="pad"><h2 id="modal-title">${label}</h2><input id="query" aria-label="${label}" type="search" placeholder="${t('Place, area or category', 'இடம், பகுதி அல்லது வகை')}" autocomplete="off" autofocus>
@@ -387,8 +397,10 @@ document.addEventListener('click', (event) => {
     $(`[data-year="${year}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' })
     return
   }
+  if (a === 'replace') return openSearch(true, Number(index))
   if (toAdd) {
-    const msg = add(toAdd)
+    const msg = add(toAdd, el.closest('#matches') ? replacing : null)
+    replacing = null
     if (dialog.open && $('#feedback')) $('#feedback').textContent = msg
     else {
       dialog.close()
@@ -471,6 +483,21 @@ document.addEventListener('click', (event) => {
       preventScroll: true,
     })
   }
+  if (a === 'print') window.print()
+  if (a === 'export-data') {
+    const link = document.createElement('a')
+    const data = {
+      app: 'chennai-unfolded',
+      lists,
+      saved: [...saved],
+      visited: [...visited],
+      days: savedDays(),
+    }
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }))
+    link.download = 'chennai-unfolded-backup.json'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
   if (a === 'clear-recent') {
     recent.splice(0)
     save('recent', [])
@@ -501,8 +528,8 @@ document.addEventListener('click', (event) => {
     })
   }
   if (a === 'clear') {
-    Object.assign(filters, { query: '', category: '', area: '' })
-    if (view === 'atlas') render()
+    Object.assign(filters, defaults, { query: '', category: '', area: '' })
+    if (view === 'atlas') go('?view=atlas' + (params().get('section') === 'metro' ? '&section=metro' : ''))
     else go('?view=atlas')
   }
   if (['grid', 'list'].includes(a)) {
@@ -522,7 +549,18 @@ document.addEventListener('click', (event) => {
 document.addEventListener('input', ({ target: el }) => {
   if (el.matches('#event-search,#event-date,#event-category')) filterEvents(el)
   if (el.id === 'query') listSearch()
-  if (['filter', 'category', 'area'].includes(el.id)) {
+  if (el.name === 'facet') {
+    filters.facets = [...document.querySelectorAll('[name=facet]:checked')].map((node) => node.value)
+    updateResults()
+  }
+  if (['filter', 'category', 'area', 'zone', 'anchor', 'radius'].includes(el.id)) {
+    if (el.id === 'area' || el.id === 'category') {
+      const url = new URL(location.href)
+      url.searchParams.delete('district')
+      url.searchParams.delete('collection')
+      history.replaceState(null, '', url)
+      filters.fromGuide = false
+    }
     filters[el.id === 'filter' ? 'query' : el.id] = el.value
     updateResults()
   }
@@ -560,12 +598,28 @@ document.addEventListener('keydown', (event) => {
     openSearch()
   }
 })
+function networkIndicator() {
+  let banner = $('#offline-state')
+  if (!banner) {
+    banner = document.createElement('div')
+    banner.id = 'offline-state'
+    banner.className = 'wrap'
+    banner.setAttribute('role', 'status')
+    main.before(banner)
+  }
+  banner.hidden = navigator.onLine
+  banner.textContent = navigator.onLine
+    ? ''
+    : t('Offline · cached content only', 'இணையமில்லை · சேமித்தவை மட்டும்')
+}
 addEventListener('online', () => {
+  networkIndicator()
   refreshCity(true)
   if (view === 'live') refresh(true)
   if ((view === 'map' || view === 'tour') && !lite() && !dialog.open) render()
 })
 addEventListener('offline', () => {
+  networkIndicator()
   refreshCity()
   toast(t('Offline · saved guide available where cached', 'இணையமில்லை · சேமித்த தகவல்கள் மட்டும் கிடைக்கும்'))
 })
@@ -648,3 +702,49 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
       .catch(() => toast(t('Offline mode unavailable', 'இணையமில்லா வசதி கிடைக்கவில்லை'))),
   )
 }
+// Import adds to what is already stored; it never removes anything.
+document.addEventListener('change', async ({ target }) => {
+  if (target.id !== 'import-data' || !target.files[0]) return
+  const data = target.files[0].size <= 500000 && readBackup(await target.files[0].text().catch(() => ''))
+  if (!data) {
+    target.value = ''
+    return toast(t('That file is not a backup', 'இது காப்புப்பிரதிக் கோப்பு அல்ல'))
+  }
+  for (const [set, key] of [
+    [saved, 'saved'],
+    [visited, 'visited'],
+  ]) {
+    data[key].forEach((id) => set.add(id))
+    save(key, [...set])
+  }
+  const missed = mergeLists(data.lists || [])
+  const skipped = restoreDays(data.days)
+  $('.saved').classList.toggle('marked', saved.size > 0)
+  main.innerHTML = atlas(true)
+  toast(
+    missed
+      ? t(
+          'Some lists did not fit. Check your plan and lists.',
+          'சில பட்டியல்களுக்கு இடமில்லை. திட்டத்தையும் பட்டியல்களையும் பாருங்கள்.',
+        )
+      : skipped
+        ? t(
+            `Imported. ${skipped} day(s) did not fit the 7-day limit`,
+            `சேர்க்கப்பட்டது. 7 நாள் வரம்பில் ${skipped} நாள் பொருந்தவில்லை`,
+          )
+        : t('Backup imported', 'காப்புப்பிரதி சேர்க்கப்பட்டது'),
+  )
+})
+
+document.addEventListener(
+  'toggle',
+  ({ target }) => {
+    if (target.id === 'schedule-plan' && target.open && !target.dataset.loaded) {
+      target.dataset.loaded = 'true'
+      schedulePanel(target.lastElementChild)
+    }
+  },
+  true,
+)
+
+registerLists(share)

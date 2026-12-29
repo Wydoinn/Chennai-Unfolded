@@ -220,7 +220,7 @@ async function check(engine) {
       })
       assert.deepEqual(overlaps, [])
       await shot('map-local-tamil')
-      record('Chromium · all 129 Tamil flyover cards clear the local map notice at 568 × 320')
+      record('Chromium · all catalog Tamil flyover cards clear the local map notice at 568 × 320')
     }
   } finally {
     await browser.close()

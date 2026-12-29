@@ -91,3 +91,11 @@ If you enjoy this project, consider supporting its continued development.
 
 [![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Wydoinn)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/wydoinn)
+
+## Discover and plan
+
+Open Discover → Neighbourhoods & collections or start at `?view=atlas&district=mylapore` and `?view=atlas&collection=cinema`. Search in either language. Try `breakfast spots in Mylapore`, `places near Chennai Central` or `மழை`. Filter by proximity, zone, transport, hours and reported facilities, then open Map results. Distances to nearby pins are straight lines. Unknown amenities do not qualify for positive filters.
+
+Open a place to see its sources, add it to a named list or prepare a correction. Saved places includes list sharing, visited area counts, JSON backups, update checks and large-photo removal. In Plan, check a day or suggest stops, review transfer allowances and export tentative calendar entries. Shared plans carry stop IDs only.
+
+The production build writes bilingual `place/`, `area/` and `collection/` pages. Set `SITE_URL` to the public origin at build time for absolute canonical URLs and a sitemap, or use the production Vercel URL. See the [expansion report](docs/EXPANSION.md), [source register](docs/DATA_SOURCES.md#expansion-sources-and-review-register) and [moderation instructions](docs/CITY_UPDATES.md#community-review). Online link checking is optional with `node scripts/check-links.mjs`.

@@ -19,7 +19,7 @@ export function handler(service, legacy = false, keepAlive) {
       ])
       clearTimeout(timer)
     }
-    const { items, publishers, at, version } = service.snapshot()
+    const { items, publishers, at, version, changes } = service.snapshot()
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     if (legacy) {
       const good = publishers.filter(
@@ -38,6 +38,6 @@ export function handler(service, legacy = false, keepAlive) {
             })),
         ),
       )
-    } else res.end(JSON.stringify({ version, at, publishers, items }))
+    } else res.end(JSON.stringify({ version, at, publishers, items, changes }))
   }
 }

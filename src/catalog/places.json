@@ -1987,6 +1987,90 @@
       "aliases": "Porur",
       "order": 50,
       "scope": "metroArea"
+    },
+    {
+      "id": "thyagaraja",
+      "category": "heritage",
+      "coordinates": [
+        80.2992,
+        13.1609
+      ],
+      "title": "Thyagaraja Temple, Tiruvottiyur",
+      "en": "Thyagaraja Temple",
+      "ta": "தியாகராஜ சுவாமி கோயில்",
+      "area": "Tiruvottiyur",
+      "aliases": "Vadivudai Amman temple Thiyagarajaswamy",
+      "scope": "city"
+    },
+    {
+      "id": "kalikambal",
+      "category": "heritage",
+      "coordinates": [
+        80.2891,
+        13.0946
+      ],
+      "title": "Kalikambal Temple",
+      "en": "Kalikambal Temple",
+      "ta": "காளிகாம்பாள் கோயில்",
+      "area": "George Town",
+      "aliases": "Kaligambal temple Thambu Chetty Street",
+      "scope": "city"
+    },
+    {
+      "id": "co-cathedral",
+      "category": "heritage",
+      "coordinates": [
+        80.2874,
+        13.0897
+      ],
+      "title": "St Mary's Co-Cathedral",
+      "en": "St Mary's Co-Cathedral",
+      "ta": "புனித மரியாள் இணைப் பேராலயம்",
+      "area": "George Town",
+      "aliases": "Catholic church Armenian Street",
+      "scope": "city"
+    },
+    {
+      "id": "kasimedu",
+      "category": "coast",
+      "coordinates": [
+        80.2972,
+        13.1306
+      ],
+      "title": "Royapuram fishing harbour",
+      "en": "Kasimedu Fishing Harbour",
+      "ta": "காசிமேடு மீன்பிடி துறைமுகம்",
+      "area": "Royapuram",
+      "aliases": "fish market Royapuram harbour",
+      "scope": "city"
+    },
+    {
+      "id": "ennore-creek",
+      "category": "nature",
+      "coordinates": [
+        80.3167,
+        13.2361
+      ],
+      "title": "Ennore Creek",
+      "en": "Ennore Creek",
+      "ta": "எண்ணூர் கழிமுகம்",
+      "area": "Ennore",
+      "aliases": "backwater Kosasthalaiyar",
+      "scope": "city"
+    },
+    {
+      "id": "ennore-station",
+      "category": "transit",
+      "coordinates": [
+        80.3214,
+        13.2178
+      ],
+      "title": "Ennore railway station",
+      "en": "Ennore Railway Station",
+      "ta": "எண்ணூர் ரயில் நிலையம்",
+      "area": "Ennore",
+      "aliases": "Ennore suburban train",
+      "scope": "city"
     }
   ]
 }

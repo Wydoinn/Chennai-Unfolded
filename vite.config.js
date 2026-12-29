@@ -38,7 +38,7 @@ export default defineConfig({
               f.name,
           )
           .filter((file) =>
-            /^(index\.html|places\.html|mark.*|manifest.webmanifest|routes\/.+|images\/(thumbs|art)\/.+|fonts\/.+|assets\/(?!scene-|rooftops-).+)$/.test(
+            /^(index\.html|places\.html|place\/place\.css|mark.*|manifest.webmanifest|routes\/.+|images\/(thumbs|art)\/.+|fonts\/.+|assets\/(?!scene-|rooftops-).+)$/.test(
               file,
             ),
           )
@@ -67,6 +67,7 @@ export default defineConfig({
         for (const path of [
           'index.html',
           'places.html',
+          'place/place.css',
           'sw.js',
           ...readdirSync(dir + '/assets').map((f) => 'assets/' + f),
         ]) {

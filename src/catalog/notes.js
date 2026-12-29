@@ -1,5 +1,29 @@
 // Short field notes keyed to the cited place records, written in both languages.
 export const fieldNotes = {
+  'ennore-creek': [
+    'A backwater on the Bay of Bengal coast, surrounded by power stations and industry and affected by pollution. View it from public roads; do not enter the water or restricted sites.',
+    'மின் நிலையங்களும் தொழிற்சாலைகளும் சூழ்ந்த, மாசுபாட்டால் பாதிக்கப்பட்ட கடற்கழி. பொதுச் சாலைகளிலிருந்து பாருங்கள்; நீரிலோ தடைசெய்யப்பட்ட பகுதிகளிலோ நுழையாதீர்கள்.',
+  ],
+  'ennore-station': [
+    'A suburban railway station on the Chennai Central–Gummidipoondi line, serving Ennore. Check train times before travelling.',
+    'சென்னை சென்ட்ரல்–கும்மிடிப்பூண்டி வழித்தடத்தில் உள்ள புறநகர் ரயில் நிலையம். பயணத்திற்கு முன் ரயில் நேரத்தைப் பாருங்கள்.',
+  ],
+  thyagaraja: [
+    'A Shiva temple also known as the Vadivudai Amman Temple, with inscriptions from the Chola period. Dress modestly and follow temple rules.',
+    'வடிவுடையம்மன் கோயில் என்றும் அழைக்கப்படும் சிவன் கோயில். சோழர் காலக் கல்வெட்டுகள் உள்ளன. கண்ணியமான உடையில் சென்று கோயில் விதிகளைப் பின்பற்றுங்கள்.',
+  ],
+  kalikambal: [
+    'A temple on Thambu Chetty Street, on its present site since 1640, with construction completed in 1678.',
+    'தம்பு செட்டித் தெருவில் உள்ள இக்கோயில் 1640 முதல் தற்போதைய இடத்தில் உள்ளது. கட்டுமானம் 1678-இல் நிறைவடைந்தது.',
+  ],
+  'co-cathedral': [
+    'A Catholic church on Armenian Street near Parry\u2019s Corner. Check service times and be considerate of worshippers.',
+    'பாரிமுனை அருகே ஆர்மேனியன் தெருவில் உள்ள கத்தோலிக்கத் தேவாலயம். வழிபாட்டு நேரத்தைப் பார்த்து, வழிபடுவோரை மதித்து நடங்கள்.',
+  ],
+  kasimedu: [
+    'A working fishing harbour north of Chennai Port, with a fish market and boat building. Keep clear of work areas and ask before photographing people.',
+    'சென்னைத் துறைமுகத்துக்கு வடக்கே இயங்கும் மீன்பிடி துறைமுகம். மீன் சந்தையும் படகு கட்டுமானமும் உள்ளன. வேலை நடக்கும் இடங்களிலிருந்து விலகி நில்லுங்கள்; ஆட்களைப் படமெடுக்கும் முன் கேளுங்கள்.',
+  ],
   mint: [
     'In Sowcarpet, Mint Street packs temples, sweet shops and trading houses into the same stretch of road. Look up for the gopuram of the Ekambareswarar temple, then pause for chaat or a freshly fried kachori.',
     'சௌகார்பேட்டை தங்கசாலையில் கோயில்களும் இனிப்புக் கடைகளும் வணிக நிறுவனங்களும் அடுத்தடுத்து உள்ளன. ஏகாம்பரேஸ்வரர் கோயிலின் கோபுரத்தைத் தேடுங்கள். சாட் அல்லது சூடான கச்சோரி சுவைக்க இங்கு நிற்கலாம்.',

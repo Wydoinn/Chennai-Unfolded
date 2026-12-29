@@ -27,6 +27,9 @@ The app uses query parameters so a visitor can share a specific view. Append the
 | `?view=home&lighthouse=1844` | The freestanding stone tower story |
 | `?view=home&lighthouse=1894` | The High Court dome story |
 | `?view=atlas&story=marina` | Marina Beach details |
+| `?view=atlas&district=royapuram` | Neighbourhood with nearby transport |
+| `?view=atlas&collection=cinema` | Curated cinema trail |
+| `?view=map&overview=1&pins=avm,napier` | Selected pins without an implied route |
 | `?view=atlas&section=guides` | Neighbourhood guides |
 | `?view=atlas&section=metro` | Stations, mapped lines and planned extensions |
 | `?view=map&layer=metro&place=metro-vadapalani` | The Green and Yellow interchange |
@@ -61,7 +64,7 @@ Weather and air quality remain independent browser requests with a fixed Chennai
 
 Follow the [production guide](PRODUCTION.md) for environment variables, deployment files, health probes and rollback. Vite mounts both API handlers under the configured base path during development. These handlers refresh on demand. The standalone Node server serves the site from the domain root. On [Vercel](PRODUCTION.md#deploy-on-vercel), the [functions](../api/) handle health and feeds while the CDN serves the built site.
 
-The client libraries are compiled into the browser bundles during the build. The deployed Node process uses `sirv`, `cheerio/slim`, `robots-parser`, the local API modules and the shared response headers. Build with development dependencies installed. The separate runtime can install only production dependencies.
+The client libraries are compiled into the browser bundles during the build. The deployed Node process uses `sirv`, `jsdom`, `robots-parser`, the local API modules and the shared response headers. Build with development dependencies installed. The separate runtime can install only production dependencies.
 
 | Path | Handler |
 | --- | --- |
@@ -77,3 +80,11 @@ The client libraries are compiled into the browser bundles during the build. The
 The worker registers after page load and requests its installation files at low priority. Offline maps include the map code. The film scene and rooftop renderer stay outside this cache. The Node server negotiates Brotli and gzip variants generated after hashing. A different host needs equivalent compression to reproduce the transfer measurements. Leave the route binaries unchanged.
 
 Revalidate the HTML and service worker. Use immutable caching only for hashed assets. Preserve the [response headers](../scripts/headers.mjs), MIME types and byte-range support for video. Serve `routes/*.bin` with their embedded gzip bytes intact. After changing paths or caching, run `npm run check` and `npm run qa` to exercise subdirectory hosting and worker replacement.
+
+## Expansion data contracts
+
+- [Field records](../src/catalog/fieldwork.js) add a bilingual note pair, ID, category, neighbourhood, names, aliases, longitude and latitude, scope, checked date and optional reference, pin URL, corridor and address. The [catalog join](../src/catalog/content.js) normalizes these into the existing `en` and `ta` story shape. A gallery asset is optional.
+- [Visitor data](../src/catalog/visits.js) keys practical facts, evidence URLs and dates by ID. Absent properties mean unknown. Regular schedule slots use minutes after midnight in Chennai, end exclusive, with Sunday indexed zero. A visit can finish exactly at closing. Disputes require confirmation. [Planner logic](../src/planner/schedule.js) ranks by proximity and checks each candidate against constraints. Unmapped transfers retain an explicit allowance. Saved days remain arrays of IDs. Day form preferences stay local. Calendar files convert IST wall time to UTC.
+- [Collections](../src/catalog/guides.js) use ordered IDs and paired titles and introductions. [Areas](../src/catalog/neighbourhoods.js) group non-Metro pins, derive slugs and join stop orders and related records. Their first point anchors nearby results. [Static rendering](../scripts/metadata.mjs) uses the same records as Discover. Saved, visited and custom lists use stable IDs. A backup may include `lists: [{title, ids}]`. Imports merge matching names, validate IDs and cap lists at 20, titles at 48 characters and files at 500 KB. Shared list links omit the title.
+- The [service worker](../src/sw.js) also caches successful same-origin static guide visits and full place images on demand. Installation includes the planner helper. The [storage controls](../src/shared/offline.js) inspect this scope, request an update or remove large place images while retaining thumbnails and personal data. Cached guide pages can be evicted by the browser or replaced on a worker update. The worker does not archive provider tiles.
+- [Update snapshots](../server/refresh.js) include an additive `changes` array for current cancellation and postponement records. Older responses default to an empty array. [Contributions](../src/shared/submission.js) are portable files with `topic`, `place`, `detail` and `evidence`. No submission endpoint receives visitor text.

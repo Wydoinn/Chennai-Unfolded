@@ -15,7 +15,7 @@ The production Node process reads public programmes and notices in the backgroun
 | Forecast, sunrise and air quality | The browser requests these separately from Open-Meteo unless disabled at build time. Ten-minute caching, stale fallback up to two hours, date validation, removal of past forecast days and reconnect retry apply. See [terms and attribution](DATA_SOURCES.md#live-publishers). |
 | Route topology and Metro proposals | The station sequence, line colours, interchange graph, entrances and proposal documents describe the dated catalog. The guide displays CMRL releases and links to the journey planner. Opening a new station still requires validated coordinates, interchange topology and routing tests. |
 | Historic layers, photos, street graphs and stories | The 1905 and 2006 photographs, 1914 map, dated historical chapters, photo credits, historic openings and editorial context keep their source dates. The comparison year comes from the aligned road release. The catalog review date is independent of refresh time. |
-| Offline shell and metadata | The service worker caches the built guide. API responses are outside its manifest. Offline stories and plans retain their source links. The service never embeds an event year in the build, sitemap, static index or a saved trip. |
+| Offline shell and metadata | The service worker caches the built guide. API responses are outside its manifest. Offline stories and plans retain their source links. The build includes a separately dated editorial calendar. Automatic events stay out of the sitemap and saved trips. |
 
 ## Publisher coverage
 
@@ -56,8 +56,29 @@ The [registry](../server/publishers.js) defines 19 resources. Intervals and maxi
 
 ## Verification and maintenance
 
-Use [the production steps](PRODUCTION.md) for the one-time release. The JSON response from `GET /api/updates` has `version`, `at`, `publishers` and `items`. Times `checked`, `expires`, `refreshAt` and `validUntil` use epoch milliseconds. Event days and optional clocks use Chennai local time. The optional `published` field is an ISO instant. A publisher may report `ok` with zero current events.
+Use [the production steps](PRODUCTION.md) for the one-time release. The JSON response from `GET /api/updates` has `version`, `at`, `publishers`, `changes` and `items`. Times `checked`, `expires`, `refreshAt` and `validUntil` use epoch milliseconds. Event days and optional clocks use Chennai local time. The optional `published` field is an ISO instant. A publisher may report `ok` with zero current events.
 
 Use `npm run check` for deterministic adapter, transport, cache and production checks. Run `npm run qa` against that build for [browser coverage](REVIEW.md#automated-checks). The runner manages its own server. The controlled-clock tests cover unattended server refresh, publishing, updates, cancellations, outages, reconnection and expiry in other browser timezones.
 
 Ordinary refreshes require no release. If a site permanently changes its format or permission policy, inspect its public page and robots rules before changing [the registry](../server/publishers.js). Keep selectors local to an adapter and add a small synthetic fixture to [the tests](../tests/updates.test.mjs). Never use a visitor URL as a fetch target or ship raw publisher pages.
+
+## Editorial calendar
+
+Automatic discovery continues through the 19 publisher resources above. Check `/api/updates` for publisher health, successful refresh dates, `items` and unexpired `changes`. The Live view distinguishes explicit cancellations and postponements from scheduled events. A missing listing alone does not establish cancellation.
+
+For a manual entry, verify an edition against its organizer and programme. Check the exact venue, dates, reuse terms, duplicates and possible withdrawals. Add paired title and venue text, organizer name, ISO start, inclusive end, checked date, HTTPS references, category and a narrow title matcher in [editorial.js](../src/live/editorial.js). Review a current item daily. Remove or correct a cancelled event promptly and rebuild. Manual changes require a new site release. The display window ends at Chennai midnight after the event or 28 days from review, whichever comes first. Overlapping matching automatic events and change notices take priority. Move fixed-clock tests forward when replacing an edition. Annual festival notes are undated discovery links.
+
+## Community review
+
+Visitors can prepare a correction from a place story or suggest a place or programme from Discover. Include a public source and 20–800 characters of plain text. Leave out personal details and sensitive locations. The browser checks the form, rate-limits file creation and creates JSON. The editor and visitor must arrange private file transfer separately. No inbox or mail destination is configured.
+
+Keep files and the append-only journal in a private directory outside the project, site and synchronized public folders. Use one reviewer at a time. Substitute the actual pending ID and the reviewer's own rationale in these examples. Choose one decision per receipt.
+
+```sh
+node scripts/review.mjs /private/path/review.jsonl receive /private/path/chennai-suggestion.json
+node scripts/review.mjs /private/path/review.jsonl list
+node scripts/review.mjs /private/path/review.jsonl approve 1 "Confirmed by the venue on the review date"
+node scripts/review.mjs /private/path/review.jsonl reject 2 "Cannot corroborate the proposed entrance"
+```
+
+The [review command](../scripts/review.mjs) validates size, allowed topic, catalog ID, text and evidence URL again, rejects matching normalized proposals and journals timestamps, IDs and reasons. Treat every file and URL as untrusted. No link is fetched automatically. Verify independently, check equivalent names and nearby coordinates, review translations and rights, and record accepted evidence in the source register. Approval only records a decision. Edit the relevant catalog or calendar manually and run the checks before publication. Limit access to the journal and remove incoming files according to the editor's retention policy.

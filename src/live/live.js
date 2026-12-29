@@ -1,5 +1,5 @@
 import './live.css'
-import { transport, bulletins, directories } from './bulletins.js'
+import { transport, bulletins, directories, seasons } from './bulletins.js'
 import { calendar } from './events.js'
 import { t, link, clock, date, icon } from '../shared/ui.js'
 import { weather, modelDays } from './services.js'
@@ -19,7 +19,9 @@ export function live() {
      ) => `<article><h3>${icon(['CloudSun', 'Wind', 'TrainFront'][i])} ${[t('Weather', 'வானிலை'), t('Air quality', 'காற்றின் தரம்'), t('Transport', 'போக்குவரத்து')][i]}</h3>
  ${i === 2 ? transport() : `<div data-live="${key}" role="status">${disabled ? t('Disabled', 'முடக்கப்பட்டது') : t('Loading…', 'ஏற்றுகிறது…')}</div><figcaption>${i === 1 ? 'CAMS ENSEMBLE · ' : ''}${attribution()}</figcaption>`}</article>`,
    )
-   .join('')}</div>${calendar()}${directories()}${bulletins()}</section>`
+   .join(
+     '',
+   )}</div><div class="row">${link('https://chennai.nic.in/helpline/', t('District disaster helpline · 1077', 'பேரிடர் உதவி · 1077'))}${link('https://mausam.imd.gov.in/chennai/', t('IMD warnings', 'வானிலை எச்சரிக்கை'))}${link('https://incois.gov.in/site/services/hwa.jsp', t('Wave alerts', 'கடல் அலை எச்சரிக்கை'))}</div>${calendar()}${seasons()}${directories()}${bulletins()}</section>`
 }
 export function refresh(reconnected = false) {
   document.querySelector('#local-date').textContent = date(Date.now(), { dateStyle: 'full' })

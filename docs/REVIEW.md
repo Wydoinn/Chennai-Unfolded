@@ -27,6 +27,8 @@ For a focused test, start the default production build with `npm start` in anoth
 | Command | Coverage |
 | --- | --- |
 | `node tests/refresh.mjs` | New events, schedule changes, cancellations, failure recovery, Tamil search and year-end expiry |
+| `node tests/discovery.mjs` | Bilingual area and collection navigation, scoped map, corrections, backup restore, schedules, calendar export, offline pages and narrow layouts |
+| `node scripts/check-links.mjs` | Optional external reference checks, separate from deterministic tests |
 | `node tests/history.mjs` | Historical map, offline comparison and time-limited access notices |
 | `node tests/catalog.mjs` | Gallery links, bilingual stories and route connectivity |
 | `node tests/city-film.mjs` | Film controls, scene changes and fallback paths |

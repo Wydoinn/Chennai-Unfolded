@@ -94,7 +94,21 @@ export function cityData(now = Date.now()) {
             : 'ok',
     }
   })
-  return { items, offline, enabled, loading: enabled && !offline && !data, publishers, today: localDate(now) }
+  const changes = (Array.isArray(data?.changes) ? data.changes : []).filter(
+    (r) =>
+      r?.kind === 'event' &&
+      ['cancelled', 'postponed'].includes(r.status) &&
+      validItem({ ...r, status: 'scheduled' }, now),
+  )
+  return {
+    items,
+    changes,
+    offline,
+    enabled,
+    loading: enabled && !offline && !data,
+    publishers,
+    today: localDate(now),
+  }
 }
 export function readCity(reconnected = false) {
   if (!enabled || !navigator.onLine || (!reconnected && Date.now() < next)) return

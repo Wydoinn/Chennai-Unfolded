@@ -220,7 +220,16 @@ export function createRefresh({
         !usePrimary ||
         (horizon && r.start > horizon && !calendar.items.some((e) => e.url === r.url)),
     )
-    return { version, at, publishers, items: combine(visible, at) }
+    const changes = [
+      ...new Map(
+        visible
+          .filter(
+            (r) => r.kind === 'event' && ['cancelled', 'postponed'].includes(r.status) && r.validUntil > at,
+          )
+          .map((r) => [[identity(r), r.start, r.time].join('|'), r]),
+      ).values(),
+    ]
+    return { version, at, publishers, changes, items: combine(visible, at) }
   }
   function start() {
     if (timer || !enabled) return

@@ -9,8 +9,8 @@ import { mapScope } from './map-scope.js'
 import { localMap } from './local-map.js'
 
 export async function explore(root, query, signal, share, go) {
-  const { tour, trip, route, metro, category, list, selected, current: initial } = mapScope(query)
-  const scoped = tour || metro || route.length > 0
+  const { pins, tour, trip, route, metro, category, list, selected, current: initial } = mapScope(query)
+  const scoped = !!pins.length || tour || metro || route.length > 0
   const overview = query.get('overview') === '1' || (!!category && !selected && !tour)
   let current = initial
   const path =
@@ -27,15 +27,17 @@ export async function explore(root, query, signal, share, go) {
     : t('Direct', 'நேர்கோடு')
   const state = camera(query.get('cam'))
   const allLabel = t('All places', 'அனைத்து இடங்கள்')
-  const listTitle = tour
-    ? t('Flyover stops', 'வான்வழி இடங்கள்')
-    : route.length
-      ? t('Route stops', 'பயண இடங்கள்')
-      : metro
-        ? t('Metro stations', 'மெட்ரோ நிலையங்கள்')
-        : category
-          ? t(...categories[category])
-          : allLabel
+  const listTitle = pins.length
+    ? t('Selection', 'தேர்வு')
+    : tour
+      ? t('Flyover stops', 'வான்வழி இடங்கள்')
+      : route.length
+        ? t('Route stops', 'பயண இடங்கள்')
+        : metro
+          ? t('Metro stations', 'மெட்ரோ நிலையங்கள்')
+          : category
+            ? t(...categories[category])
+            : allLabel
   const flightLabel = trip
     ? t(...trip.title)
     : category
@@ -243,7 +245,7 @@ export async function explore(root, query, signal, share, go) {
       : ''
   }
   <div class="row"><small class="counter" aria-live="polite">${index + 1} / ${list.length}</small>
-  ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : metro ? link(timetable, 'CMRL') : flyLink()}
+  ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : metro ? link(timetable, 'CMRL') : pins.length ? '' : flyLink()}
   ${control('prev', 'Previous place', 'முந்தைய இடம்', 'ArrowLeft')}${control('next', 'Next place', 'அடுத்த இடம்', 'ArrowRight')}</div></div>`
     syncLinks()
     if (focus) $(`[data-action="${focus}"]`)?.focus({ preventScroll: true })
@@ -360,6 +362,7 @@ export async function explore(root, query, signal, share, go) {
         if (metro) url.searchParams.set('layer', 'metro')
         if (tour) url.searchParams.set('trip', trip ? tours.indexOf(trip) : 'all')
         if (tour && !trip) url.searchParams.set('start', list[0].id)
+        if (pins.length) url.searchParams.set('pins', pins.map((p) => p.id).join(','))
         if (category) url.searchParams.set('category', category)
         if (route.length) url.searchParams.set('route', route.map((p) => p.id).join(','))
         if (path) url.searchParams.set('mode', path.mode)
