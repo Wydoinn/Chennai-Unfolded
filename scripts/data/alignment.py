@@ -15,7 +15,7 @@ controls = {
 }
 catalog = json.loads(Path("src/catalog/places.json").read_text())["places"]
 places = {p["id"]:p["coordinates"] for p in catalog}
-records = json.loads(Path("data/streets.json").read_text())
+records = json.loads(Path("data/comparison-roads.json").read_text())
 source = Path(".cache/roads.parquet")
 assert hashlib.sha256(source.read_bytes()).hexdigest() == records["inputHash"]
 sheet_hash = json.loads(Path("data/historical-map.json").read_text())["downloadHash"]

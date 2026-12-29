@@ -1,0 +1,382 @@
+{
+  "marina": [
+    "A beachfront road runs alongside the broad sands of Marina Beach",
+    "மெரினாவின் அகன்ற மணற்பரப்பை ஒட்டிச் செல்லும் கடற்கரைச் சாலை"
+  ],
+  "central": [
+    "Central’s red clock tower above the busy station forecourt",
+    "பரபரப்பான சென்ட்ரல் நிலைய முற்றத்துக்கு மேலே சிவப்பு மணிக்கூண்டு"
+  ],
+  "kapali": [
+    "Temple towers and a pillared pavilion across the Kapaleeswarar tank",
+    "கபாலீசுவரர் கோயில் குளத்தின் நடுவே மண்டபமும் கரையில் கோபுரங்களும்"
+  ],
+  "santhome": [
+    "White spires of San Thome Basilica against a deep blue sky",
+    "நீல வானத்தின் பின்னணியில் சாந்தோம் பேராலயத்தின் வெள்ளைக் கோபுரங்கள்"
+  ],
+  "elliot": [
+    "People gathered along the water’s edge at Elliot’s Beach",
+    "எலியட்ஸ் கடற்கரையில் அலைகளின் அருகே கூடியிருக்கும் மக்கள்"
+  ],
+  "schmidt": [
+    "The white Schmidt memorial on the sand at dusk",
+    "அந்தியில் மணற்பரப்பில் வெண்மையான ஷ்மிட் நினைவுச் சின்னம்"
+  ],
+  "ashta": [
+    "Rows of colourful sculptures above Ashtalakshmi temple’s dark stone doorway",
+    "அஷ்டலட்சுமி கோயிலின் கருங்கல் வாயிலுக்கு மேல் வண்ணச் சிற்ப வரிசைகள்"
+  ],
+  "marundeeswarar": [
+    "Gold-coloured pavilion reflected in the Marundeeswarar temple tank",
+    "மருந்தீசுவரர் கோயில் குளத்தில் தெரியும் பொன்னிற மண்டபத்தின் பிரதிபலிப்பு"
+  ],
+  "partha": [
+    "White pavilion in front of Parthasarathy temple’s tower",
+    "பார்த்தசாரதி கோயில் கோபுரத்தின் முன் வெள்ளை மண்டபம்"
+  ],
+  "vadapalani": [
+    "Vadapalani temple tower and pavilion reflected in the tank",
+    "குளத்தில் தெரியும் வடபழனி கோயில் கோபுரமும் மண்டபமும்"
+  ],
+  "thousand": [
+    "White domes and minarets above the wall of Thousand Lights Mosque",
+    "ஆயிரம் விளக்கு மசூதியின் சுவருக்கு மேல் தெரியும் வெள்ளைக் குவிமாடங்களும் மினார்களும்"
+  ],
+  "armenian": [
+    "Shaded white façade and arched doorway of the Armenian Church",
+    "மரநிழலில் ஆர்மீனிய தேவாலயத்தின் வெள்ளை முகப்பும் வளைந்த வாயிலும்"
+  ],
+  "highcourt": [
+    "Red towers of Madras High Court above the treetops",
+    "மரங்களுக்கு மேல் உயர்ந்து நிற்கும் சென்னை உயர் நீதிமன்றத்தின் சிவப்புக் கோபுரங்கள்"
+  ],
+  "station-egmore": [
+    "Egmore station’s arched red façade and central dome",
+    "எழும்பூர் நிலையத்தின் சிவப்பு வளைவுகளும் நடுவில் குவிமாடமும்"
+  ],
+  "university": [
+    "Lawn and trees in front of the University of Madras",
+    "சென்னைப் பல்கலைக்கழகத்தின் முன் புல்வெளியும் மரங்களும்"
+  ],
+  "senate": [
+    "Sunlight on the domes and arches of Senate House",
+    "செனட் இல்லத்தின் குவிமாடங்களிலும் வளைவுகளிலும் விழும் வெயில்"
+  ],
+  "palace": [
+    "Ornate red walls of Chepauk Palace behind trees",
+    "மரங்களுக்குப் பின்னால் சேப்பாக்கம் அரண்மனையின் அலங்காரச் சிவப்புச் சுவர்கள்"
+  ],
+  "stadium": [
+    "Cricket field encircled by stands at Chepauk",
+    "சேப்பாக்கத்தில் பார்வையாளர் மாடங்களால் சூழப்பட்ட கிரிக்கெட் மைதானம்"
+  ],
+  "presidency": [
+    "A tree shades the red arcades of Presidency College",
+    "மாநிலக் கல்லூரியின் சிவப்பு வளைவுகளுக்கு நிழல் தரும் மரம்"
+  ],
+  "vivekananda": [
+    "Lights along the curved front of Vivekananda House at twilight",
+    "அந்தியில் விவேகானந்தர் இல்லத்தின் வளைந்த முகப்பில் விளக்குகள்"
+  ],
+  "anna": [
+    "Broad stone arch at the entrance to Anna Memorial",
+    "அண்ணா நினைவிட நுழைவாயிலின் அகன்ற கல் வளைவு"
+  ],
+  "mgr": [
+    "A winged sculpture between columns at the MGR memorial",
+    "எம்.ஜி.ஆர். நினைவிடத் தூண்களுக்கு இடையே சிறகுகளுடன் ஒரு சிற்பம்"
+  ],
+  "gallery": [
+    "Visitors beneath the carved arch of the National Art Gallery",
+    "தேசியக் கலைக்கூடத்தின் சிற்ப வேலைப்பாடுள்ள வளைவுக்குக் கீழே பார்வையாளர்கள்"
+  ],
+  "rail-museum": [
+    "Vintage steam engine with large red wheels at the rail museum",
+    "ரயில் அருங்காட்சியகத்தில் பெரிய சிவப்புச் சக்கரங்களுடன் பழைய நீராவி இயந்திரம்"
+  ],
+  "planetarium": [
+    "Blue entrance arch and signs at the science centre",
+    "அறிவியல் மையத்தின் நீல நுழைவு வளைவும் பெயர்ப் பலகைகளும்"
+  ],
+  "dance": [
+    "Bilingual college sign behind a green fence at Kalakshetra",
+    "கலாக்ஷேத்திராவில் பச்சை வேலிக்குப் பின்னே இருமொழிக் கல்லூரிப் பலகை"
+  ],
+  "guindy": [
+    "Guindy National Park’s name painted in red above the fence",
+    "வேலியின் மேல் சிவப்பு எழுத்தில் கிண்டி தேசியப் பூங்காவின் பெயர்"
+  ],
+  "iit": [
+    "IIT Madras entrance sign among flowers and trees",
+    "மரங்கள் மற்றும் மலர்களுக்கு இடையே சென்னை ஐஐடி நுழைவுப் பலகை"
+  ],
+  "anna-uni": [
+    "Red brick arches and lawn at Anna University",
+    "அண்ணா பல்கலைக்கழகத்தில் செங்கல் வளைவுகளும் புல்வெளியும்"
+  ],
+  "semmozhi": [
+    "A grassy arch in the shade at Semmozhi Poonga",
+    "செம்மொழிப் பூங்காவில் மரநிழலில் பசுமையான வளைவு"
+  ],
+  "tol": [
+    "Thatched entrance and name board at Tholkappia Poonga",
+    "தொல்காப்பியப் பூங்காவின் கீற்றுக் கூரை வாயிலும் பெயர்ப் பலகையும்"
+  ],
+  "tower": [
+    "Circular fountain and distant tower at Anna Nagar Tower Park",
+    "அண்ணா நகர் கோபுரப் பூங்காவில் வட்ட நீரூற்றும் தொலைவில் கோபுரமும்"
+  ],
+  "panagal": [
+    "Red and white entrance beside the Panagal Park sign",
+    "பனகல் பூங்கா பெயர்ப் பலகைக்கு அருகே சிவப்பும் வெள்ளையும் கொண்ட நுழைவாயில்"
+  ],
+  "porur": [
+    "A concrete bridge stretches across the water at Porur",
+    "போரூரில் நீர்ப்பரப்பைக் கடந்து செல்லும் கான்கிரீட் பாலம்"
+  ],
+  "puzhal": [
+    "An open stretch of dry ground along Puzhal reservoir",
+    "புழல் நீர்த்தேக்கத்தை ஒட்டிய வறண்ட நிலப்பரப்பு"
+  ],
+  "zoo": [
+    "Vandalur Zoo sign under a canopy of trees",
+    "மரங்களின் கீழ் வண்டலூர் உயிரியல் பூங்கா பெயர்ப் பலகை"
+  ],
+  "ranganathan": [
+    "Crowds fill Ranganathan Street between shopfronts",
+    "ரங்கநாதன் தெருவில் கடைகளுக்கு இடையே நெரிசலான மக்கள் கூட்டம்"
+  ],
+  "spencer": [
+    "Stepped blocks of Spencer Plaza facing the street",
+    "சாலையை நோக்கிப் படிநிலைகளாக அமைந்த ஸ்பென்சர் பிளாசா கட்டடம்"
+  ],
+  "express": [
+    "Steps and a wide forecourt along Express Avenue’s façade",
+    "எக்ஸ்பிரஸ் அவென்யூ முகப்பில் படிகளும் பெரிய முற்றமும்"
+  ],
+  "tambaram": [
+    "Colourful decorations across the entrance of Tambaram station",
+    "தாம்பரம் ரயில் நிலைய நுழைவாயிலில் வண்ண அலங்காரங்கள்"
+  ],
+  "airport": [
+    "Lights beneath the sweeping curved roof of the airport terminal",
+    "விமான நிலையத்தின் வளைந்த கூரைக்குக் கீழே விளக்குகள்"
+  ],
+  "bus": [
+    "The broad arched roof of the bus terminus seen from the approach road",
+    "அணுகு சாலையிலிருந்து தெரியும் பேருந்து நிலையத்தின் அகன்ற வளைந்த கூரை"
+  ],
+  "shore": [
+    "Stone towers of the Shore Temple against blue sky",
+    "நீல வானத்தின் கீழ் கடற்கரைக் கோயிலின் கற்கோபுரங்கள்"
+  ],
+  "rathas": [
+    "Boulders and rock-cut shrines at the Five Rathas",
+    "ஐந்து ரதங்களில் பாறைகளும் குடைவரைக் கோயில்களும்"
+  ],
+  "rock": [
+    "Elephants and rows of figures carved into the rock face",
+    "பாறையில் செதுக்கப்பட்ட யானைகளும் வரிசையான உருவங்களும்"
+  ],
+  "sowcarpet": [
+    "Elaborately carved temple front in a Sowcarpet street",
+    "சௌகார்பேட்டைத் தெருவில் நுணுக்கமான சிற்பங்களுடன் ஒரு கோயில் முகப்பு"
+  ],
+  "port": [
+    "White columns framing an arch at Royapuram station",
+    "ராயபுரம் நிலையத்தின் சிவப்பு வளைவைச் சுற்றி வெள்ளைத் தூண்கள்"
+  ],
+  "labour": [
+    "Four bronze figures strain together in the Triumph of Labour sculpture",
+    "உழைப்பாளர் சிலையில் ஒருங்கிணைந்து உழைக்கும் நான்கு வெண்கல உருவங்கள்"
+  ],
+  "metro-washermanpet": [
+    "Dark stone entrance with a narrow blue station sign",
+    "நீலப் பலகையின் கீழ் கருங்கல் நுழைவாயில்"
+  ],
+  "metro-mannadi": [
+    "Street entrance with glass walls beside traffic",
+    "சாலையோரக் கண்ணாடிச் சுவர் நுழைவாயில்"
+  ],
+  "metro-high-court": [
+    "Taxi outside the brick-coloured station entrance",
+    "செங்கல் நிற நிலைய வாயில் முன் வாடகைக் கார்"
+  ],
+  "metro-chennai-central": [
+    "Passengers near the overhead Metro sign",
+    "உயரத்தில் உள்ள மெட்ரோ பலகை அருகே பயணிகள்"
+  ],
+  "metro-government-estate": [
+    "Domed roof visible beyond the entrance sign",
+    "வாயில் பலகைக்குப் பின்னே தெரியும் குவிமாடம்"
+  ],
+  "metro-lic": [
+    "Blue canopy above a stairway and escalator",
+    "படிகளுக்கும் நகரும் படிக்கட்டுக்கும் மேல் நீலக் கூரை"
+  ],
+  "metro-thousand-lights": [
+    "Compact blue-roofed entrance beside a tall building",
+    "உயர்ந்த கட்டடத்துக்கு அருகே நீலக் கூரையுடன் சிறிய வாயில்"
+  ],
+  "metro-ag-dms": [
+    "Treetops above the sign over the stairs",
+    "படிக்கட்டு வாயில் பலகைக்கு மேலே மரங்கள்"
+  ],
+  "metro-teynampet": [
+    "Blue bilingual board on the tiled façade",
+    "ஓடுகள் பதித்த முகப்பில் நீல இருமொழிப் பலகை"
+  ],
+  "metro-nandanam": [
+    "A person approaching the brightly lit station at night",
+    "இரவில் ஒளிரும் நிலையத்தை நோக்கி நடந்து செல்பவர்"
+  ],
+  "metro-saidapet": [
+    "Station entrance across a striped road divider",
+    "கோடிட்ட சாலைத் தடுப்புக்கு அப்பால் நிலைய வாயில்"
+  ],
+  "metro-little-mount": [
+    "Handrails below the bilingual sign",
+    "இருமொழிப் பலகைக்குக் கீழே கைப்பிடிகள்"
+  ],
+  "metro-guindy": [
+    "Lit platforms seen from above at dusk",
+    "அந்தியில் உயரத்திலிருந்து தெரியும் ஒளிரும் நடைமேடைகள்"
+  ],
+  "metro-alandur": [
+    "Train beside passengers on a covered platform",
+    "கூரை வேய்ந்த நடைமேடையில் பயணிகள் அருகே ரயில்"
+  ],
+  "metro-nanganallur-road": [
+    "Staircase beneath the name board",
+    "பெயர்ப் பலகைக்குக் கீழே படிக்கட்டு"
+  ],
+  "metro-meenambakkam": [
+    "Steps up to the entrance between white columns",
+    "வெள்ளைத் தூண்களுக்கு நடுவே நுழைவாயிலுக்குச் செல்லும் படிகள்"
+  ],
+  "metro-chennai-international-airport": [
+    "Blue station building and elevated walkway",
+    "நீல நிலையக் கட்டடமும் உயர்நடைப் பாலமும்"
+  ],
+  "metro-egmore": [
+    "Metro logo and blue lettering on a white sign",
+    "வெள்ளைப் பலகையில் மெட்ரோ சின்னமும் நீல எழுத்துகளும்"
+  ],
+  "metro-nehru-park": [
+    "Grey station buildings across a divided road",
+    "சாலைத் தடுப்புக்கு மறுபுறம் சாம்பல் நிற நிலையக் கட்டடங்கள்"
+  ],
+  "metro-kilpauk": [
+    "Long glass walkway with diagonal supports",
+    "சாய்வான தாங்கிகளுடன் நீண்ட கண்ணாடி நடைபாதை"
+  ],
+  "metro-pachaiyappa-s-college": [
+    "Roadside entrance with orange trim and tall grilles",
+    "ஆரஞ்சு நிற விளிம்பும் உயர்ந்த கம்பி வலைகளும் கொண்ட சாலையோர வாயில்"
+  ],
+  "metro-shenoy-nagar": [
+    "Wide glass canopy above the steps",
+    "படிகளுக்கு மேல் அகன்ற கண்ணாடிக் கூரை"
+  ],
+  "metro-anna-nagar-east": [
+    "Long glass entrance with green trim",
+    "பச்சை விளிம்புடன் நீண்ட கண்ணாடி நுழைவாயில்"
+  ],
+  "metro-anna-nagar-tower": [
+    "Glazed entrance ramp beside a grey building",
+    "சாம்பல் நிறக் கட்டடத்துக்கு அருகே கண்ணாடிச் சுவர் கொண்ட சாய்வுப் பாதை"
+  ],
+  "metro-thirumangalam": [
+    "Green-roofed entrance along a divided road",
+    "சாலையோரத்தில் பச்சைக் கூரையுடன் நுழைவாயில்"
+  ],
+  "metro-koyambedu": [
+    "Train beside tracks under a steel roof",
+    "எஃகுக் கூரையின் கீழ் தண்டவாளத்தை ஒட்டி ரயில்"
+  ],
+  "metro-cmbt": [
+    "Front of a blue train at the platform",
+    "நடைமேடையில் நீல ரயிலின் முன்புறம்"
+  ],
+  "metro-arumbakkam": [
+    "Lit entrance at the top of a broad flight of steps",
+    "அகன்ற படிகளுக்கு மேலே ஒளிரும் நுழைவாயில்"
+  ],
+  "metro-vadapalani": [
+    "Bilingual name board on the concourse wall",
+    "நிலையக் கூடச் சுவரில் இருமொழிப் பெயர்ப் பலகை"
+  ],
+  "metro-ashok-nagar": [
+    "Name board above a metal fence under the viaduct",
+    "மேம்பாலத்தின் கீழ் இரும்பு வேலிக்கு மேலே பெயர்ப் பலகை"
+  ],
+  "metro-ekkattuthangal": [
+    "Sunlight reaches the far end of a shaded platform",
+    "நிழலான நடைமேடையின் மறுமுனையில் விழும் சூரிய ஒளி"
+  ],
+  "metro-st-thomas-mount": [
+    "Tracks between platforms beneath a curved roof",
+    "வளைந்த கூரையின் கீழ் நடைமேடைகளுக்கு இடையே தண்டவாளங்கள்"
+  ],
+  "metro-sir-theagaraya-college": [
+    "Metal handrails leading down to the station",
+    "கீழே இறங்கும் படிகளில் உலோகக் கைப்பிடிகள்"
+  ],
+  "metro-tondiarpet": [
+    "Name board on a tiled wall by platform 2",
+    "இரண்டாம் நடைமேடை அருகே சுவரில் பெயர்ப் பலகை"
+  ],
+  "metro-new-washermanpet": [
+    "Bright blue, yellow and red stripes on the elevated station",
+    "உயர்நிலை நிலையத்தில் நீலம், மஞ்சள், சிவப்பு பட்டைகள்"
+  ],
+  "metro-tollgate": [
+    "Blue stair enclosure beside the viaduct",
+    "மேம்பாலத்தை ஒட்டிய நீலப் படிக்கட்டு அமைப்பு"
+  ],
+  "metro-kaladipet": [
+    "White illuminated station sign against a dark background",
+    "இருண்ட பின்னணியில் ஒளிரும் வெள்ளை நிலையப் பலகை"
+  ],
+  "metro-tiruvottriyur-theradi": [
+    "Bilingual name board on railings beside trees",
+    "மரங்களுக்கு அருகே கம்பி வேலியில் இருமொழிப் பெயர்ப் பலகை"
+  ],
+  "metro-tiruvottriyur": [
+    "Raised white lettering on blue cladding",
+    "நீல முகப்பில் புடைப்பான வெள்ளை எழுத்துகள்"
+  ],
+  "metro-wimco-nagar": [
+    "Station name and Metro logo lit up at night",
+    "இரவில் ஒளிரும் நிலையப் பெயரும் மெட்ரோ சின்னமும்"
+  ],
+  "metro-wimco-nagar-depot": [
+    "Blue sign on the white station exterior",
+    "வெள்ளை நிற நிலையச் சுவரில் நீலப் பலகை"
+  ],
+  "metro-poonamallee-bypass": [
+    "Concrete pillars supporting the elevated station",
+    "உயர்நிலை நிலையத்தைத் தாங்கும் கான்கிரீட் தூண்கள்"
+  ],
+  "metro-poonamallee-bus-stand": [
+    "Station name above traffic under the viaduct",
+    "மேம்பாலத்தின் கீழ் வாகனங்களுக்கு மேலே நிலையப் பெயர்"
+  ],
+  "metro-poonamallee-government-hospital": [
+    "Bilingual lettering above the road beneath the station",
+    "நிலையத்தின் கீழ் சாலைக்கு மேல் இருமொழி எழுத்துகள்"
+  ],
+  "metro-thelliyaragaram": [
+    "Vehicles beneath the raised station and its name board",
+    "உயர்நிலை நிலையத்தின் பெயர்ப் பலகைக்குக் கீழே வாகனங்கள்"
+  ],
+  "metro-porur-bypass": [
+    "Metro logo and lettering on the overhead structure",
+    "மேம்பாலத்தில் மெட்ரோ சின்னமும் எழுத்துகளும்"
+  ],
+  "metro-porur-junction": [
+    "Station name on a grey panelled façade",
+    "சாம்பல் நிறப் பலகைகள் பதித்த முகப்பில் நிலையப் பெயர்"
+  ]
+}

@@ -10,10 +10,16 @@ for (const file of ['dist/index.html', 'dist/sw.js', 'dist/places.html']) {
   if (!existsSync(file)) throw Error(`Missing ${file}. Run npm run check before npm start.`)
 }
 const assets = sirv('dist', { etag: true, brotli: true, gzip: true })
+const { REVIEW_DIRECTORY, REVIEW_ORIGIN } = process.env
+const inbox =
+  REVIEW_DIRECTORY || REVIEW_ORIGIN
+    ? (await import('../server/inbox.js')).reviewInbox(REVIEW_DIRECTORY, REVIEW_ORIGIN)
+    : null
 const server = createServer((req, res) => {
   for (const [key, value] of Object.entries(headers)) res.setHeader(key, value)
   const path = req.url.split('?')[0]
   res.setHeader('Cache-Control', 'no-store')
+  if (path === '/api/suggestions' && inbox) return inbox(req, res)
   if (path === '/api/updates') return updates(req, res)
   if (path === '/api/calendar') return calendar(req, res)
   if (!['HEAD', 'GET'].includes(req.method)) {
@@ -24,7 +30,7 @@ const server = createServer((req, res) => {
   // Liveness is independent of the publishers and never triggers a feed request.
   if (path === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end('{"status":"ok"}')
+    res.end(JSON.stringify(inbox ? { status: 'ok', review: true } : { status: 'ok' }))
     return
   }
   res.setHeader(

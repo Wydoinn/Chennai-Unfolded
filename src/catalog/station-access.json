@@ -1,0 +1,456 @@
+{
+  "checked": "2026-12-29",
+  "rows": {
+    "metro-washermanpet": {
+      "street": [
+        "A2",
+        "B1"
+      ],
+      "parking": [
+        "A2",
+        "B2"
+      ]
+    },
+    "metro-mannadi": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": [
+        "B1"
+      ]
+    },
+    "metro-high-court": {
+      "street": [
+        "A1",
+        "A2",
+        "A4",
+        "B2"
+      ],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-chennai-central": {
+      "street": [
+        "A1",
+        "A2",
+        "A3",
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "parking": [
+        "B3",
+        "B4"
+      ]
+    },
+    "metro-government-estate": {
+      "street": [
+        "A1",
+        "A3"
+      ],
+      "parking": [
+        "A3",
+        "B1"
+      ]
+    },
+    "metro-lic": {
+      "street": [
+        "A1",
+        "B1",
+        "B4"
+      ],
+      "parking": [
+        "B1",
+        "B2",
+        "A3"
+      ]
+    },
+    "metro-thousand-lights": {
+      "street": [
+        "A3",
+        "B3"
+      ],
+      "parking": [
+        "B1"
+      ]
+    },
+    "metro-ag-dms": {
+      "street": [
+        "A1",
+        "B3"
+      ],
+      "parking": [
+        "A2"
+      ]
+    },
+    "metro-teynampet": {
+      "street": [
+        "A1",
+        "B2"
+      ],
+      "parking": [
+        "B2"
+      ]
+    },
+    "metro-nandanam": {
+      "street": [
+        "A3",
+        "B2",
+        "B3"
+      ],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-saidapet": {
+      "street": [
+        "A3",
+        "B1"
+      ],
+      "parking": [
+        "A1",
+        "B2"
+      ]
+    },
+    "metro-little-mount": {
+      "street": [
+        "A",
+        "B"
+      ],
+      "parking": [
+        "A"
+      ]
+    },
+    "metro-guindy": {
+      "street": [],
+      "parking": [
+        "Main"
+      ]
+    },
+    "metro-alandur": {
+      "street": [],
+      "parking": []
+    },
+    "metro-nanganallur-road": {
+      "street": [],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-meenambakkam": {
+      "street": [
+        "A2",
+        "B2"
+      ],
+      "parking": [
+        "A2",
+        "B2"
+      ]
+    },
+    "metro-chennai-international-airport": {
+      "street": [
+        "A",
+        "B"
+      ],
+      "parking": [
+        "A"
+      ]
+    },
+    "metro-egmore": {
+      "street": [
+        "A2",
+        "A3",
+        "B1"
+      ],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-nehru-park": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": [
+        "A2",
+        "B2"
+      ]
+    },
+    "metro-kilpauk": {
+      "street": [
+        "A2",
+        "A3",
+        "B2",
+        "B3"
+      ],
+      "parking": [
+        "B3"
+      ]
+    },
+    "metro-pachaiyappa-s-college": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-shenoy-nagar": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": [
+        "A1",
+        "A2",
+        "A3"
+      ]
+    },
+    "metro-anna-nagar-east": {
+      "street": [
+        "A1",
+        "B1",
+        "B5"
+      ],
+      "parking": [
+        "A1",
+        "B1",
+        "B3"
+      ]
+    },
+    "metro-anna-nagar-tower": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": [
+        "A3",
+        "B3"
+      ]
+    },
+    "metro-thirumangalam": {
+      "street": [
+        "A1",
+        "A4"
+      ],
+      "parking": []
+    },
+    "metro-koyambedu": {
+      "street": [
+        "A",
+        "D"
+      ],
+      "parking": [
+        "A"
+      ]
+    },
+    "metro-cmbt": {
+      "street": [
+        "C"
+      ],
+      "parking": []
+    },
+    "metro-arumbakkam": {
+      "street": [
+        "C",
+        "D"
+      ],
+      "parking": [
+        "C"
+      ]
+    },
+    "metro-vadapalani": {
+      "street": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "parking": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "metro-ashok-nagar": {
+      "street": [
+        "D"
+      ],
+      "parking": [
+        "D"
+      ]
+    },
+    "metro-ekkattuthangal": {
+      "street": [
+        "A2",
+        "B1"
+      ],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-st-thomas-mount": {
+      "street": [],
+      "parking": [
+        "A1"
+      ]
+    },
+    "metro-sir-theagaraya-college": {
+      "street": [
+        "E3",
+        "E4"
+      ],
+      "parking": [
+        "E3",
+        "E4"
+      ]
+    },
+    "metro-tondiarpet": {
+      "street": [
+        "E3",
+        "E4"
+      ],
+      "parking": [
+        "E3",
+        "E4"
+      ]
+    },
+    "metro-new-washermanpet": {
+      "street": [
+        "E1",
+        "E2",
+        "E4"
+      ],
+      "parking": [
+        "E2",
+        "E3"
+      ]
+    },
+    "metro-tollgate": {
+      "street": [
+        "E1"
+      ],
+      "parking": [
+        "E1"
+      ]
+    },
+    "metro-kaladipet": {
+      "street": [
+        "E1",
+        "E3"
+      ],
+      "parking": [
+        "E2",
+        "E3"
+      ]
+    },
+    "metro-tiruvottriyur-theradi": {
+      "street": [
+        "E1",
+        "E2"
+      ],
+      "parking": [
+        "E1",
+        "E2"
+      ]
+    },
+    "metro-tiruvottriyur": {
+      "street": [
+        "E2",
+        "E3"
+      ],
+      "parking": [
+        "E2"
+      ]
+    },
+    "metro-wimco-nagar": {
+      "street": [
+        "E1",
+        "E3"
+      ],
+      "parking": [
+        "E1"
+      ]
+    },
+    "metro-wimco-nagar-depot": {
+      "street": [
+        "Main"
+      ],
+      "parking": [
+        "Main"
+      ]
+    },
+    "metro-poonamallee-bypass": {
+      "street": [
+        "A",
+        "B"
+      ],
+      "parking": []
+    },
+    "metro-poonamallee-bus-stand": {
+      "street": [
+        "A1",
+        "B1",
+        "C1"
+      ],
+      "parking": []
+    },
+    "metro-poonamallee-government-hospital": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    },
+    "metro-karayanchavadi": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    },
+    "metro-kumananchavadi": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    },
+    "metro-kattupakkam": {
+      "street": [
+        "A1"
+      ],
+      "parking": []
+    },
+    "metro-iyyapanthangal": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    },
+    "metro-thelliyaragaram": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    },
+    "metro-porur-bypass": {
+      "street": [
+        "A1"
+      ],
+      "parking": []
+    },
+    "metro-porur-junction": {
+      "street": [
+        "A1",
+        "B1"
+      ],
+      "parking": []
+    }
+  }
+}

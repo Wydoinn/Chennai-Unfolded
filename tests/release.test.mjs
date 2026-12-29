@@ -9,6 +9,15 @@ const pkg = JSON.parse(read('package.json'))
 
 test('Public files are reviewed assets, attribution or site metadata', () => {
   const index = JSON.parse(read('data/assets.json'))
+  for (const folder of ['places', 'thumbs']) {
+    const entries = index.filter((row) => row.path.startsWith('public/images/' + folder + '/'))
+    assert.equal(
+      new Set(entries.map((row) => row.sha256)).size,
+      entries.length,
+      folder + ' contains duplicate images',
+    )
+    assert.ok(entries.every((row) => row.width && row.height && row.subject && row.author && row.license))
+  }
   const approved = new Set([
     ...index.map((r) => r.path).filter((p) => p.startsWith('public/')),
     ...index.map((r) => r.licensePath).filter(Boolean),

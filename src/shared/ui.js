@@ -155,7 +155,7 @@ export const href = (view, copy, cls = '', params = '') =>
   `<a class="${cls}" href="?view=${view}${params}" data-nav="${view}">${copy}</a>`
 export const pic = (p, large = false, eager = false, deferred = false) =>
   p.photo
-    ? `<img ${deferred ? 'data-preview' : 'src'}="${large ? p.photo.file || `./images/places/atlas-${p.id}.webp` : `./images/thumbs/${p.id}.webp`}" width="${p.photo.width}" height="${p.photo.height}" style="object-position:${p.crop || 'center'}" alt="${large ? esc(p[lang].alt || p[lang].name) : ''}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
+    ? `<img ${deferred ? 'data-preview' : 'src'}="${large ? p.photo.file || `./images/places/atlas-${p.id}.webp` : `./images/thumbs/${p.id}.webp`}" ${large && !deferred && !p.photo.file ? `srcset="./images/thumbs/${p.id}.webp 480w, ./images/places/atlas-${p.id}.webp ${p.photo.width}w" sizes="(max-width: 720px) 100vw, 720px"` : ''} width="${p.photo.width}" height="${p.photo.height}" style="object-position:${p.crop || 'center'}" alt="${large ? esc(p[lang].alt || p[lang].name) : ''}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`
     : `<span class="type-icon">${icon({ heritage: 'Landmark', coast: 'Waves', nature: 'Trees', food: 'MapPin', markets: 'ShoppingBag', transit: 'TrainFront', metro: 'TrainFront', culture: 'Feather' }[p.category], 26)}</span>`
 export const clock = () =>
   new Intl.DateTimeFormat(lang + '-IN', {

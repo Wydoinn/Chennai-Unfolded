@@ -57,7 +57,7 @@ async function load(mode) {
   return network(await new Response(data).json(), mode)
 }
 export async function itinerary(ids, mode) {
-  if (!['walk', 'drive'].includes(mode)) return null
+  if (!['walk', 'drive', 'cycle'].includes(mode)) return null
   if (!cached.has(mode))
     cached.set(
       mode,
@@ -117,6 +117,7 @@ function leg(graph, start, finish) {
   }
   return { line, metres, seconds: best[finish] }
 }
+export const cycleLimit = 20000
 export function routeThrough({ graph, anchors, mode }, ids) {
   if (ids.length < 2 || ids.length > 5 || ids.some((id) => !Object.hasOwn(anchors, id))) return null
   const legs = []
@@ -127,10 +128,18 @@ export function routeThrough({ graph, anchors, mode }, ids) {
     if (!graph[a] || !graph[b]) return null
     const path = leg(graph, a, b)
     if (!path) return null
+    if (mode === 'cycle') {
+      // A disconnected local street can otherwise produce a cross-city detour.
+      const [x, y] = graph[a].point,
+        [u, v] = graph[b].point
+      const direct = Math.hypot((x - u) * 108450, (y - v) * 111195)
+      if (path.metres > 12000 || path.metres > Math.max(800, 3 * direct)) return null
+    }
     legs.push({ metres: path.metres, seconds: path.seconds })
     line.push(...path.line.slice(i > 1 ? 1 : 0))
   }
-  if (line.length < 2) return null
+  if (line.length < 2 || (mode === 'cycle' && legs.reduce((s, l) => s + l.metres, 0) > cycleLimit))
+    return null
   return {
     mode,
     legs,
@@ -177,6 +186,7 @@ export function fastestOrder({ graph, anchors }, ids) {
 
 export async function compareOrders(ids, mode) {
   // The compare action only appears after a successful estimate, so reuse that graph.
+  if (mode === 'cycle') return null
   const road = await cached.get(mode)
   return road ? fastestOrder(road, ids) : null
 }

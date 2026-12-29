@@ -1,10 +1,11 @@
+import { additions } from '../../src/catalog/fieldwork.js'
 import { read, write, hash } from './sources.mjs'
 import { copyFileSync, readFileSync, renameSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const legacy = JSON.parse(read('src/catalog/photos.json'))
 const previous = JSON.parse(read('src/catalog/places.json')).places
 // Koyambedu market is maintained separately as 'wholesale' in fieldwork.js.
-const omit = ['church', 'wallajah', 'phoenix', 'koyambedu']
+const omit = ['church', 'wallajah', 'phoenix', 'koyambedu', ...additions.map((p) => p.id)]
 const rows = JSON.parse(read('.cache/discovered.json')).filter((r) => r.coordinates && !omit.includes(r.id))
 const places = rows.map(
   ({ id, category, coordinates, q, title, en, ta, area, aliases, order, ref, scope: specifiedScope }) => {

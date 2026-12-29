@@ -1,5 +1,5 @@
 import { places, sources } from '../src/catalog/content.js'
-import { hours, practical, visits } from '../src/catalog/visits.js'
+import { hours, practical, visits, metroAccess } from '../src/catalog/visits.js'
 import { calendarNotes } from '../src/live/editorial.js'
 import { mtc, southern } from '../src/catalog/fieldwork.js'
 import { downloader } from '../server/http.js'
@@ -8,6 +8,7 @@ import { downloader } from '../server/http.js'
 const urls = new Set(
   [
     mtc,
+    metroAccess,
     southern,
     ...places.flatMap((p) => [p.url, p.pin]),
     ...Object.values(visits),
@@ -35,8 +36,9 @@ async function worker() {
         unconfirmed++
         console.log('Unconfirmed', url, err.message)
         if (!err.blocked) {
-          unconfirmed += group.length - i - 1
-          console.log('Remaining origin checks deferred', group.length - i - 1)
+          const deferred = group.slice(i + 1)
+          unconfirmed += deferred.length
+          for (const remaining of deferred) console.log('Deferred', remaining, 'after failure at', url)
           break
         }
       }

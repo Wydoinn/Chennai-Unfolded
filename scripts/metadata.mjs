@@ -1,8 +1,9 @@
+import { imageLabel } from '../src/catalog/image-labels.js'
 import { areas, around } from '../src/catalog/neighbourhoods.js'
-import { guides, collections } from '../src/catalog/guides.js'
+import { guides, collections, photoTrails } from '../src/catalog/guides.js'
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { hours, trait, schedules } from '../src/catalog/visits.js'
+import { hours, trait, schedules, practical, stationDetails, stationChecked } from '../src/catalog/visits.js'
 import { places, byId } from '../src/catalog/content.js'
 import { escapeHTML as esc } from '../src/shared/core.js'
 export function metadata(dir, env = process.env) {
@@ -38,8 +39,7 @@ export function metadata(dir, env = process.env) {
   const slug = Object.fromEntries(areas.map((a) => [a.name, a.id]))
   mkdirSync(resolve(dir, 'collection'), { recursive: true })
   function social(page, title, desc, p) {
-    const image =
-      p?.photo && !p.photo.artificial ? 'images/places/atlas-' + p.id + '.webp' : 'images/art/marina.webp'
+    const image = p?.photo ? 'images/places/atlas-' + p.id + '.webp' : 'images/art/marina.webp'
     const fields = {
       title,
       description: desc,
@@ -50,7 +50,9 @@ export function metadata(dir, env = process.env) {
         ? {
             url: url(page),
             image: url(image),
-            'image:alt': image.includes('/art/') ? 'Illustrated Chennai waterfront' : p.en.alt || p.en.name,
+            'image:alt': image.includes('/art/')
+              ? 'Illustrated Chennai waterfront'
+              : [imageLabel(p.photo)?.[0], p.en.alt || p.en.name].filter(Boolean).join(' · '),
           }
         : {}),
     }
@@ -80,7 +82,7 @@ export function metadata(dir, env = process.env) {
     const heading = title + (kind === 'area' ? ' neighbourhood guide' : ' collection')
     const summary = heading + '. ' + story[0]
     const ref = kind === 'area' ? areas.find((a) => a.id === id).source : collections[id].source
-    const cover = here.find((p) => p.photo && !p.photo.artificial)
+    const cover = here.find((p) => p.photo && !imageLabel(p.photo)) || here[0]
     const nav = base
       ? {
           '@context': 'https://schema.org',
@@ -123,9 +125,17 @@ export function metadata(dir, env = process.env) {
     )
   }
   function photo(p) {
-    if (!p?.photo || p.photo.artificial) return ''
+    if (!p?.photo) return ''
     const f = p.photo
-    return `<img width="${f.width}" height="${f.height}" src="../images/places/atlas-${p.id}.webp" alt="${esc(p.en.alt || p.en.name)}"><small><a href="${esc(f.source)}">${esc(f.author)}</a> · <a href="${esc(f.licenseUrl)}">${esc(f.license)}</a> · resized WebP</small>`
+    const label = imageLabel(f)
+    const caption = label
+      ? `${label[0]}${f.context ? ' · ' + esc(p.en.alt) : ''}<br><span lang="ta">${label[1]} · ${esc(p.ta.alt || p.ta.name)}</span><br>`
+      : ''
+    const credit = f.artificial
+      ? 'Chennai Unfolded'
+      : `<a href="${esc(f.source)}">${esc(f.author)}</a> · <a href="${esc(f.licenseUrl)}">${esc(f.license)}</a> · resized WebP`
+    const full = `../images/places/atlas-${p.id}.webp`
+    return `<img width="${f.width}" height="${f.height}" src="${full}" srcset="../images/thumbs/${p.id}.webp 480w, ${full} ${f.width}w" sizes="(max-width: 720px) calc(100vw - 3rem), 672px" alt="${esc(p.en.alt || p.en.name)}"><small>${caption}${credit}</small>`
   }
   for (const a of areas) {
     const { transit, local, neighbours } = around(a)
@@ -150,15 +160,46 @@ export function metadata(dir, env = process.env) {
       c.story,
       c.ids.map((id) => byId.get(id)),
       c.ids.filter((id) => !trait(byId.get(id), 'context')).slice(0, 5),
+      photoTrails.includes(id)
+        ? '<h2>Photography trails · புகைப்பட வழித்தடங்கள்</h2><ul>' +
+            photoTrails
+              .filter((k) => k !== id)
+              .map(
+                (k) =>
+                  `<li><a href="./${k}.html">${esc(collections[k].name[0])} · <span lang="ta">${esc(collections[k].name[1])}</span></a></li>`,
+              )
+              .join('') +
+            '</ul>'
+        : '',
     )
   for (const p of places) {
     const page = 'place/' + p.id + '.html'
+    const f = practical[p.id] || {}
+    const address = f.address || p.address
+    const station = stationDetails(p.id)
+    const details = [
+      station && esc(station[0]) + ' <a href="' + esc(p.url) + '">CMRL</a> (' + stationChecked + ')',
+      station && '<span lang="ta">' + esc(station[1]) + '</span>',
+      address && esc(address),
+      f.phone && esc(f.phone),
+      f.adult != null && 'Adult admission · <span lang="ta">பெரியவர் கட்டணம்</span> ₹' + f.adult,
+      f.note && esc(f.note[0]),
+      f.note && '<span lang="ta">' + esc(f.note[1]) + '</span>',
+      f.source &&
+        '<a href="' + esc(f.source) + '">Visitor information · பயணத் தகவல்</a> (' + esc(f.checked) + ')',
+      f.facilities && '<a href="' + esc(f.facilities) + '">Facilities · வசதிகள்</a>',
+    ].filter(Boolean)
     const data = {
       '@context': 'https://schema.org',
       '@type': 'Place',
       name: p.en.name,
       alternateName: p.ta.name,
       description: p.en.story,
+      ...(address ? { address } : {}),
+      ...(f.phone ? { telephone: f.phone } : {}),
+      ...(base && p.photo && !imageLabel(p.photo)
+        ? { image: url('images/places/atlas-' + p.id + '.webp') }
+        : {}),
       geo: { '@type': 'GeoCoordinates', longitude: p.coordinates[0], latitude: p.coordinates[1] },
       ...(base ? { url: url(page) } : {}),
     }
@@ -198,6 +239,9 @@ export function metadata(dir, env = process.env) {
         (slug[p.en.area] ? '</a>' : '') +
         '</p>' +
         photo(p) +
+        (p.diagram
+          ? `<details><summary>Station diagram · <span lang="ta">நிலைய வரைவு</span></summary><img loading="lazy" width="1200" height="800" src="../${p.diagram}" alt="${esc(p.en.name)} · Yellow Line station sign and train illustration"></details>`
+          : '') +
         '<p>' +
         esc(p.en.story) +
         '</p>' +
@@ -212,6 +256,7 @@ export function metadata(dir, env = process.env) {
             hours[p.id].checked +
             '.</p>'
           : '') +
+        (details.length ? '<p>' + details.join('<br>') + '</p>' : '') +
         '<p><a href="' +
         esc(p.url) +
         '">Reference</a>' +
@@ -223,7 +268,11 @@ export function metadata(dir, env = process.env) {
         esc(p.ta.area) +
         '</p><p>' +
         esc(p.ta.story) +
-        '</p></section><p><a class="open" href="../?view=atlas&amp;story=' +
+        '</p>' +
+        (trait(p, 'context') ? '<p>வரைபடத் தகவல் மட்டும். பொது அனுமதி உறுதியாகவில்லை.</p>' : '') +
+        (schedules[p.id]?.disputed ? '<p>வெளியிடப்பட்ட நேரங்கள் மாறுபடுகின்றன. முன்பே உறுதிப்படுத்துங்கள்.</p>' : '') +
+        (hours[p.id] ? '<p>' + esc(hours[p.id].ta) + '</p>' : '') +
+        '</section><p><a class="open" href="../?view=atlas&amp;story=' +
         p.id +
         '">Open in the atlas</a></p></main></body></html>',
     )

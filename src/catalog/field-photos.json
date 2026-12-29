@@ -1,0 +1,920 @@
+{
+  "thyagaraja": {
+    "source": "https://commons.wikimedia.org/wiki/File:Thyagaraswamy6.jpg",
+    "author": "Nsmohan at en.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Two temple towers across a courtyard",
+      "முற்றத்தை ஒட்டி இரண்டு கோபுரங்கள்"
+    ]
+  },
+  "kalikambal": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kaalikaambaal_Temple_Main_Entrance,_Chennai.jpg",
+    "author": "Rasnaboy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2014-07-06",
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "Brightly painted sculptures above the temple entrance",
+      "கோயில் நுழைவாயிலுக்கு மேல் வண்ணச் சிற்பங்கள்"
+    ]
+  },
+  "co-cathedral": {
+    "source": "https://commons.wikimedia.org/wiki/File:St._Mary%27s_Co-cathedral_Church,_Chennai,_Tamil_Nadu,_in_India.jpg",
+    "author": "Helppublic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2020-02-09",
+    "width": 960,
+    "height": 444,
+    "alt": [
+      "The white church façade and its cross against the sky",
+      "வானின் பின்னணியில் வெள்ளை முகப்பும் சிலுவையும்"
+    ]
+  },
+  "kasimedu": {
+    "source": "https://commons.wikimedia.org/wiki/File:Royapuram_Fishing_Harbour.jpg",
+    "author": "VikiUNITED",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "date": "2011-04-08",
+    "width": 960,
+    "height": 591,
+    "alt": [
+      "Fishing boats moored under harbour lights",
+      "துறைமுக விளக்குகளின் கீழ் நிறுத்தப்பட்ட மீன்பிடிப் படகுகள்"
+    ]
+  },
+  "ennore-station": {
+    "source": "https://commons.wikimedia.org/wiki/File:Ennore_railway_station.jpg",
+    "author": "Gowtham Sampath",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2019-12-05",
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "Yellow station sign beside a passing train",
+      "ரயிலுக்கு அருகில் மஞ்சள் நிற நிலையப் பலகை"
+    ]
+  },
+  "anderson": {
+    "source": "https://commons.wikimedia.org/wiki/File:Anderson_Church,_Chennai.JPG",
+    "author": "L.vivian.richard",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "The church spire rising between street façades",
+      "தெருவின் கட்டடங்களுக்கு நடுவே உயர்ந்து நிற்கும் தேவாலயக் கோபுரம்"
+    ]
+  },
+  "ganga": {
+    "source": "https://commons.wikimedia.org/wiki/File:Shri_Gangadeeshwarar_temple.jpg",
+    "author": "Helppublic",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": null,
+    "width": 960,
+    "height": 1191,
+    "alt": [
+      "Carved tiers of the gateway seen from below",
+      "கீழிருந்து தெரியும் கோபுரத்தின் சிற்ப அடுக்குகள்"
+    ]
+  },
+  "amir": {
+    "source": "https://commons.wikimedia.org/wiki/File:AMIR_MAHAL_-_panoramio_(1).jpg",
+    "author": "RAJUKHAN SR RAJESH",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Trees framing the arched entrance to the palace",
+      "மரங்களுக்கு நடுவே அரண்மனையின் வளைந்த நுழைவாயில்"
+    ]
+  },
+  "war-cemetery": {
+    "source": "https://commons.wikimedia.org/wiki/File:War_Memorial_Madras.jpg",
+    "author": "Silvarius Celso",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2012-09-09",
+    "width": 960,
+    "height": 638,
+    "alt": [
+      "Rows of headstones on the lawn",
+      "புல்வெளியில் வரிசையாக அமைந்த கல்லறைக் கற்கள்"
+    ]
+  },
+  "wholesale": {
+    "source": "https://commons.wikimedia.org/wiki/File:Koyambedu_Market.jpg",
+    "author": "Sudhamshu Hebbar",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2009-09-06",
+    "width": 960,
+    "height": 626,
+    "alt": [
+      "Market gateway with a stepped arch",
+      "படிக்கட்டு வடிவ வளைவுள்ள சந்தை நுழைவாயில்"
+    ]
+  },
+  "korattur": {
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%AE%95%E0%AF%8A%E0%AE%B0%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AF%82%E0%AE%B0%E0%AF%8D_%E0%AE%8F%E0%AE%B0%E0%AE%BF%E0%AE%AF%E0%AE%BF%E0%AE%B2%E0%AF%81%E0%AE%B3%E0%AF%8D%E0%AE%B3_%E0%AE%AA%E0%AF%82%E0%AE%A8%E0%AE%BE%E0%AE%B0%E0%AF%88%E0%AE%95%E0%AE%B3%E0%AF%8D.jpg",
+    "author": "SWARNA",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2016-11-28",
+    "width": 960,
+    "height": 640,
+    "alt": [
+      "Waterbirds wading in the lake",
+      "ஏரி நீரில் நடக்கும் பறவைகள்"
+    ]
+  },
+  "aquarium": {
+    "source": "https://commons.wikimedia.org/wiki/File:Marine_Kingdom_(5).jpg",
+    "author": "Magentic Manifestations",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "date": "2021-02-13",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Fish swimming over a blue-lit reef display",
+      "நீல ஒளியில் பவளப்பாறைக்கு மேல் நீந்தும் மீன்கள்"
+    ]
+  },
+  "rail-kodambakkam": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kodambakkam_railway_station_(June_2025).jpg",
+    "author": "Sameer2905",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-06-02",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Station board beside the tracks and footbridge",
+      "தண்டவாளம், நடைமேம்பாலத்துக்கு அருகில் நிலையப் பலகை"
+    ]
+  },
+  "rail-washermanpet": {
+    "source": "https://commons.wikimedia.org/wiki/File:WashermanpetStation_WesternEnd.jpg",
+    "author": "Rasnaboy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-07-15",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Tree-lined western end of the platform",
+      "மரங்கள் சூழ்ந்த நடைமேடையின் மேற்கு முனை"
+    ]
+  },
+  "rail-perungudi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Perungudi_train_station.jpg",
+    "author": "Sumeetm90",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "date": "2012-05-04",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Roof arches over the tracks and platform",
+      "தண்டவாளத்துக்கும் நடைமேடைக்கும் மேலே வளைந்த கூரை"
+    ]
+  },
+  "rail-tiruvanmiyur": {
+    "source": "https://commons.wikimedia.org/wiki/File:Thiruvanmiyur_Station.JPG",
+    "author": "Bharathmeister",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "date": null,
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Elevated station seen from across the road",
+      "சாலையின் மறுபுறத்திலிருந்து தெரியும் உயர்மட்ட நிலையம்"
+    ]
+  },
+  "rail-fort": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Fort_railway_station_ViewAtDawn.jpg",
+    "author": "Rasnaboy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2014-07-05",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Passengers on the platform at dawn",
+      "விடியற்காலையில் நடைமேடையில் பயணிகள்"
+    ]
+  },
+  "rail-chepauk": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chepauk_Railway_Station.JPG",
+    "author": "Nikhilb239",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2013-03-25",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Long platforms beneath a high curved canopy",
+      "வளைந்த கூரையின் கீழ் நீண்ட நடைமேடைகள்"
+    ]
+  },
+  "rail-vyasarpadi": {
+    "source": "https://commons.wikimedia.org/wiki/File:VysarpadiStation_View3.jpg",
+    "author": "Rasnaboy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-07-15",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Station board and overhead power lines",
+      "நிலையப் பலகையும் மேலே மின்கம்பிகளும்"
+    ]
+  },
+  "rail-tondiarpet": {
+    "source": "https://commons.wikimedia.org/wiki/File:Tondiarpet_railway_station.jpg",
+    "author": "Gowtham Sampath",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2019-12-05",
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "Round station sign beside the tracks",
+      "தண்டவாளம் அருகே வட்ட வடிவ நிலையப் பலகை"
+    ]
+  },
+  "rail-perambur": {
+    "source": "https://commons.wikimedia.org/wiki/File:Perambur_Railway_Station.jpg",
+    "author": "Moshikiran at English Wikipedia",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "date": "2013-06-30",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Tracks and platform roofs from above",
+      "மேலிருந்து தெரியும் தண்டவாளங்களும் நடைமேடைக் கூரைகளும்"
+    ]
+  },
+  "rail-avadi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Avadi_railway_station.jpg",
+    "author": "Theoelim at English Wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Illuminated platforms at night",
+      "இரவில் விளக்கொளியில் நடைமேடைகள்"
+    ]
+  },
+  "rail-pallavaram": {
+    "source": "https://commons.wikimedia.org/wiki/File:Pallavaram_railway_station_(June_2025).jpg",
+    "author": "Sameer2905",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-06-02",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Yellow trilingual station sign",
+      "மஞ்சள் நிற மும்மொழி நிலையப் பலகை"
+    ]
+  },
+  "rail-chromepet": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chromepet_railway_station_(June_2025).jpg",
+    "author": "Sameer2905",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-06-02",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Travellers beside the station board",
+      "நிலையப் பலகைக்கு அருகில் பயணிகள்"
+    ]
+  },
+  "rail-saidapet": {
+    "source": "https://commons.wikimedia.org/wiki/File:Saidapet_Railway_Station.jpg",
+    "author": "Gowtham Sampath",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2018-12-04",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Station sign between suburban tracks",
+      "புறநகர் ரயில் பாதைகளுக்கு இடையே நிலையப் பலகை"
+    ]
+  },
+  "rail-velachery": {
+    "source": "https://commons.wikimedia.org/wiki/File:Velachery_Railway_station_June_2010.jpg",
+    "author": "Simply CVR from Madras nalla madras",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2010-06-26",
+    "width": 960,
+    "height": 639,
+    "alt": [
+      "Station building under a cloudy sky",
+      "மேகமூட்டமான வானின் கீழ் நிலையக் கட்டடம்"
+    ]
+  },
+  "rail-thirumayilai": {
+    "source": "https://commons.wikimedia.org/wiki/File:Tirumailai_railway_station_in_Chennai_05.jpg",
+    "author": "Pinakpani",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "date": "2024-06-25",
+    "width": 960,
+    "height": 432,
+    "alt": [
+      "Station emblem on the tiled platform wall",
+      "நடைமேடைச் சுவரில் நிலையச் சின்னம்"
+    ]
+  },
+  "rail-chintadripet": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chintadripet_station_tracks_and_platform.JPG",
+    "author": "Prateek Karandikar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2010-05-22",
+    "width": 960,
+    "height": 709,
+    "alt": [
+      "Empty platform beside two tracks",
+      "இரு ரயில் பாதைகளின் ஓரத்தில் காலியான நடைமேடை"
+    ]
+  },
+  "rail-light-house": {
+    "source": "https://commons.wikimedia.org/wiki/File:Light_House_railway_station_in_Chennai,_Tamil_Nadu_11.jpg",
+    "author": "Pinakpani",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "date": "2024-06-25",
+    "width": 960,
+    "height": 432,
+    "alt": [
+      "Street view of the station and its staircase",
+      "சாலையிலிருந்து தெரியும் நிலையமும் படிக்கட்டுகளும்"
+    ]
+  },
+  "theatre": {
+    "source": "https://commons.wikimedia.org/wiki/File:Satyam_Cinemas_(27907729516).jpg",
+    "author": "Ashwin Kumar from Bangalore, India",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "date": "2016-06-12",
+    "width": 960,
+    "height": 415,
+    "alt": [
+      "Cinema screen and rows of seats in the auditorium",
+      "திரையரங்கில் திரையும் இருக்கை வரிசைகளும்"
+    ]
+  },
+  "nehru": {
+    "source": "https://commons.wikimedia.org/wiki/File:Jawaharlal_Nehru_Stadium_Aerial_View_(Chennai).jpg",
+    "author": "2ibkumar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2018-11-19",
+    "width": 960,
+    "height": 689,
+    "alt": [
+      "Running track encircling the sports field",
+      "ஆடுகளத்தைச் சுற்றி அமைந்த ஓடுதளம்"
+    ]
+  },
+  "napier": {
+    "source": "https://commons.wikimedia.org/wiki/File:Napier_bridge_and_Island_Grounds_aerial_view.jpg",
+    "author": "Saiphani02",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-02-11",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Aerial view of the bridge beside Island Grounds",
+      "தீவுத்திடல் அருகே பாலத்தின் வான்வழிக் காட்சி"
+    ]
+  },
+  "shenoy": {
+    "source": "https://commons.wikimedia.org/wiki/File:JatinSanghvi-Thiruvika-Welcome.jpg",
+    "author": "Jatin071178",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2023-04-07",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Welcome sign behind a clipped hedge",
+      "செடிவேலிக்குப் பின்னால் வரவேற்புப் பலகை"
+    ]
+  },
+  "church": {
+    "source": "https://commons.wikimedia.org/wiki/File:Luz_church,_Chennai.jpg",
+    "author": "Simply CVR",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2009-01-24",
+    "width": 960,
+    "height": 1345,
+    "alt": [
+      "Tree-lined approach to the pale façade of Luz Church",
+      "மரங்கள் சூழ்ந்த லஸ் தேவாலயத்தின் முகப்பு"
+    ]
+  },
+  "higginbothams": {
+    "source": "https://commons.wikimedia.org/wiki/File:Higginbothams.jpg",
+    "author": "Ravichandar84",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2010-01-12",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Bookshop façade with arched windows above the shopfront",
+      "புத்தகக் கடையின் மேல்தளத்தில் வளைந்த சன்னல்கள்"
+    ]
+  },
+  "wallajah": {
+    "source": "https://commons.wikimedia.org/wiki/File:Triplicane_Wallajah_Mosque.JPG",
+    "author": "BishkekRocks",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2008-08-10",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Paired minarets above the mosque courtyard",
+      "பள்ளிவாசலின் முற்றத்துக்கு மேலே இரு மினார்கள்"
+    ]
+  },
+  "ennore-creek": {
+    "source": "https://commons.wikimedia.org/wiki/File:ChennaiEMUold.JPG",
+    "author": "VtTN",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2010-05-16",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "A suburban train crossing the bridge over Ennore Creek",
+      "எண்ணூர் கழிமுகப் பாலத்தைக் கடக்கும் புறநகர் ரயில்"
+    ]
+  },
+  "madhavaram": {
+    "source": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Madhavaram_botanical_garden_02.jpg",
+    "author": "Saiphani02",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-02-12",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "An aerial view along the central path of Madhavaram Botanical Garden",
+      "மாதவரம் தாவரவியல் பூங்காவின் நடுப் பாதை வானிலிருந்து"
+    ]
+  },
+  "little-mount": {
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_Chennai_Street_104851.jpg",
+    "author": "Rameshng",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2012-06-14",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Road and footbridge construction near Little Mount, about 200 m from the shrine",
+      "சின்னமலைத் திருத்தலத்திலிருந்து சுமார் 200 மீட்டரில் சாலையும் நடைபாலப் பணியும்"
+    ],
+    "context": "area"
+  },
+  "avm": {
+    "source": "https://commons.wikimedia.org/wiki/File:AVM_Studios_Globe.jpg",
+    "author": "Melanie M",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2008-07-01",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "The globe at AVM Studios, the museum’s parent studio",
+      "அருங்காட்சியகம் அமைந்துள்ள ஏவிஎம் ஸ்டூடியோவின் உலக உருண்டை"
+    ],
+    "context": "campus"
+  },
+  "roja": {
+    "source": "https://commons.wikimedia.org/wiki/File:Roja_Muthiah,_artist,_book_collector,_Tamil_Nadu.jpg",
+    "author": "Gnuanwar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-07-14",
+    "width": 731,
+    "height": 1024,
+    "alt": [
+      "Portrait of book collector Roja Muthiah, whose collection gave the library its name",
+      "நூலகத்திற்குப் பெயர் தந்த நூல் சேகரிப்பாளர் ரோஜா முத்தையாவின் உருவப்படம்"
+    ],
+    "context": "portrait"
+  },
+  "rail-indira": {
+    "source": "https://commons.wikimedia.org/wiki/File:Indira_Nagar_MRTS_statiom,_Chennai.jpeg",
+    "author": "User:Yuvipanda",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "Weathered Indira Nagar station sign in Tamil, Hindi and English",
+      "தமிழ், இந்தி, ஆங்கிலத்தில் இந்திரா நகர் நிலையத்தின் பழைய பெயர்ப்பலகை"
+    ]
+  },
+  "rail-ambattur": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Ambattur_railway_station_EntranceView.jpg",
+    "author": "Rasnaboy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2014-07-05",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Yellow name board over Ambattur station’s red and white entrance",
+      "அம்பத்தூர் ரயில் நிலையத்தின் சிவப்பு வெள்ளை நுழைவாயிலில் மஞ்சள் பெயர்ப்பலகை"
+    ]
+  },
+  "jain": {
+    "source": "https://commons.wikimedia.org/wiki/File:Mint_Street_Jain_Temple.jpg",
+    "author": "Bhagya sri113",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2023-01-08",
+    "width": 800,
+    "height": 600,
+    "alt": [
+      "A carved Jain temple façade on Mint Street. The exact shrine is unconfirmed",
+      "தங்கசாலை தெருவில் சிற்பங்கள் நிறைந்த சமணக் கோயில் முகப்பு. கோயிலின் பெயர் உறுதியாகவில்லை"
+    ],
+    "context": "area"
+  },
+  "rayar": {
+    "source": "https://commons.wikimedia.org/wiki/File:Idli_%26_Vada.jpg",
+    "author": "Amol Sinha",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2017-04-19",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Idli and vadai on a banana leaf with sambar and chutney",
+      "வாழை இலையில் சாம்பார், சட்னியுடன் இட்லியும் வடையும்"
+    ],
+    "context": "dish"
+  },
+  "ratna": {
+    "source": "https://commons.wikimedia.org/wiki/File:Sambar_Idli_-_Mini_idlis_floating_in_sambar_as_served_in_Tamil_nadu.JPG",
+    "author": "KARTY JazZ",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-12-04",
+    "width": 960,
+    "height": 1440,
+    "alt": [
+      "Mini idlis in a bowl of sambar",
+      "ஒரு கிண்ணம் சாம்பாரில் சிறிய இட்லிகள்"
+    ],
+    "context": "dish"
+  },
+  "kakada": {
+    "source": "https://commons.wikimedia.org/wiki/File:Jalebi-Kakada_Ramprasad,Phoenix_Mall,Chennai-Tamilnadu-DSC0006.jpg",
+    "author": "Foodie Clicks",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-07-09",
+    "width": 960,
+    "height": 1198,
+    "alt": [
+      "Jalebi at Kakada Ramprasad’s Phoenix Mall branch",
+      "காகடா ராம்பிரசாத்தின் ஃபீனிக்ஸ் மால் கிளையில் ஜிலேபி"
+    ],
+    "context": "dish"
+  },
+  "buhari": {
+    "source": "https://commons.wikimedia.org/wiki/File:Hotel_Buhari_Mount_Road_night_(3).jpg",
+    "author": "SnapMeUp",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2015-08-02",
+    "width": 960,
+    "height": 1280,
+    "alt": [
+      "Buhari’s red restaurant sign on Mount Road at night",
+      "இரவில் மவுண்ட் ரோடு புகாரி உணவகத்தின் சிவப்பு விளம்பரப் பலகை"
+    ]
+  },
+  "pandia": {
+    "source": "https://commons.wikimedia.org/wiki/File:Meal_BananaLeaf.JPG",
+    "author": "User: (WT-shared) Jpatokal at wts wikivoyage",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": null,
+    "width": 960,
+    "height": 638,
+    "alt": [
+      "South Indian lunch accompaniments laid out on a banana leaf in Chennai",
+      "சென்னையில் வாழை இலையில் பரிமாறிய தென்னிந்திய மதிய உணவின் பக்க உணவுகள்"
+    ],
+    "context": "dish"
+  },
+  "tennis": {
+    "source": "https://commons.wikimedia.org/wiki/File:Nungambakkam_SDAT_Tennis_Stadium_floodlit_match_panorama.jpg",
+    "author": "PlaneMad/Wikimedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2009-01-11",
+    "width": 960,
+    "height": 484,
+    "alt": [
+      "Floodlights over the 2009 Chennai Open final in Nungambakkam",
+      "நுங்கம்பாக்கத்தில் மின்னொளியில் 2009 சென்னை ஓபன் இறுதிப் போட்டி"
+    ]
+  },
+  "dare": {
+    "source": "https://commons.wikimedia.org/wiki/File:Dare_House,Chennai.jpg",
+    "author": "Samueljjohn",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2018-10-01",
+    "width": 960,
+    "height": 696,
+    "alt": [
+      "Dare House’s curved corner and rows of tall windows",
+      "டேர் ஹவுஸின் வளைந்த மூலையும் உயரமான சன்னல் வரிசைகளும்"
+    ]
+  },
+  "ramakrishna": {
+    "source": "https://commons.wikimedia.org/wiki/File:The-Universal-Temple-Ramakrishna-Math-Chennai-India.jpg",
+    "author": "N. Vivekananthamoorthy",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2025-01-24",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Carved gateway framing the lit Universal Temple in Mylapore",
+      "மயிலாப்பூரில் அலங்கார வாயில் வழியாகத் தெரியும் ஒளிரும் சர்வமதக் கோயில்"
+    ]
+  },
+  "basilica": {
+    "source": "https://commons.wikimedia.org/wiki/File:Besant_Nagar_Basilica.jpg",
+    "author": "Ronherry",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2026-09-18",
+    "width": 710,
+    "height": 1115,
+    "alt": [
+      "Twin towers and arched entrance of Annai Vailankanni Basilica",
+      "அன்னை வேளாங்கண்ணி பேராலயத்தின் இரு கோபுரங்களும் வளைந்த நுழைவாயிலும்"
+    ]
+  },
+  "cave": {
+    "source": "https://commons.wikimedia.org/wiki/File:Tiger_Cave,_Mahabalipuram.jpg",
+    "author": "Rvk1982",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2016-08-16",
+    "width": 960,
+    "height": 641,
+    "alt": [
+      "Carved animal heads around the rock-cut entrance at Tiger Cave",
+      "புலிக்குகை நுழைவாயிலைச் சுற்றிப் பாறையில் செதுக்கிய விலங்குத் தலைகள்"
+    ]
+  },
+  "police-museum": {
+    "source": "https://commons.wikimedia.org/wiki/File:003_Tamilnadu_Police_museum_2022_july_25.jpg",
+    "author": "Info-farmer",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "date": "2022-07-25",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "The red and white arcades of the Tamil Nadu Police Museum in Egmore",
+      "எழும்பூர் தமிழ்நாடு காவல் அருங்காட்சியகத்தின் சிவப்பு வெள்ளை வளைவுகள்"
+    ]
+  },
+  "langs": {
+    "source": "https://commons.wikimedia.org/wiki/File:Cooum_River.jpg",
+    "author": "Peter Fristedt",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "date": "2007-01-17",
+    "width": 960,
+    "height": 723,
+    "alt": [
+      "The Cooum in Chennai, the river beside the Pudupet neighbourhood",
+      "புதுப்பேட்டையை ஒட்டி ஓடும் கூவம் ஆற்றின் சென்னைக் காட்சி"
+    ],
+    "context": "area"
+  },
+  "ega": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kilpauk_on_Diwali_2024.jpg",
+    "author": "WikiSantaClaus",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "date": "2024-10-31",
+    "width": 960,
+    "height": 540,
+    "alt": [
+      "Fireworks above the rooftops of Kilpauk during Deepavali",
+      "தீபாவளியன்று கீழ்ப்பாக்கத்தின் மாடிகளுக்கு மேல் வாணவேடிக்கை"
+    ],
+    "context": "area"
+  },
+  "ashok-library": {
+    "source": "https://commons.wikimedia.org/wiki/File:AshokNagar_Library.JPG",
+    "author": "Bkkumar at English Wikipedia",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:AshokNagar_Library.JPG#Licensing",
+    "date": null,
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Tamil lettering above the entrance to Ashok Nagar library beneath trees",
+      "மரங்களின் கீழ் அசோக் நகர் நூலக வாயிலில் தமிழ்ப் பெயர்ப்பலகை"
+    ]
+  },
+  "velveeswarar": {
+    "source": "https://commons.wikimedia.org/wiki/File:Kuththu_Vilakku.jpeg",
+    "author": "ravidreams",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": null,
+    "width": 960,
+    "height": 640,
+    "alt": [
+      "Lighting a flower-decorated brass lamp, a detail of Tamil worship",
+      "தமிழர் வழிபாட்டில் மலரால் அலங்கரித்த குத்துவிளக்கை ஏற்றுதல்"
+    ],
+    "context": "tradition"
+  },
+  "sai-park": {
+    "source": "https://commons.wikimedia.org/wiki/File:Rajiv_Gandhi_IT_Expressway(OMR).jpg",
+    "author": "Nazeem Fasil",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2019-06-27",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "The OMR corridor at night near PTC Quarters, south of the park",
+      "பூங்காவுக்குத் தெற்கே பி.டி.சி. குடியிருப்பு அருகில் ஓஎம்ஆர் சாலையின் இரவுக் காட்சி"
+    ],
+    "context": "area"
+  },
+  "manali-bus": {
+    "source": "https://commons.wikimedia.org/wiki/File:Metropolitan_Transport_Corporation_(Chennai)_bus_1.JPG",
+    "author": "Jpullokaran",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "date": "2013-08-18",
+    "width": 960,
+    "height": 641,
+    "alt": [
+      "A cream and maroon city bus passing a cycle rickshaw in Chennai",
+      "சென்னையில் சைக்கிள் ரிக்ஷாவைக் கடக்கும் மாநகரப் பேருந்து"
+    ],
+    "context": "network"
+  },
+  "mogappair-bus": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_mtc_bus_inside.jpg",
+    "author": "w:user:PlaneMad",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "date": null,
+    "width": 768,
+    "height": 1024,
+    "alt": [
+      "View down the aisle of a Chennai MTC bus",
+      "சென்னை மாநகரப் பேருந்தின் உட்புறமும் நடுப்பாதையும்"
+    ],
+    "context": "network"
+  },
+  "poonamallee-bus": {
+    "source": "https://commons.wikimedia.org/wiki/File:MTC-Small-Bus.jpg",
+    "author": "Rsrikanth05",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2014-05-12",
+    "width": 960,
+    "height": 639,
+    "alt": [
+      "A green MTC small bus in Chennai",
+      "சென்னையில் பச்சை நிற மாநகரச் சிற்றுந்து"
+    ],
+    "context": "network"
+  },
+  "kelambakkam-bus": {
+    "source": "https://commons.wikimedia.org/wiki/File:Sunset_at_Kelambakkam.jpg",
+    "author": "O.S. CHANDRAN",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Sunset_at_Kelambakkam.jpg#Licensing",
+    "date": "2003-08-26",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "Sunset across the water at Kelambakkam",
+      "கேளம்பாக்கம் நீர்ப்பரப்பில் சூரிய மறைவு"
+    ],
+    "context": "area"
+  },
+  "sholinganallur-bus": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_OMR_road.jpg",
+    "author": "Vimalananth V",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2022-06-20",
+    "width": 960,
+    "height": 720,
+    "alt": [
+      "The OMR road corridor serving Sholinganallur",
+      "சோழிங்கநல்லூர் வழியாகச் செல்லும் ஓஎம்ஆர் சாலை"
+    ],
+    "context": "area"
+  },
+  "metro-karayanchavadi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Metro_Phase2_trainset.jpg",
+    "author": "TamizhanEditor",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2026-08-29",
+    "width": 960,
+    "height": 631,
+    "alt": [
+      "A blue Phase II train at Poonamallee depot",
+      "பூந்தமல்லி பணிமனையில் இரண்டாம் கட்ட நீல நிற மெட்ரோ ரயில்"
+    ],
+    "context": "metro"
+  },
+  "metro-kumananchavadi": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Metro_Interior_1.jpg",
+    "author": "Rahuljeswin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2016-01-19",
+    "width": 960,
+    "height": 539,
+    "alt": [
+      "Inside a Chennai Metro train, with blue benches along the aisle",
+      "சென்னை மெட்ரோ ரயிலின் உள்ளே நடைபாதையின் இருபுறமும் நீல இருக்கைகள்"
+    ],
+    "context": "metro"
+  },
+  "metro-kattupakkam": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_metro_train_crossing_near_Kathipara_junction.jpg",
+    "author": "Rahuljeswin",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2016-03-27",
+    "width": 960,
+    "height": 539,
+    "alt": [
+      "A Chennai Metro train crosses above the roads near Kathipara Junction",
+      "கத்திப்பாரா சந்திப்பு அருகே சாலைகளுக்கு மேலே செல்லும் சென்னை மெட்ரோ ரயில்"
+    ],
+    "context": "metro"
+  },
+  "metro-iyyapanthangal": {
+    "source": "https://commons.wikimedia.org/wiki/File:Chennai_Metro_train_arriving_at_Porur_Bypass_station.jpg",
+    "author": "TamizhanEditor",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "date": "2026-03-15",
+    "width": 960,
+    "height": 639,
+    "alt": [
+      "A train arriving at Porur Bypass, another station on the Yellow Line",
+      "மஞ்சள் வழித்தடத்தில் உள்ள மற்றொரு நிலையமான போரூர் புறவழிச்சாலைக்கு வரும் ரயில்"
+    ],
+    "context": "metro"
+  }
+}

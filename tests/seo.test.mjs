@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { metadata } from '../scripts/metadata.mjs'
-import { hours } from '../src/catalog/visits.js'
+import { escapeHTML } from '../src/shared/core.js'
+import { hours, practical } from '../src/catalog/visits.js'
 import { places } from '../src/catalog/content.js'
 
 test('every place has a crawlable page listed in the sitemap', (t) => {
@@ -20,6 +21,16 @@ test('every place has a crawlable page listed in the sitemap', (t) => {
     assert.ok(html.includes(`<link rel="canonical" href="${address}">`), p.id)
     const data = JSON.parse(/ld\+json">(.*?)<\/script>/.exec(html)[1])
     assert.equal(data.name, p.en.name)
+    assert.ok(html.includes(`src="../images/places/atlas-${p.id}.webp"`), p.id)
+    assert.ok(html.includes(`../images/thumbs/${p.id}.webp 480w`), p.id)
+    if (p.photo.context || p.photo.artificial) {
+      assert.equal(data.image, undefined)
+      assert.ok(html.includes(escapeHTML(p.ta.alt || p.ta.name)))
+    } else assert.equal(data.image, 'https://example.org/guide/images/places/atlas-' + p.id + '.webp')
+    const f = practical[p.id]
+    if (f?.phone) assert.equal(data.telephone, f.phone)
+    if (f?.adult != null) assert.ok(html.includes('₹' + f.adult))
+    if (hours[p.id]) assert.ok(html.includes(escapeHTML(hours[p.id].ta)))
     assert.ok(html.includes('"@type":"BreadcrumbList"'), p.id)
   }
 })

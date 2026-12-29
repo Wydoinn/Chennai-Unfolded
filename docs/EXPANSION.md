@@ -4,28 +4,35 @@
 
 The live site already had a bilingual atlas, cinematic waterfront and film, archive overlays, Metro, saved days, local routing, offline assets and automatic city updates. I reviewed Home, Discover, Map, Plan, History and Live in Chromium at 360, 768 and 1440 px. The working copy was ahead of the public directory. It included six extra North Chennai pins, backups, three published schedules and two neighbourhood pages. The comparison below uses that working copy. The main gaps were uneven coverage, little structured access evidence and weak connections between place stories, searches, maps and practical trip timing.
 
-| Measure | Before | After |
-| --- | ---: | ---: |
-| Catalog records | 135 | 177 |
-| Non-Metro records including transit | 84 | 126 |
-| Metro stations | 51 | 51 |
-| Distinct area labels excluding Metro | 40 | 59 |
-| Static area pages | 2 | 59 |
-| Editorial collections | 4 | 26 |
-| Historical chapters | 7 | 11 |
-| Published recurring schedules | 3 | 8 |
-| Gallery assets | 129 | 129 |
+| Measure | Original workspace | First expansion | Current |
+| --- | ---: | ---: | ---: |
+| Catalog records | 135 | 177 | 194 |
+| Non-Metro records including transit | 84 | 126 | 143 |
+| Metro stations | 51 | 51 | 51 |
+| Distinct non-Metro area labels | 40 | 59 | 70 |
+| Static area pages | 2 | 59 | 70 |
+| Editorial collections | 4 | 26 | 30 |
+| Historical chapters | 7 | 11 | 11 |
+| Published recurring schedules | 3 | 8 | 11 |
+| Gallery assets | 129 | 129 | 194 |
+| Street anchors per walking or driving network | 127 | 127 | 185 |
+| Cycling anchors | 0 | 0 | 96 |
 
-The [source register](DATA_SOURCES.md#expansion-sources-and-review-register) lists every addition, coordinate and citation. The 42 new records cover 19 suburban rail or MRTS stations and 23 other places. These include Madhavaram Botanical Garden, Anderson Church, Madras War Cemetery, Koyambedu Wholesale Market, Chandraprabhu Jain Temple, AVM Heritage Museum, Roja Muthiah Research Library, VGP Marine Kingdom, two sports venues and five dining branches. Names and points were checked against published sources. Some sources are secondary. There was no field inspection, comprehensive operating-status verification or independent Tamil review.
+The [source register](DATA_SOURCES.md#expansion-sources-and-review-register) lists the 59 additions with coordinates and evidence. These include 19 rail or MRTS stations, five bus points and 35 other places. The latest 17 are Luz Church, Ramakrishna Math, Wallajah Mosque, Annai Vailankanni Shrine Basilica, Tiger Cave, Higginbothams, Tamil Nadu Police Museum, Langs Garden Park, Ega Cinemas, Ashok Nagar Circle Library, Agatheeswarar and Velveeswarar Temple, Sri Sai Nagar Park and bus points at Manali, Mogappair West, Poonamallee, Kelambakkam and Sholinganallur. The first 42 include Madhavaram Botanical Garden, Anderson Church, Madras War Cemetery, the Koyambedu wholesale market, a Jain temple, AVM Heritage Museum, Roja Muthiah Research Library, VGP Marine Kingdom, two sports venues and five dining branches.
+
+Verification here means desk review of identity and published location. Secondary references include maps and directories. Entry, operating status, physical accessibility and Tamil editorial quality have no blanket verification. The app marks 21 locations as context only and excludes them from suggested visits.
 
 ## Implemented
 
-- Discover combines English and Tamil search, aliases, typo tolerance, area and zone filters, reported facilities, regular hours, visit history, transport proximity and radius filters. Map results shares the matching IDs. Straight-line distances and approximate zones are labelled separately from street estimates.
-- Bilingual guides connect local stories with nearby transport, food, parks, markets, other areas and plan previews. The 22 new collections are listed below. Existing gallery images supply credited covers where available. Four dated chapters connect railway, factory, library and cinema history to places and trails.
-- Plan checks times in Chennai, closures, known adult charges, mapped walking distances and transfer allowances. Suggestions support an origin, dates, interests, area, family and wheelchair requirements, indoor or outdoor settings, meals and multiple days. A forecast can supply sunrise and sunset. Users can preview stops and download tentative calendar files. Existing editing, sharing and printing remain available.
+- The [image and access review](IMAGERY.md) covers the last 29 missing photos, 99 new descriptions for existing images, replacement visitor links and dated accessibility evidence. All 51 Metro pages have street lift information, 47 identify a lift entrance and 38 identify a parking entrance. Discover filters use these separate records.
+
+- Discover combines English and Tamil search, aliases, typo tolerance, area and zone filters, reported facilities, regular hours, visit history, transport proximity and radius filters. The map displays the matching IDs. Straight-line distances and approximate zones are labelled separately from street estimates.
+- Bilingual guides connect local stories with nearby transport, food, parks, markets, other areas and plan previews. The 26 new collections are listed below. Six linked photography trails include side light, sunrise, dusk, after-dark and seasonal suggestions. The 69 added Commons photographs have paired descriptions and file-specific credits. Four dated chapters connect railway, factory, library and cinema history to places and trails.
+- Plan checks times in Chennai, closures, known adult charges, mapped walking distances and transfer allowances. Suggestions support an origin, dates, interests, area, family and wheelchair requirements, indoor or outdoor settings, meals and multiple days. A forecast can supply sunrise, sunset, peak rain probability and a link to indoor alternatives. Users can preview stops and download tentative calendar files. Existing editing, sharing and printing remain available.
+- New offline street graphs support walking, driving and limited mixed-traffic cycling. The historical comparison keeps its own road snapshot. Discover searches 1,096 named bus stops and stations by text or reference. Place pages report nearby stops and Plan checks ordered pairs in 41 partial bus relations. 179 catalog pins have a mapped stop within 1 km in a straight line.
 - Named lists, selected-pin sharing, visited-area totals and backup merging stay local. The offline guide includes installation checks, large-photo removal, a persistent offline notice and previously opened static pages. No external tiles are archived.
-- Live separates dated editorial picks, seasonal information, automatic listings and cancellation or postponement notices. The existing 19 publication resources continue to refresh. BAPASI is a manually reviewed addition. [Maintenance and moderation](CITY_UPDATES.md#editorial-calendar) document expiry, portable evidence files, validation, deduplication and the private decision journal.
-- Static HTML covers 177 places, 59 areas and 26 collections with a bilingual index, internal links, breadcrumbs, social previews and structured data. Absolute metadata and sitemap generation use the configured production origin. The interactive query routes still share the application shell. Transient event pages and Event schema are outside this build.
+- Live separates dated editorial picks, seasonal information, automatic listings and cancellation or postponement notices. The existing 19 publication resources continue to refresh. BAPASI is a manually reviewed addition. [Maintenance and moderation](CITY_UPDATES.md#editorial-calendar) document expiry, portable evidence files, validation, deduplication and the private decision journal. A standalone Node host can opt into a private inbox. It is disabled by default.
+- Static HTML covers 194 places, 70 areas and 30 collections with a bilingual index, internal links, breadcrumbs, social previews and structured data. Absolute metadata and sitemap generation use the configured production origin. The interactive query routes still share the application shell. Fresh calendar listings with a venue receive Event microdata. No permanent event URLs are generated.
 
 ### New collections
 
@@ -42,34 +49,46 @@ The [source register](DATA_SOURCES.md#expansion-sources-and-review-register) lis
 | A first day in Chennai | Tiffin and temple streets |
 | North Chennai at the table | Match day in Chennai |
 | On screen in Chennai | Gardens by Metro |
+| Short rides in T. Nagar | A student’s reading day |
+| Anna Salai after dark | Gardens after the rains |
 
 ## Measurements and checks
 
-| Local production build | Before | After |
+| Local production build | Original workspace | Current |
 | --- | ---: | ---: |
-| Entry JS, raw / gzip, kB | 274.17 / 79.22 | 370.24 / 107.48 |
-| Entry CSS, raw / gzip, kB | 53.78 / 13.90 | 57.05 / 14.64 |
-| Vite build, single run | 813 ms | 695 ms |
-| Unit and release checks | 52 | 60 |
+| Entry JS, raw / gzip, kB | 274.17 / 79.22 | 393.54 / 110.11 |
+| Entry CSS, raw / gzip, kB | 53.78 / 13.90 | 56.15 / 14.42 |
+| Vite build, single run | 813 ms | 943 ms |
+| Unit and release checks | 52 | 68 |
 
-Entry JS grew by 28.26 kB gzip. The planner helper loads on demand at 5.18 kB gzip. The scene and interactive map remain large lazy chunks at about 530 and 1,010 kB raw. Vite still warns about these. Deferring normalization until first search and reusing terms reduced median search time from 0.45 to 0.17 ms and p95 from 0.63 to 0.31 ms on the expanded catalog. This was a Node microbenchmark of ten mixed queries repeated 100 times after warmup, excluding rendering.
+Deferring Discover, Saved, History, Live and the film controls reduced entry JavaScript from 121.12 to 110.11 kB gzip (9.1%) in this pass. Entry CSS fell from 14.74 to 14.42 kB gzip. The original workspace was smaller. The planner helper and bus lookup load on demand at 5.44 and 2.18 kB gzip respectively. Vite continues to warn about the lazy 530 kB scene and 1,010 kB map chunks. Search normalizes terms at first use and reuses them. The Node microbenchmark of ten mixed queries repeated 100 times after warmup, excluding rendering, recorded a median of 0.20 ms and p95 of 0.33 ms on the final catalog. Before the search optimization the intermediate catalog took 0.45 and 0.63 ms respectively.
 
-The live baseline recorded first contentful paint of 568 / 564 / 568 ms at 360 / 768 / 1440 px. The local Chromium profile used simulated 4G, cold browser cache, 150 ms latency and concurrent test activity. Mobile at 390 px recorded FCP 576 ms, LCP 1,060 ms and CLS 0.0002. Desktop at 1440 px recorded FCP 568 ms, LCP 2,148 ms and CLS 0.0009. The final offline cache held 175 files, about 8.1 MB encoded. The environments differ. These single runs cannot establish a speedup or field Core Web Vitals.
+The two local Chromium profiles, taken before the Metro display follow-up, used cold caches, simulated 4G with 150 ms latency and the same viewports. The earlier run overlapped with other tests. These single runs cannot establish field performance.
 
-- Node 26.15.0. ESLint, all 60 tests, asset manifest verification, production build, HTTP smoke test and shutdown passed. Dependency audit reported zero known vulnerabilities. No new dependencies or paid services were added.
-- The 18 browser suites include Chromium, WebKit and Firefox and exercise 320, 360, 390, 430, 768, 1024, 1440 and 1600 px. All 177 stories opened in each language with 129 gallery assets. The two street graphs each passed connectivity checks on 127 anchors. Workflows include backup restoration, correction and calendar downloads, map scope, film, archive, offline guides and replacement of an installed worker while retaining saves.
-- A local HTTP crawl of 263 directory pages found 263 distinct titles, matching canonicals, 439 parseable JSON-LD blocks and no broken local paths among 389 checked. With JavaScript disabled, six representative pages fit at 320 px with images in all three engines.
-- The sampled live and local automated accessibility checks reported no violations. A Tamil filter row overflow at 320 px was fixed and checked in all three engines. Some axe contrast checks were inconclusive over imagery. Reduced motion and keyboard paths were tested. Manual screen reader, native Tamil and physical accessibility reviews remain outstanding. No WCAG certification is claimed.
-- A one-time in-memory network refresh reported 19 successful resources, 73 event rows, seven reports, one notice and four venue rows. Counts vary. Controlled tests cover duplicate suppression, failures, expiry and schedule changes. A private temporary journal accepted two proposals, rejected a duplicate and recorded separate approval and rejection decisions.
-- Across two link passes, 198 of 211 current catalog and calendar URLs returned HTTP 200 at least once. The second pass alone deferred or could not confirm 52, including a Metro timeout. A broken Victoria Public Hall PDF was replaced. No remaining 404 or 410 was observed. The 13 still unconfirmed include MTC, Southern Railway, DGLL, Connemara, Snake Park, CMDA, three Mapcarta links, the railway archive, ICF, DakshinaChitra ticketing and the book fair programme. HTTP checks do not verify content.
+| Measurement | Before image pass | Updated |
+| --- | ---: | ---: |
+| Mobile 390 px FCP / LCP | 656 / 1,168 ms | 584 / 1,060 ms |
+| Desktop 1440 px FCP / LCP | 572 / 2,184 ms | 572 / 2,124 ms |
+| Layout shift, mobile / desktop | 0.0002 / 0.0009 | 0.0002 / 0.0009 |
+| Initial transfer, mobile / desktop | 610 / 1,150 kB | 600 / 1,141 kB |
+| Installed offline cache | 214 files, 9.35 MB | 250 files, 10.18 MB |
 
-## Partial coverage and editorial decisions
+The 29 new thumbnails account for 809 kB of the cache increase. The worker keeps the guide modules available offline and loads full-size place photos on demand. The entry page defers route code. The gallery uses responsive sizes on story pages and falls back to a second local rendition when loading fails.
 
-- Area counts include corridors, single landmarks and suburbs. There are 18 dedicated introductions. Other pages draw on a local story and 33 areas have only one catalog entry. Manali, Pudupet, Mogappair, Valasaravakkam, Thoraipakkam, Sholinganallur, Poonamallee and Kelambakkam still need material. Parry’s and Sowcarpet appear under George Town. Zones aid browsing. There are no surveyed neighbourhood boundaries.
-- Admission caps exclude unknown amounts from suggestions. Only two static adult admission amounts (one free) and one wheelchair-provision record support those filters. A ramp or dedicated toilet does not establish a step-free journey. Museum and DakshinaChitra hours conflict across sources. The aquarium has conflicting weekday information. Confirm holiday changes, access and restrictions. Water, sensory conditions, stroller access, accessible toilet dimensions and parking are largely unknown.
-- Suggested order uses a proximity heuristic and available route estimates. The street graphs do not cover all pins. There is no live traffic, validated cycling network, exhaustive bus-stop or fare dataset, or live vehicle tracking. Weather informs the visitor. It does not automatically reroute the day. Stop links omit dates and form choices.
-- The 48 records without licensed gallery assets remain text-only. This release adds no archival map sheets or fabricated imagery. Community handoff requires an agreed delivery channel and an editor. No public inbox, hosted moderation service or automatic publication was added.
-- Pulicat and Nanmangalam were withheld pending safe public access and conservation review. Retteri and Ambattur lakes need reliable public viewpoints. Armenian Street, Kothawal Chavadi and Moore Market need distinct verified pins. No new factory or production-floor entry is implied. ICF and the Periyar science campus are represented via existing museum and planetarium records. Restricted or sensitive locations including Broken Bridge, Ennore Creek, Amir Mahal and Korattur Lake are context pins excluded from suggested visits.
-- Candidate lookup keys for Annai Velankanni Church, Thiruvanmiyur Beach, Ramakrishna Math, Wallajah Mosque, Phoenix Marketcity, Luz Church, Tiger Cave and Higginbothams were left unpublished pending verification or identity review. Koyambedu market is maintained separately to prevent duplication.
+- Node 26.15.0. Lint, 68 tests, 449 checksummed assets, production build, HTTP smoke and graceful shutdown passed. Dependency audit found zero known vulnerabilities. No new application dependencies or paid services were added. The optional offline data preparation uses Python with osmium, NumPy and SciPy.
+- All 19 browser suites passed across Chromium, WebKit and Firefox. The Metro follow-up adds [station visibility tests](IMAGERY.md#metro-visibility-checks). Coverage includes 320, 360, 390, 430, 768, 1024, 1440 and 1600 px. It includes the atlas, saved days, backup restore, calendars, mobility, film, history, accessibility, expiry, offline recovery and worker replacement. All 194 stories opened in both languages offline with 194 images decoded per language. A separate first-visit test forced failures of both image sizes and checked the Tamil caption layout. Walking, driving and cycling graphs passed connectivity checks.
+- A local crawl of 295 directory pages found 295 unique titles, matching canonicals, 488 parseable JSON-LD blocks and no broken local links among 491 paths checked. Eleven HTML-only samples fit at 320 px with images in all three engines.
+- Automated accessibility checks found no violations on sampled views. Manual review is still needed for some contrast checks over imagery. Fixed Tamil filter overflow and hidden mobile photography links at 320 px. Keyboard and reduced-motion workflows passed. Independent screen reader and native Tamil testing remain outstanding. No WCAG certification is claimed.
+- One earlier in-memory publisher refresh returned 19 successful resources, 73 events, seven reports, one notice and four venue rows. Availability varies. Controlled tests include schedule changes, expiry, rain data, recovery and duplicate handling. A local browser test confirmed the review file sent nothing on preparation, an explicit send recorded one private receipt, and the public server could not expose the journal. Journal tests covered approval, rejection, duplicates and throttling.
+- The latest link pass returned 200 for 215 of 248 URLs. It reported no 404 or 410. The remaining [33 were deferred or unconfirmed](IMAGERY.md#link-review), including 17 OpenStreetMap links, operator sites, map directories, cultural institutions and archives. Respect robots rules and review manually. A broken Victoria Public Hall PDF was replaced in the first pass. The offline comparison matched all 17 directly cited OpenStreetMap points to the regional extract, including those blocked from automated web checks. HTTP results do not establish current service or content accuracy.
 
-See [data contracts](ARCHITECTURE.md#expansion-data-contracts), [review instructions](REVIEW.md), [sources and review intervals](DATA_SOURCES.md) and [earlier workspace notes](CHANGES.md). The production build is local. No release was deployed.
+## Partial coverage and editorial choices
+
+- The 70 labels include corridors, suburbs and day trips. Thirty have dedicated introductions, others use a local story and 44 contain only one non-Metro record. Some areas have only a transit point. Parry’s and Sowcarpet appear under George Town. Zones are approximate discovery aids. Surveyed neighbourhood polygons and comprehensive multi-stop walks remain unavailable.
+- The 194 gallery entries comprise 172 place photographs, 21 labelled contextual photos and one labelled illustration. The four station diagrams remain under station details. The [replacement list](IMAGERY.md#what-each-place-image-represents) identifies outstanding exact-site images. The 1914 map and archival images remain in use. No new historical sheet was added.
+- Four static adult admission amounts, including one free listing, support admission caps. Unknown fees are excluded from capped suggestions. Two records report wheelchair provision. Check station lifts and beach boardwalks before travel. Venue-specific ramps, restrooms and manual wheelchair restrictions do not establish a step-free route. Museum and DakshinaChitra hours conflict across sources. Check temporary closures, holidays, worship and photography rules. Stroller access, sensory conditions and public amenity directories remain incomplete.
+- Suggestions use a geographic heuristic with time checks. Weather informs decisions without changing the itinerary automatically. Shared previews carry stop IDs. The road graphs exclude some pins and omit traffic and turn restrictions. The cycle filter rejects long or circuitous legs. Mixed traffic, surface, last-metre access and crossings require local checks. The bus sample is static, only 151 stops carry Tamil names and route coverage is incomplete. There is no live tracking, full GTFS feed, comprehensive fare calculation or guaranteed connection.
+- File review needs an editor and private handoff. Online review needs [standalone storage and configuration](PRODUCTION.md#optional-private-review-inbox). Neither is a hosted public moderation service. Vercel keeps file-only review. Publisher failures, event exceptions, eligibility, access and licensing need [ongoing review](DATA_SOURCES.md#maintenance-intervals).
+- Pulicat and Nanmangalam were withheld pending conservation and public-access checks. Retteri and Ambattur lakes need reliable public viewpoints. Armenian Street, Kothawal Chavadi and Moore Market need distinct verified locations. Thiruvanmiyur Beach and Phoenix Marketcity remain candidates. Koyambedu market is maintained separately to avoid duplication. ICF and the Periyar science campus are represented via existing museum and planetarium entries. No production-floor entry is implied. Broken Bridge, Ennore Creek, Sri Sai Nagar Park and Wallajah Mosque are among the context-only points.
+
+See [data contracts](ARCHITECTURE.md#expansion-data-contracts), [test instructions](REVIEW.md), [source details](DATA_SOURCES.md) and [earlier workspace notes](CHANGES.md). This is a local production build. No release was deployed.

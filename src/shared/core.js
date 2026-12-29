@@ -192,12 +192,14 @@ const zones = [
 // Approximate bands from coordinates, not administrative boundaries.
 export function zoneOf(p) {
   if (p.scope !== 'city') return null
-  if (['Shenoy Nagar', 'Kodambakkam'].includes(p.en.area)) return 'west'
+  if (['Shenoy Nagar', 'Kodambakkam', 'Mogappair', 'Valasaravakkam', 'Ashok Nagar'].includes(p.en.area))
+    return 'west'
   if (
     [
       'George Town',
       'Royapuram',
       'Madhavaram',
+      'Manali',
       'Perambur',
       'Ennore',
       'Tiruvottiyur',
@@ -218,6 +220,8 @@ export function zoneOf(p) {
       'Marina',
       'Chepauk',
       'Chintadripet',
+      'Pudupet',
+      'Kilpauk',
     ].includes(p.en.area)
   )
     return 'central'
@@ -309,3 +313,9 @@ export function cleanLists(input) {
   }
   return result
 }
+
+export const slug = (value) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-$/, '')

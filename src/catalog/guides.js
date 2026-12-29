@@ -1,66 +1,4 @@
-// The routes are editorial sequences, with the same stable IDs as the day planner.
-export const guides = [
-  {
-    title: ['Between clocks and chai', 'மணிக்கூண்டும் தேநீரும்'],
-    area: ['George Town', 'ஜார்ஜ் டவுன்'],
-    image: 'port',
-    ids: ['port', 'sowcarpet', 'mint', 'armenian', 'highcourt'],
-    story: [
-      'Start at Royapuram’s red station. Follow the rhythm of Sowcarpet from the trading lanes to the snack counters of Mint Street. Look up for balconies before the quieter circuit around Armenian Street.',
-      'ராயபுரத்தின் சிவப்பு ரயில் நிலையத்தில் தொடங்குங்கள். சௌகார்பேட்டையின் கடைவீதிகளிலிருந்து தங்கசாலை தெருவின் சிற்றுண்டிக் கடைகளுக்குச் செல்லுங்கள். மாடங்களைக் கவனித்தபடி ஆர்மீனியன் தெருவை நோக்கி நடக்கலாம்.',
-    ],
-  },
-  {
-    title: ['A tank, a tower and tiffin', 'குளம், கோபுரம், சிற்றுண்டி'],
-    area: ['Mylapore', 'மயிலாப்பூர்'],
-    image: 'kapali',
-    ids: ['luz', 'kapali', 'santhome', 'light'],
-    story: [
-      'Leave the shade of Nageshwara Rao Park for the streets around the temple tank. Take a tiffin break, then compare the silhouette of the gopuram with San Thome’s spire and the lighthouse.',
-      'நாகேஸ்வர ராவ் பூங்கா நிழலிலிருந்து கோயில் குளத்தைச் சுற்றிய தெருக்களுக்குச் செல்லுங்கள். சிற்றுண்டிக்குப் பின் கோபுரத்தையும் சாந்தோம் தேவாலய உச்சியையும் கலங்கரை விளக்கத்தையும் ஒப்பிடுங்கள்.',
-    ],
-  },
-  {
-    title: ['Behind the museum doors', 'அருங்காட்சியகத்திற்குள்'],
-    area: ['Egmore', 'எழும்பூர்'],
-    image: 'gallery',
-    ids: ['station-egmore', 'connemara', 'museum', 'gallery'],
-    story: [
-      'Give the ochre station façade a second look. At the museum campus, pick one gallery and leave time to study the brick arches, window screens and library exterior.',
-      'எழும்பூர் நிலைய முகப்பை நிதானமாகப் பாருங்கள். அருங்காட்சியக வளாகத்தில் ஒரு காட்சிக்கூடத்தைத் தேர்ந்தெடுத்து செங்கல் வளைவுகளையும் நூலகத்தின் வெளித்தோற்றத்தையும் ரசிக்க நேரம் ஒதுக்குங்கள்.',
-    ],
-  },
-  {
-    title: ['Frames along the shore', 'கரையோரக் காட்சிகள்'],
-    area: ['Marina · Photography', 'மெரினா · புகைப்படம்'],
-    image: 'labour',
-    ids: ['labour', 'senate', 'marina', 'vivekananda', 'light'],
-    story: [
-      'Frame the Labour sculpture against the sky. Turn inland for the red walls of Senate House, then follow the promenade to the changing geometry of the lighthouse.',
-      'வானத்தின் பின்னணியில் உழைப்பாளர் சிலையைப் படமாக்குங்கள். செனட் மாளிகையின் சிவப்புச் சுவர்களைப் பார்த்துவிட்டு நடைபாதை வழியே கலங்கரை விளக்கத்திற்குச் செல்லுங்கள்.',
-    ],
-  },
-  {
-    title: ['Past the last café', 'கடைசி கஃபேயைத் தாண்டி'],
-    area: ['Besant Nagar', 'பெசன்ட் நகர்'],
-    image: 'elliot',
-    ids: ['dance', 'ashta', 'elliot', 'schmidt'],
-    story: [
-      'Trace a line from the Kalakshetra neighbourhood to the sea. Pause at a café along the beach road. From the sand, pick out the white arch of the Schmidt memorial.',
-      'கலாக்ஷேத்ரா பகுதியிலிருந்து கடலை நோக்கிச் செல்லுங்கள். கடற்கரைச் சாலையில் காபிக்கு ஓய்வெடுங்கள். மணற்பரப்பிலிருந்து ஷ்மிட் நினைவுச் சின்னத்தின் வெள்ளை வளைவைப் பாருங்கள்.',
-    ],
-  },
-  {
-    title: ['Granite in the salt air', 'கடற்காற்றில் கற்சிற்பங்கள்'],
-    area: ['Mamallapuram', 'மாமல்லபுரம்'],
-    image: 'rock',
-    ids: ['rathas', 'rock', 'monolith', 'shore'],
-    story: [
-      'South of Chennai, follow the carving from a row of monoliths to the great relief. Look for the elephants and smaller figures. Finish with the stepped profile of the Shore Temple.',
-      'சென்னைக்குத் தெற்கே ஒற்றைக்கல் ரதங்களிலிருந்து பெரிய புடைப்புச் சிற்பத்திற்குச் செல்லுங்கள். யானைகளையும் சிறிய உருவங்களையும் தேடுங்கள். கடற்கரைக் கோயிலின் அடுக்குகளுடன் பயணத்தை முடிக்கலாம்.',
-    ],
-  },
-]
+export { guides } from './walks.js'
 
 // Editorial selections share the ordinary search, area filter and gallery.
 // Inclusion does not imply permission to enter or photograph a site.
@@ -300,3 +238,41 @@ collections.metroDay = {
     'பச்சை வழித்தடத்தில் இரு பூங்காக்களுக்குச் செல்லலாம். நுழைவாயிலையும் சாலை கடக்கும் வழியையும் விசாரியுங்கள். பூங்காவுக்குப் படியில்லாப் பாதை உள்ளதா என்பதைத் தனியே உறுதிப்படுத்துங்கள்.',
   ],
 }
+
+collections.books.ids.push('higginbothams', 'ashok-library')
+collections.cinema.ids.push('ega')
+collections.sacred.ids.push('wallajah', 'church', 'basilica', 'ramakrishna')
+collections.cycle = {
+  name: ['Short rides in T. Nagar', 'தி. நகரில் சிறு மிதிவண்டிப் பயணங்கள்'],
+  ids: ['panagal', 'natesan', 'pondy'],
+  story: [
+    'Compare the streets around Panagal Park with the approaches to Natesan Park and Pondy Bazaar. Select Cycle in Plan for a road estimate. Streets carry mixed traffic. Dismount in pedestrian areas and check local signs.',
+    'பனகல் பூங்கா, நடேசன் பூங்கா மற்றும் பாண்டி பஜாரை ஒட்டியுள்ள சாலைகளை ஒப்பிடுங்கள். பயணத் திட்டத்தில் மிதிவண்டியைத் தேர்ந்தெடுக்கலாம். பொதுச் சாலைகளில் வாகனப் போக்குவரத்து உண்டு. நடைபாதையில் இறங்கி நடந்து அறிவிப்புகளைக் கவனியுங்கள்.',
+  ],
+}
+collections.readers = {
+  name: ['A student’s reading day', 'மாணவர்களின் வாசிப்பு நாள்'],
+  ids: ['connemara', 'museum', 'higginbothams'],
+  story: [
+    'Start with the reference collections in Egmore, take a break in a museum gallery, then compare current editions in an Anna Salai bookshop. Ask about reader registration and gallery tickets separately.',
+    'எழும்பூரில் பார்வை நூல்களைப் படித்த பின் அருங்காட்சியகத்தில் ஓய்வெடுக்கலாம். அண்ணா சாலையில் புதிய பதிப்புகளைப் பாருங்கள். நூலகப் பதிவையும் அருங்காட்சியகச் சீட்டையும் தனித்தனியாக விசாரியுங்கள்.',
+  ],
+}
+
+collections.afterdark = {
+  name: ['Anna Salai after dark', 'இரவில் அண்ணா சாலை'],
+  ids: ['higginbothams', 'spencer', 'buhari'],
+  story: [
+    'At blue hour, frame the lettering on shopfronts against the last light. Try reflections in windows after dark. Stay on lit public pavements, keep faces out of frame and ask before shooting inside.',
+    'அந்தியில் மங்கும் வானத்தின் பின்னணியில் கடைப் பெயர்ப் பலகைகளைப் படமாக்குங்கள். இரவில் கண்ணாடிப் பிரதிபலிப்புகளைப் பாருங்கள். வெளிச்சமுள்ள நடைபாதையில் இருங்கள். முகங்களைத் தவிருங்கள். உள்ளே படமெடுக்க அனுமதி கேளுங்கள்.',
+  ],
+}
+collections.rainlight = {
+  name: ['Gardens after the rains', 'மழைக்குப் பிறகு பூங்காக்கள்'],
+  ids: ['shenoy', 'chetpet', 'semmozhi'],
+  story: [
+    'Choose a garden once the rain has passed and paths have reopened. In soft cloud light, look for drops along leaf edges and reflections in still water. Stay on paths and keep away from nests. Check camera rules at the gate.',
+    'மழை ஓய்ந்து பாதைகள் திறந்த பிறகு ஒரு பூங்காவைத் தேர்ந்தெடுங்கள். மேகமூட்டத்தில் இலை நுனிகளில் துளிகளையும் நீரில் பிரதிபலிப்புகளையும் கவனியுங்கள். பாதையிலேயே இருங்கள். கூடுகளை நெருங்காதீர்கள். படமெடுக்கும் விதிகளை வாயிலில் கேளுங்கள்.',
+  ],
+}
+export const photoTrails = ['photography', 'sunrise', 'evening', 'architecture', 'afterdark', 'rainlight']

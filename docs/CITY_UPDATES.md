@@ -70,7 +70,7 @@ For a manual entry, verify an edition against its organizer and programme. Check
 
 ## Community review
 
-Visitors can prepare a correction from a place story or suggest a place or programme from Discover. Include a public source and 20–800 characters of plain text. Leave out personal details and sensitive locations. The browser checks the form, rate-limits file creation and creates JSON. The editor and visitor must arrange private file transfer separately. No inbox or mail destination is configured.
+Visitors can prepare a correction from a place story or suggest a place or programme from Discover. Include a public source and 20–800 characters of plain text. Leave out personal details and sensitive locations. The browser checks the form, rate-limits file creation and creates JSON. The default handoff is a private file transfer agreed between visitor and editor. On a [configured standalone installation](PRODUCTION.md#optional-private-review-inbox), the form offers a separate send button after file preparation. A receipt only confirms entry into review. The same journal records manual and online receipts. Always retain the download option in case of a network failure.
 
 Keep files and the append-only journal in a private directory outside the project, site and synchronized public folders. Use one reviewer at a time. Substitute the actual pending ID and the reviewer's own rationale in these examples. Choose one decision per receipt.
 

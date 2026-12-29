@@ -1,3 +1,4 @@
+import descriptions from './image-details.json' with { type: 'json' }
 import { additions } from './fieldwork.js'
 import stationPages from './station-pages.json' with { type: 'json' }
 import { linesAt } from './lines.js'
@@ -6,6 +7,7 @@ import { fieldNotes } from './notes.js'
 import original from './editorial.js'
 import data from './places.json' with { type: 'json' }
 import legacy from './photos.json' with { type: 'json' }
+import fieldImages from './field-photos.json' with { type: 'json' }
 import images from './extra-photos.json' with { type: 'json' }
 
 const areas = {
@@ -203,11 +205,11 @@ export const places = [...data.places, ...additions].map((r) => {
     ...r,
     ...old,
     coordinates: r.id === 'kovalam' ? old.coordinates : r.coordinates,
-    photo: diagrams.has(r.id)
-      ? { diagram: true, artificial: true, width: 1200, height: 800, author: 'Chennai Unfolded' }
-      : r.id === 'burma'
+    diagram: diagrams.has(r.id) ? 'images/art/stations/' + r.id + '.webp' : undefined,
+    photo:
+      r.id === 'burma'
         ? { artificial: true, width: 1280, height: 854, author: 'Chennai Unfolded' }
-        : legacy[r.id] || images[r.id],
+        : legacy[r.id] || images[r.id] || fieldImages[r.id],
   }
   const isMetro = item.category === 'metro'
   item.url = isMetro
@@ -264,11 +266,15 @@ export const places = [...data.places, ...additions].map((r) => {
   if (r.id === 'planetarium') item.aliases += ' Periyar Science and Technology Centre அறிவியல் மையம்'
   if (r.id === 'rail-museum') item.aliases += ' ICF Integral Coach Factory'
   if (r.id === 'chetpet') item.aliases += ' EcoPark Chetput'
-  const detail = imageDetails[r.id]
+  const detail = imageDetails[r.id] || fieldImages[r.id]?.alt || descriptions[r.id]
   if (detail) {
     item.en.alt = detail[0]
     item.ta.alt = detail[1]
     if (detail[2]) item.crop = detail[2]
+  }
+  if (isMetro && !item.photo.context) {
+    item.en.alt = item.en.name + ' · ' + detail[0]
+    item.ta.alt = item.ta.name + ' · ' + detail[1]
   }
   return item
 })

@@ -8,7 +8,7 @@ import { metroLines, stations } from '../planner/transit.js'
 import { updatesFor } from '../live/events.js'
 import { visits, hours } from './visits.js'
 import { byId, places, sources, gallery, scopes, checked } from './content.js'
-import { bookmark, listing, credit, visited, artwork } from './cards.js'
+import { bookmark, listing, credit, visited, artwork, imageNote } from './cards.js'
 import { directions, nearest, escapeHTML as esc } from '../shared/core.js'
 import {
   t,
@@ -31,14 +31,14 @@ export function credits() {
  <p>${t('The cover, postcards, page illustrations, Park Town panorama and Burma Bazaar use AI artwork. The surf is synthesized. Photos from Wikimedia Commons are resized, converted to WebP and cropped for display. Derivatives retain the listed licenses.', 'முகப்பு, அஞ்சலட்டைகள், பக்க ஓவியங்கள், பார்க் டவுன் காட்சி, பர்மா பஜார் ஆகியவை செயற்கை நுண்ணறிவு ஓவியங்கள். அலை ஒலி செயற்கையானது. விக்கிமீடியா காமன்ஸ் படங்கள் அளவு மாற்றப்பட்டு வெப்பி வடிவில் வழங்கப்படுகின்றன. மூல உரிமங்கள் பொருந்தும்.')}</p>
  <p>${t('Building shapes and heights are illustrative. Place coordinates are approximate. Confirm hours, fees and access with each venue. Data checked', 'கட்டடங்களின் வடிவம், உயரம் மற்றும் இடங்களின் அமைவு தோராயமானவை. நேரம், கட்டணம், அனுமதியை உறுதிப்படுத்தவும். தகவல் சரிபார்ப்பு')} ${date(checked)} · Wikidata CC0 · ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap ODbL')}</p>
  <p>${t('Search and planning run on this device.', 'தேடலும் திட்டமிடலும் இச்சாதனத்தில் இயங்கும்.')}</p>
- <p>${t('Street estimates', 'சாலைப் பயண மதிப்பீடுகள்')} · ${link('https://docs.overturemaps.org/attribution/', 'Overture Maps · TomTom')} · © OpenStreetMap · ${link('./routes/README.txt', 'ODbL 1.0')} · ${link('./routes/walk.bin', t('Walking data', 'நடைத் தரவு'))} · ${link('./routes/drive.bin', t('Driving data', 'வாகனத் தரவு'))}</p>
+ <p>${t('Street estimates', 'சாலைப் பயண மதிப்பீடுகள்')} · Geofabrik · 2026-12-28 · © OpenStreetMap · ${link('./routes/README.txt', 'ODbL 1.0')} · ${link('./routes/walk.bin', t('Walking data', 'நடைத் தரவு'))} · ${link('./routes/drive.bin', t('Driving data', 'வாகனத் தரவு'))} · ${link('./routes/cycle.bin', t('Cycling data', 'மிதிவண்டித் தரவு'))} · ${link('./routes/stops.json', t('Bus data', 'பேருந்துத் தரவு'))}</p>
  <h3>${t('City film', 'நகரக் காட்சிகள்')}</h3>
  <p>${t('Photographs with estimated depth, reconstructed skies and optional dusk grading. Each adaptation retains the source license.', 'ஆழம் கணிக்கப்பட்ட படங்கள், மீளமைக்கப்பட்ட வானம், விருப்பப்படி மாலை ஒளி. ஒவ்வொரு படத்தின் மூல உரிமமும் தொடர்கிறது.')}</p>
  ${Object.entries(frames)
    .map(([id, photo]) => `<p>${name(byId.get(id))} · ${credit({ photo })}</p>`)
    .join('')}
  <h3>${t('Archive & gallery', 'ஆவணங்களும் படங்களும்')}</h3>
- <p>${t('Old lighthouse', 'பழைய கலங்கரை விளக்கம்')} · ${credit({ photo: archive })}</p><p>1914 · ${link('https://commons.wikimedia.org/wiki/File:Madras_1914.jpg', 'Wagner &amp; Debes')} · ${t('Public domain', 'பொதுக் களம்')} · ${link('./routes/madras.bin', t('Comparison data', 'ஒப்பீட்டுத் தரவு'))}</p>
+ <p>${t('Old lighthouse', 'பழைய கலங்கரை விளக்கம்')} · ${credit({ photo: archive })}</p><p>1914 · ${link('https://commons.wikimedia.org/wiki/File:Madras_1914.jpg', 'Wagner &amp; Debes')} · ${t('Public domain', 'பொதுக் களம்')} · Overture Maps · © OpenStreetMap · TomTom · ODbL · ${link('./routes/madras.bin', t('Comparison data', 'ஒப்பீட்டுத் தரவு'))}</p>
  <p>1905 · ${link('https://commons.wikimedia.org/wiki/File:The_Central_Station,_Chennai.jpeg', 'India Illustrated')} · ${t('Public domain', 'பொதுக் களம்')} · <span lang="en">Courtesy of Special Collections, University of Houston Libraries.</span></p>${gallery.map((p) => `<p>${name(p)} · ${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</p>`).join('')}</div>`
 }
 function connections(p) {
@@ -59,12 +59,13 @@ function connections(p) {
             const next = stops[index + direction]
             if (!next) return ''
             const end = area(direction === 1 ? stops.at(-1) : stops[0])
-            return `<button data-story="${next.id}"><span>${area(next)}
-          <small>${t('Towards ' + end, end + ' நோக்கி')}</small></span>${icon('ArrowRight', 17)}</button>`
+            return `<button data-story="${next.id}">${pic(next)}<span>${area(next)}
+          <small>${t('Towards ' + end, end + ' நோக்கி')}${imageNote(next)}</small></span>${icon('ArrowRight', 17)}</button>`
           })
           .join('')}</div>`
       })
       .join('')}
+    ${p.diagram ? `<details class="fold"><summary>${t('Station diagram', 'நிலைய வரைவு')}</summary><img loading="lazy" width="1200" height="800" src="./${p.diagram}" alt="${name(p)} · ${t('Yellow Line station sign and train illustration', 'மஞ்சள் வழித்தட நிலையப் பலகையும் ரயிலும் கொண்ட வரைவு')}"></details>` : ''}
     ${link(sources.metro, t('CMRL journey planner', 'மெட்ரோ பயணத் திட்டம்'))}
   </section>`
 }
@@ -76,7 +77,7 @@ export function story(p, day) {
     p.coordinates,
     places.filter((other) => other.id !== p.id && !other.line),
   ).slice(0, 3)
-  return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')}">${pic(p, true, true)}${p.photo.artificial ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
+  return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')} · ${esc(p[lang].alt || p[lang].name)}">${pic(p, true, true)}${p.photo.artificial || p.photo.context ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
  <div class="pad"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
  <p>${esc(info.story)}</p>
  ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}

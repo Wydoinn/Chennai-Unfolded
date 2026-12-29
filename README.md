@@ -94,8 +94,14 @@ If you enjoy this project, consider supporting its continued development.
 
 ## Discover and plan
 
+All 194 places include local images with English and Tamil descriptions. Labels identify related subjects, station diagrams and illustrations. See the [image and access register](docs/IMAGERY.md) for sources and the remaining photo gaps.
+
+In Discover, open Metro to browse the station gallery or filter stations by published lift or parking entrances and documented restrooms. All 51 records show a photograph. Four labelled network views remain on the list for station-specific photography. Open visitor details for the entrance codes and operator link. Check lift availability with the station before travel.
+
 Open Discover → Neighbourhoods & collections or start at `?view=atlas&district=mylapore` and `?view=atlas&collection=cinema`. Search in either language. Try `breakfast spots in Mylapore`, `places near Chennai Central` or `மழை`. Filter by proximity, zone, transport, hours and reported facilities, then open Map results. Distances to nearby pins are straight lines. Unknown amenities do not qualify for positive filters.
 
-Open a place to see its sources, add it to a named list or prepare a correction. Saved places includes list sharing, visited area counts, JSON backups, update checks and large-photo removal. In Plan, check a day or suggest stops, review transfer allowances and export tentative calendar entries. Shared plans carry stop IDs only.
+Choose **Photo spots** in Discover to explore six linked photography trails. Look up a bus stop by name or route number in **Find a bus stop**, or open a place’s visitor details for nearby stops. Plan compares walking, driving and cycling estimates and shows possible bus connections. Check actual service and boarding points with the operator. Cycling estimates may follow streets with mixed traffic.
+
+Open a place to see its sources, add it to a named list or prepare a correction. Saved places includes list sharing, visited area counts, JSON backups, update checks and large-photo removal. In Plan, check a day or suggest stops, review transfer allowances and export tentative calendar entries. Shared plans carry stop IDs only. [Community review](docs/CITY_UPDATES.md#community-review) uses a downloaded file or an optional standalone inbox. No submission is automatically published.
 
 The production build writes bilingual `place/`, `area/` and `collection/` pages. Set `SITE_URL` to the public origin at build time for absolute canonical URLs and a sitemap, or use the production Vercel URL. See the [expansion report](docs/EXPANSION.md), [source register](docs/DATA_SOURCES.md#expansion-sources-and-review-register) and [moderation instructions](docs/CITY_UPDATES.md#community-review). Online link checking is optional with `node scripts/check-links.mjs`.

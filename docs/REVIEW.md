@@ -27,10 +27,11 @@ For a focused test, start the default production build with `npm start` in anoth
 | Command | Coverage |
 | --- | --- |
 | `node tests/refresh.mjs` | New events, schedule changes, cancellations, failure recovery, Tamil search and year-end expiry |
-| `node tests/discovery.mjs` | Bilingual area and collection navigation, scoped map, corrections, backup restore, schedules, calendar export, offline pages and narrow layouts |
-| `node scripts/check-links.mjs` | Optional external reference checks, separate from deterministic tests |
+| `node tests/discovery.mjs` | Bilingual areas and photo trails, Metro facility filters, scoped maps, mixed-traffic cycle trace, bus references, corrections, backup restore, calendar export, offline pages and bus lookup, and narrow layouts |
+| `node tests/inbox.mjs` | Standalone Chromium opt-in submission to a temporary journal, no upload on preparation and no public readback |
+| `node scripts/check-links.mjs` | Optional external reference checks. Record any remaining URLs in the [link review](IMAGERY.md#link-review) after a separate source check |
 | `node tests/history.mjs` | Historical map, offline comparison and time-limited access notices |
-| `node tests/catalog.mjs` | Gallery links, bilingual stories and route connectivity |
+| `node tests/catalog.mjs` | All bilingual stories, offline image decoding, first-load image failures in both sizes, Tamil gallery reflow and route connectivity |
 | `node tests/city-film.mjs` | Film controls, scene changes and fallback paths |
 | `node tests/hosting.mjs` | Subdirectory deployment, metadata, service settings and offline navigation on a temporary preview |
 | `node tests/map-update.mjs` | Replacement of an installed build with an open map on a temporary preview |

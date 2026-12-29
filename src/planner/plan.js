@@ -1,6 +1,6 @@
 import './plan.css'
-import { saved } from '../catalog/cards.js'
-import { guides } from '../catalog/guides.js'
+import { saved, imageNote } from '../catalog/cards.js'
+import { guides } from '../catalog/walks.js'
 import { updatesFor } from '../live/events.js'
 import { itinerary, compareOrders } from './streets.js'
 import { metroLeg, timetable, stations, metroLines } from './transit.js'
@@ -99,7 +99,7 @@ export function ideas(cards = false) {
       href(
         'plan',
         pic(byId.get(ids[0])) +
-          `<span>${t(...title)}<small>${ids.length} ${t('stops · Preview', 'இடங்கள் · முன்னோட்டம்')}</small></span>` +
+          `<span>${t(...title)}<small>${ids.length} ${t('stops · Preview', 'இடங்கள் · முன்னோட்டம்')}${imageNote(byId.get(ids[0]))}</small></span>` +
           icon('ArrowUpRight', 18),
         cards ? 'route-idea' : 'listing',
         '&amp;days=' + ids.join(','),
@@ -145,7 +145,7 @@ function suggestions(list) {
      ({
        p,
        km: d,
-     }) => `<div class="nearby-stop"><button class="listing" data-story="${p.id}">${pic(p)}<span>${name(p)}<small>${km(d)} · ${t('straight line', 'நேர்கோடு')}</small></span></button>
+     }) => `<div class="nearby-stop"><button class="listing" data-story="${p.id}">${pic(p)}<span>${name(p)}<small>${km(d)} · ${t('straight line', 'நேர்கோடு')}${imageNote(p)}</small></span></button>
  <button class="round" data-add="${p.id}" aria-label="${t('Add ', 'சேர் ')}${name(p)}">${icon('Plus', 18)}</button></div>`,
    )
    .join('')}`
@@ -156,7 +156,7 @@ function suggestions(list) {
 function emptyDay() {
   return `<div class="plan-start"><div>
  <h2>${t('Where will you start?', 'எங்கிருந்து தொடங்கலாம்?')}</h2>
- <p>${t('Choose up to five stops. Add a second to compare walking and driving times.', 'ஐந்து இடங்கள் வரை தேர்வு செய்யலாம். இரண்டாவது இடத்தைச் சேர்த்த பின் நடை மற்றும் வாகனப் பயண நேரங்களை ஒப்பிடலாம்.')}</p>
+ <p>${t('Choose up to five stops. Add a second to compare walking, cycling and driving times.', 'ஐந்து இடங்கள் வரை தேர்வு செய்யலாம். இரண்டாவது இடத்தைச் சேர்த்த பின் நடை, மிதிவண்டி மற்றும் வாகனப் பயண நேரங்களை ஒப்பிடலாம்.')}</p>
  <div class="row">${dayActions([])}${href('atlas', t('Browse places', 'இடங்களைப் பார்') + icon('ArrowRight', 17), 'inline')}</div></div>
  <img src="./images/art/prints/metro.webp" alt=""></div>
  ${suggestions([])}
@@ -180,7 +180,7 @@ export function planner() {
       d = i ? distance(p.coordinates, byId.get(list[i - 1]).coordinates) : 0
     total += d
     const attrs = `data-index="${i}"`
-    return `<div class="stop"><button class="listing" data-story="${id}"><span class="stop-index">${i + 1}</span>${pic(p)}<span>${name(p)}<small>${i ? km(d) + ' · ' + t('direct', 'நேர்கோடு') : t('Start', 'தொடக்கம்')}</small></span></button>
+    return `<div class="stop"><button class="listing" data-story="${id}"><span class="stop-index">${i + 1}</span>${pic(p)}<span>${name(p)}<small>${i ? km(d) + ' · ' + t('direct', 'நேர்கோடு') : t('Start', 'தொடக்கம்')}${imageNote(p)}</small></span></button>
  ${shared ? '' : `<div>${button('replace', t('Replace stop', 'இடத்தை மாற்று'), 'Search', 'bare', attrs)}${button('up', t('Move up', 'மேலே'), 'ArrowUp', 'bare', attrs + (i ? '' : ' disabled'))}${button('down', t('Move down', 'கீழே'), 'ArrowDown', 'bare', attrs + (i === list.length - 1 ? ' disabled' : ''))}${button('remove', t('Remove', 'நீக்கு'), 'Trash2', 'bare', attrs)}</div>`}</div>`
   }
   const stops = list.map(stop).join('')
@@ -207,7 +207,7 @@ export function planner() {
  ${href('map', icon('Map', 18) + t('Show on map', 'வரைபடத்தில் காண்க'), 'primary', '&amp;place=' + list[0])}
  ${shared ? '' : `<p>${t('Add one more stop for a route and travel times.', 'வழித்தடம் மற்றும் பயண நேரத்தைக் காண இன்னொரு இடம் சேர்க்கவும்.')}</p>`}`
  }
- ${transport(list)}</aside>`
+ ${transport(list)}<details class="fold" data-buses="${list.join(',')}"><summary>${t('Bus stops & route references', 'பேருந்து நிறுத்தங்களும் தடங்களும்')}</summary><div data-bus-output></div></details></aside>`
      : ''
  }</div>`
  }</section>`
@@ -239,9 +239,10 @@ function transport(list) {
   return `<section class="transit"><h3>${t('Metro options', 'மெட்ரோ வழிகள்')}</h3><p>${t('Station sequence from ' + stations.length + ' mapped stations. Check connections, access and service with CMRL.', stations.length + ' நிலையங்களின் அடிப்படையில் வரிசை. இணைப்புகள், நுழைவு மற்றும் சேவையைச் சரிபார்க்கவும்.')}</p>${legs}${updatesFor('metro')}<div class="row">${link(sources.metro, t('Journey planner', 'பயணத் திட்டம்'))}${link(timetable, t('CMRL timetable', 'ரயில் அட்டவணை'))}${href('map', icon('TrainFront', 17) + t('Stations', 'நிலையங்கள்'), 'inline', '&amp;layer=metro')}</div></section>`
 }
 
-let mode = get('travel', 'walk') === 'drive' ? 'drive' : 'walk'
+const modes = ['walk', 'drive', 'cycle']
+let mode = modes.includes(get('travel')) ? get('travel') : 'walk'
 function routePanel(list, total) {
-  return `<div class="tabs travel-modes">${['walk', 'drive'].map((m, i) => `<button data-action="travel" data-mode="${m}" aria-pressed="${mode === m}">${i ? t('Drive', 'வாகனம்') : t('Walk', 'நடை')}</button>`).join('')}</div>
+  return `<div class="tabs travel-modes">${modes.map((m, i) => `<button data-action="travel" data-mode="${m}" aria-pressed="${mode === m}">${i === 2 ? t('Cycle', 'மிதிவண்டி') : i ? t('Drive', 'வாகனம்') : t('Walk', 'நடை')}</button>`).join('')}</div>
     <div id="road" data-total="${total}" aria-live="polite"></div>
     <div class="refs row">${link(directions(list), t('Google Maps · Walk', 'கூகுள் வரைபடம் · நடை'))} ${link(directions(list, 'driving'), t('Drive', 'வாகனம்'))}</div>`
 }
@@ -255,8 +256,8 @@ const duration = (seconds) => {
 const intervals = [0, 15, 30, 45, 60, 90, 120, 180, 240, 300]
 let allowance = get('stopMinutes', 0)
 if (!intervals.includes(allowance)) allowance = 0
-function budget(route, count) {
-  const combined = (minutes) => duration(route.seconds + count * minutes * 60)
+function budget(travelSeconds, count) {
+  const combined = (minutes) => duration(travelSeconds + count * minutes * 60)
   return `<div class="time-budget">
  <label>${t('Time to allow at each stop', 'ஒவ்வோர் இடத்திலும் செலவிடும் நேரம்')}
  <select id="stop-minutes">${intervals.map((n) => `<option value="${n}" ${n === allowance ? 'selected' : ''}>${n ? duration(n * 60) : t('Travel only', 'பயணம் மட்டும்')}</option>`).join('')}</select></label>
@@ -266,7 +267,7 @@ function budget(route, count) {
 export async function loadRoad(selected) {
   const box = document.querySelector('#road')
   if (!box) return
-  if (['walk', 'drive'].includes(selected)) {
+  if (modes.includes(selected)) {
     mode = selected
     save('travel', mode)
     document
@@ -286,16 +287,19 @@ export async function loadRoad(selected) {
     'primary',
     url,
   )
+  // Keep raw costs for route optimization. Display the sum of the same
+  // whole-minute legs used by the day schedule and calendar export.
+  const travelSeconds = route?.legs.reduce((sum, leg) => sum + 60 * Math.ceil(leg.seconds / 60), 0)
   box.dataset.duration = route?.seconds ?? ''
   box.innerHTML = route
     ? `<small>${t('Estimated travel · excluding stops', 'தோராயமான பயண நேரம் · நிறுத்தங்கள் நீங்கலாக')}</small>
- <h2>${duration(route.seconds)}</h2><strong>${km(route.metres / 1000)}</strong>
+ <h2>${duration(travelSeconds)}</h2><strong>${km(route.metres / 1000)}</strong>
  <ol class="road-legs">${route.legs.map((leg, i) => `<li><span>${name(byId.get(list[i + 1]))}</span><b>${leg.seconds ? duration(leg.seconds) : t('Same road point', 'அதே சாலைப் புள்ளி')}</b></li>`).join('')}</ol>
- ${compareButton(list)}
- ${budget(route, list.length)}
+ ${here === 'cycle' ? '<p class="route-note">' + t('Estimated at 12 km/h on mapped streets, including mixed traffic. No protected lane or safe crossing is implied. Check signs and current access before riding.', 'மணிக்கு 12 கி.மீ. வேகத்தில் பொதுச் சாலைகளுக்கான மதிப்பீடு. தனி மிதிவண்டிப் பாதையோ பாதுகாப்பான கடப்பிடமோ உறுதியில்லை. பயணத்துக்கு முன் அறிவிப்புகளைப் பாருங்கள்.') + '</p>' : compareButton(list)}
+ ${budget(travelSeconds, list.length)}
  ${action}
  <p class="route-note">${t('Between mapped road points, up to ', 'வரைபடச் சாலைப் புள்ளிகள் இடையே. இடத்திலிருந்து அதிகபட்சம் ')}${route.offset}${t(' m from a pin. Traffic, turns and entrance access can change the trip. Confirm directions before leaving.', ' மீ வரை விலகலாம். போக்குவரத்து, திருப்பங்கள், நுழைவாயில்களைச் சரிபார்க்கவும்.')}</p>
- <small class="road-credit">${link('https://docs.overturemaps.org/attribution/', 'Overture Maps · TomTom')} ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap · ODbL')}</small>`
+ <small class="road-credit">${link('./routes/README.txt', 'Geofabrik · 2026-12-28')} ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap · ODbL')}</small>`
     : `<h2>${km(Number(box.dataset.total))}</h2><p>${t('Street estimate unavailable. This is the straight-line distance between stops.', 'சாலை மதிப்பீடு கிடைக்கவில்லை. இது இடங்களுக்கு இடையிலான நேர்கோட்டுத் தொலைவு.')}</p>${action}`
   if (route)
     box.querySelector('#stop-minutes').addEventListener('change', (event) => {
@@ -303,7 +307,7 @@ export async function loadRoad(selected) {
       if (!intervals.includes(minutes)) return
       allowance = minutes
       save('stopMinutes', minutes)
-      box.querySelector('output').textContent = duration(route.seconds + list.length * minutes * 60)
+      box.querySelector('output').textContent = duration(travelSeconds + list.length * minutes * 60)
     })
   box.setAttribute('aria-busy', 'false')
 }

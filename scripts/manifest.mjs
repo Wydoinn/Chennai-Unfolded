@@ -11,7 +11,10 @@ record('public/video/marina.mp4', {
   artificial: true,
   changes: 'Rendered shoreline loop',
 })
-const imports = JSON.parse(read('data/photo-import.json'))
+const imports = {
+  ...JSON.parse(read('data/photo-import.json')),
+  ...JSON.parse(read('data/field-photos.json')),
+}
 const archive = JSON.parse(read('data/archive.json'))
 record('public/images/art/central-1905.webp', { ...archive, originalHash: archive.sha256 })
 function record(path, metadata) {
@@ -27,15 +30,26 @@ function record(path, metadata) {
     ...metadata,
   })
 }
-for (const { id, photo } of gallery) {
+for (const { id, photo, en, diagram } of gallery) {
+  if (diagram)
+    record('public/' + diagram, {
+      source: 'Original station diagram, scripts/media/stations.mjs',
+      author: 'Chennai Unfolded',
+      license: 'Project artwork',
+      subject: en.name + ' · Yellow Line wayfinding diagram',
+      changes: 'Rendered at 1200 × 800, WebP q88.',
+      acquired: '2026-12-13',
+      artificial: true,
+      diagram: true,
+      width: 1200,
+      height: 800,
+    })
   const source = imports[id]
   const license = photo.artificial
     ? {
         ...photo,
-        source: photo.diagram
-          ? 'Original station diagram, scripts/media/stations.mjs'
-          : 'Built-in imagegen, docs/ARTWORK.md',
-        acquired: photo.diagram ? '2026-12-13' : checked,
+        source: 'Built-in imagegen, docs/ARTWORK.md',
+        acquired: checked,
         license: 'Project artwork',
       }
     : {
@@ -45,6 +59,8 @@ for (const { id, photo } of gallery) {
         filename: decodeURIComponent(photo.source.split('File:')[1]),
         artificial: false,
       }
+  license.subject = en.alt
+  assert.ok(license.subject, id + ' missing image description')
   const path = 'public/images/places/atlas-' + id + '.webp'
   const bytes = readFileSync(path)
   assert.equal(bytes.readUInt16LE(26), photo.width, id)
@@ -52,18 +68,21 @@ for (const { id, photo } of gallery) {
   record(path, {
     ...license,
     originalHash: source?.sha256,
-    changes: photo.diagram
-      ? 'Rendered at 1200 × 800, WebP q88.'
-      : photo.artificial
-        ? 'Resized to 1280 px and converted to WebP q82.'
-        : source
-          ? 'Commons image converted to WebP q82. Display crop.'
-          : 'Supplied WebP. Original acquisition date and encoder unknown. Display crop.',
+    changes: photo.artificial
+      ? 'Resized to 1280 px and converted to WebP q82.'
+      : source
+        ? 'Commons image converted to WebP q82. Display crop.'
+        : 'Supplied WebP. Original acquisition date and encoder unknown. Display crop.',
   })
-  record('public/images/thumbs/' + id + '.webp', {
+  const thumb = 'public/images/thumbs/' + id + '.webp'
+  const preview = readFileSync(thumb)
+  const height = preview.readUInt16LE(28)
+  assert.equal(preview.readUInt16LE(26), 480, id)
+  assert.ok(Math.abs(height - (480 * photo.height) / photo.width) <= 1, id + ' thumbnail aspect ratio')
+  record(thumb, {
     ...license,
     width: 480,
-    height: undefined,
+    height,
     changes: 'Resized to 480 px and converted to WebP q78. Display crop.',
   })
 }
@@ -180,13 +199,20 @@ record('src/map/city-outline.json', {
   url: 'https://www.openstreetmap.org/copyright',
 })
 const streets = JSON.parse(read('data/streets.json'))
-for (const mode of ['walk', 'drive'])
+record('public/routes/stops.json', {
+  source: streets.source,
+  author: streets.credit,
+  license: streets.license,
+  acquired: streets.processed,
+  changes: 'Named bus stops, station midpoints and partial bus route references. See scripts/data/stops.py.',
+})
+for (const mode of ['walk', 'drive', 'cycle'])
   record('public/routes/' + mode + '.bin', {
     source: streets.source,
     author: streets.credit,
     license: streets.license,
     acquired: streets.processed,
-    changes: 'Regional street graph with estimated costs. See scripts/data/streets.py',
+    changes: 'Regional street graph with estimated costs. See scripts/data/mobility.py',
     originalHash: streets.networks[mode].sha256,
   })
 const historic = JSON.parse(read('data/historical-map.json'))

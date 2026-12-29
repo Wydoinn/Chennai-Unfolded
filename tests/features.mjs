@@ -85,6 +85,7 @@ try {
           sunset: dates.map((d) => d + 'T18:00'),
           temperature_2m_min: [20, 21, 22],
           temperature_2m_max: [32, 31, 30],
+          precipitation_probability_max: [65, 0, null],
         },
       },
     }),
@@ -98,7 +99,15 @@ try {
   await p.screenshot({ path: 'test-results/live.jpg', quality: 87 })
   assert.match(await p.innerText('[data-live=forecast]'), /28°C/)
   assert.match(await p.innerText('[data-live=air]'), /45 US AQI/)
-  pass('Weather and air panels render timestamped model responses')
+  assert.match(await p.innerText('[data-live=forecast]'), /Peak rain chance 65%/)
+  assert.equal((await p.innerText('[data-live=forecast]')).match(/Peak rain chance/g).length, 2)
+  await p.goto(base + '?view=plan&days=avm,museum')
+  await p.click('#schedule-plan summary')
+  await p.fill('[name=date]', dates[0])
+  await p.click('button[value=check]')
+  await p.waitForSelector('.sun-times a[href*="collection=monsoon"]')
+  assert.match(await p.innerText('.sun-times'), /Peak rain chance 65%/)
+  pass('Weather, indoor alternatives and air panels render timestamped model responses')
   const fallback = await b.newPage({ serviceWorkers: 'block', viewport: { width: 375, height: 812 } })
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext

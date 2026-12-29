@@ -22,6 +22,7 @@ const suites = [
   'hosting',
   'map-update',
   'discovery',
+  'inbox',
 ]
 const server = await startServer()
 try {

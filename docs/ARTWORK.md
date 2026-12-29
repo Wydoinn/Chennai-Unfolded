@@ -34,7 +34,7 @@ Install Playwright Chromium with `npx playwright install chromium`. The thumbnai
 
 | Command | Result |
 | --- | --- |
-| `node scripts/media/stations.mjs` | Draw the bilingual Yellow Line diagrams and their thumbnails. |
+| `node scripts/media/stations.mjs` | Draw the supplementary bilingual Yellow Line diagrams in `public/images/art/stations/`. The independent gallery photos and thumbnails are preserved. |
 | `node scripts/media/thumbs.mjs` | Recreate previews from the current full-size gallery files. |
 | `node scripts/media/icons.mjs` | Render the 192 px and 512 px app icons from [mark.svg](../public/mark.svg). |
 

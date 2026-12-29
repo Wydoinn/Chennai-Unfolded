@@ -51,3 +51,19 @@ document.addEventListener('click', ({ target }) => {
   const button = target.closest('[data-offline]')
   if (button) void manage(button.closest('details'), button.dataset.offline)
 })
+
+document.addEventListener(
+  'toggle',
+  async ({ target }) => {
+    if (!target.open || !target.hasAttribute('data-buses')) return
+    try {
+      await (await import('../planner/bus-panel.js')).buses(target)
+    } catch {
+      target.querySelector('[data-bus-output]').textContent = t(
+        'Bus lookup unavailable.',
+        'பேருந்துத் தகவல் கிடைக்கவில்லை.',
+      )
+    }
+  },
+  true,
+)

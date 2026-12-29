@@ -1,3 +1,4 @@
+import { imageLabel } from './image-labels.js'
 import { ids, escapeHTML as esc } from '../shared/core.js'
 import { get, t, button, lang, area, category, pic, name, icon, link } from '../shared/ui.js'
 
@@ -17,21 +18,21 @@ export function bookmark(p) {
     `data-id="${p.id}" aria-pressed="${saved.has(p.id)}"`,
   )
 }
-export const artwork = (p) =>
-  p.photo?.diagram ? t('Station diagram', 'நிலைய வரைவு') : t('AI illustration', 'செயற்கை நுண்ணறிவு ஓவியம்')
+export const artwork = (p) => t(...imageLabel(p.photo))
+export const imageNote = (p) => (imageLabel(p.photo) ? ' · ' + artwork(p) : '')
 export function card(p, preview = false) {
   const meta = p.line ? t(...p.line) : area(p) + ' · ' + category(p)
   return `<article class="card"><button class="tile" data-story="${p.id}">
-  <span class="frame">${pic(p, false, false, !preview)}${p.photo?.artificial ? `<span class="illustrated">${artwork(p)}</span>` : ''}</span>
+  <span class="frame">${pic(p, false, false, !preview)}${imageLabel(p.photo) ? `<span class="illustrated">${artwork(p)}</span>` : ''}</span>
   <span class="desc"><small>${meta}</small><span class="title">${name(p)}</span>
   ${preview ? `<span class="teaser">${esc(p[lang].short || p[lang].story)}</span>` : ''}</span></button>${bookmark(p)}</article>`
 }
 export function listing(p, meta = '', attr = 'story') {
-  return `<button class="listing" data-${attr}="${p.id}">${pic(p)}<span>${name(p)}<small>${meta || (p.line ? t(...p.line) : area(p) + ' · ' + category(p))}</small></span>${icon('ArrowUpRight', 18)}</button>`
+  return `<button class="listing" data-${attr}="${p.id}">${pic(p)}<span>${name(p)}<small>${meta || (p.line ? t(...p.line) : area(p) + ' · ' + category(p))}${imageNote(p)}</small></span>${icon('ArrowUpRight', 18)}</button>`
 }
 export const credit = (p) =>
   !p.photo
     ? ''
     : p.photo.artificial
       ? artwork(p) + ' · Chennai Unfolded'
-      : `${link(p.photo.source, esc(p.photo.author))} · ${link(p.photo.licenseUrl, esc(p.photo.license))}`
+      : `${p.photo.context ? artwork(p) + ' · ' + esc(p[lang].alt) + '<br>' : ''}${link(p.photo.source, esc(p.photo.author))} · ${link(p.photo.licenseUrl, esc(p.photo.license))}`

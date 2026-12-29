@@ -1,7 +1,8 @@
+import { artwork } from './cards.js'
 import { updatesFor } from '../live/events.js'
 import { checked } from './content.js'
 import { metroLines } from '../planner/transit.js'
-import { area, date, t, link } from '../shared/ui.js'
+import { area, date, t, link, pic } from '../shared/ui.js'
 
 // Project names from CMRL's Phase II plan. Keep these separate from the routing graph.
 const projectMap =
@@ -40,7 +41,7 @@ export function routeGuide() {
        stops,
        color,
      }) => `<details class="line-guide" style="--rail:${color}"><summary><b>${t(...label)}</b><span>${area(stops[0])} – ${area(stops.at(-1))} · ${stops.length}</span></summary>
- <div class="station-strip">${stops.map((p) => `<button class="outline" data-story="${p.id}">${area(p)}${metroLines.filter((l) => l.stops.includes(p)).length > 1 ? `<small>${t(...p.line)}</small>` : ''}</button>`).join('')}</div></details>`,
+ <div class="station-strip">${stops.map((p) => `<button class="outline" data-story="${p.id}">${pic(p)}<span>${area(p)}${p.photo.context ? `<small>${artwork(p)}</small>` : ''}${metroLines.filter((l) => l.stops.includes(p)).length > 1 ? `<small>${t(...p.line)}</small>` : ''}</span></button>`).join('')}</div></details>`,
    )
    .join('')}
  <p class="eyebrow">${t('Phase II · project map', 'இரண்டாம் கட்டம் · திட்ட வரைபடம்')}</p>

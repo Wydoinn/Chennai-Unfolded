@@ -2,7 +2,7 @@ import './explorer.css'
 import { places, tours, byId, categories } from '../catalog/content.js'
 import { button, icon, href, link, pic, name, area, lang, t, lite, reduced, km, $ } from '../shared/ui.js'
 import { camera, search, distance } from '../shared/core.js'
-import { listing } from '../catalog/cards.js'
+import { listing, imageNote, artwork } from '../catalog/cards.js'
 import { metroLines, timetable } from '../planner/transit.js'
 import { itinerary } from '../planner/streets.js'
 import { mapScope } from './map-scope.js'
@@ -23,7 +23,13 @@ export async function explore(root, query, signal, share, go) {
   if (signal.aborted) return
   const trace = path ? path.line.map((coordinates) => ({ coordinates })) : route
   const traceLabel = path
-    ? (path.mode === 'walk' ? t('Walk', 'நடை') : t('Drive', 'வாகனம்')) + ' · ' + km(path.metres / 1000)
+    ? (path.mode === 'cycle'
+        ? t('Cycle · mixed traffic', 'மிதிவண்டி · பொதுச் சாலை')
+        : path.mode === 'walk'
+          ? t('Walk', 'நடை')
+          : t('Drive', 'வாகனம்')) +
+      ' · ' +
+      km(path.metres / 1000)
     : t('Direct', 'நேர்கோடு')
   const state = camera(query.get('cam'))
   const allLabel = t('All places', 'அனைத்து இடங்கள்')
@@ -221,6 +227,11 @@ export async function explore(root, query, signal, share, go) {
   function preview(focus) {
     const index = list.indexOf(current)
     const last = index === list.length - 1
+    const subtitle = current.line
+      ? current.photo.context
+        ? `<small class="photo-kind">${artwork(current)}</small>`
+        : ''
+      : `<small>${area(current)}${!tour && !route.length ? ' · ' + t(...categories[current.category]) : ''}${imageNote(current)}</small>`
     const endTour = tour
       ? href(
           'map',
@@ -235,10 +246,10 @@ export async function explore(root, query, signal, share, go) {
      <div class="flight-progress" aria-hidden="true"><i style="width:${(100 * (index + 1)) / list.length}%"></i></div>`
         : ''
     }
-     <button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current)}<span><small>${area(current)}${!metro && !tour && !route.length ? ' · ' + t(...categories[current.category]) : ''}</small><span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>
+     <button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>
   ${
     metro
-      ? `<div class="metro-key"><span>${t('Station diagram', 'நிலைய வரைவு')}</span> ${metroLines
+      ? `<div class="metro-key"><span>${t('Metro lines', 'மெட்ரோ வழிகள்')}</span> ${metroLines
           .filter(({ stops }) => stops.includes(current))
           .map(({ line, short }) => `<b class="${line}">${t(...short)}</b>`)
           .join(' ')}</div>`

@@ -884,8 +884,13 @@ html:lang(ta) .collector figcaption {
   border-left: 3px solid var(--route-color);
   padding-left: 18px;
 }
+.station-lines details img {
+  height: auto;
+  margin-top: 10px;
+  border-radius: 8px;
+}
 .station-lines strong {
-  color: var(--route-color);
+  color: var(--ink);
   font-size: 14px;
 }
 .station-lines button {
@@ -894,6 +899,16 @@ html:lang(ta) .collector figcaption {
   justify-content: space-between;
   padding: 12px 0;
   overflow-wrap: anywhere;
+}
+.station-lines button img {
+  flex: none;
+  width: 52px;
+  height: 48px;
+  border-radius: 6px;
+}
+.station-lines button span {
+  flex: 1;
+  min-width: 0;
 }
 .station-lines button + button {
   border-top: 1px solid var(--line);

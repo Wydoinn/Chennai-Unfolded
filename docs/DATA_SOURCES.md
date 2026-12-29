@@ -7,7 +7,7 @@
 The [city information inventory](CITY_UPDATES.md) lists every active source, reuse decision, refresh interval, expiry rule and link-only directory. It covers organizer announcements, festivals, neighbourhood events, museum access, civic news and passenger updates.
 
 - [CMRL announcements](https://chennaimetrorail.org/press-release/) provide dated passenger information. Consult the [timetable](https://chennaimetrorail.org/time-table/) and [journey planner](https://travelplanner.chennaimetrorail.org/) for travel details.
-- [Open-Meteo](https://open-meteo.com/en/terms) supplies model weather and air-quality estimates for a fixed Chennai coordinate. Respect provider usage limits and attribution. Set `VITE_WEATHER=off` when the free service terms do not cover your deployment.
+- [Open-Meteo](https://open-meteo.com/en/terms) supplies [model weather including daily maximum precipitation probability](https://open-meteo.com/en/docs) and air-quality estimates for a fixed Chennai coordinate. Respect provider usage limits and attribution. Set `VITE_WEATHER=off` when the free service terms do not cover your deployment.
 
 ### Publication and refresh
 
@@ -24,7 +24,7 @@ The server health check runs independently of the publishers. Follow the [produc
 
 ## Place catalog
 
-The catalog contains 177 records, comprising 126 non-Metro entries (including rail and context pins) and 51 Metro stations. There are 48 text-only entries. Its 129 gallery entries include 124 photographs, four bilingual station diagrams and one labeled illustration. The archive photographs and city film have separate credits.
+The catalog contains 194 records, comprising 143 non-Metro entries (including rail and context pins) and 51 Metro stations. The gallery covers every record with 193 Commons photographs and one labelled illustration. The [imagery and access register](IMAGERY.md) lists the 21 contextual images, facility evidence and outstanding link checks. The archive photographs and city film have separate credits.
 
 | Source | Purpose |
 | --- | --- |
@@ -40,15 +40,19 @@ The catalog was reviewed on 13 December 2026 against the [CMRL timetable](https:
 
 [CMRL’s Phase II map](https://chennaimetrorail.org/wp-content/uploads/2025/03/Phase-II-Map-Updated-Map-PHASE-2.pdf) and [project status](https://chennaimetrorail.org/project-status-2/) inform the construction guide. Planned station names can change. The [three proposed extensions](https://www.newindianexpress.com/cities/chennai/2026/Dec/10/chennai-metro-phase-iii-cost-pared-by-rs-1150-crore) reflect reporting on 10 December 2026. Use the official timetable for service hours.
 
-Each station links to its CMRL entrance page and Wikidata item. Yellow Line pins use approximate coordinates from Wikidata and English Wikipedia station pages. Six of the ten additional Yellow Line stations use photographs by TamizhanEditor under CC BY-SA 4.0. The other four use [original station diagrams](ARTWORK.md#thumbnails-diagrams-and-icons).
+Each station links to its CMRL entrance page and Wikidata item. Yellow Line pins use approximate coordinates from Wikidata and English Wikipedia station pages. Of 51 station records, 47 show the station itself. Four Yellow Line stations use [labelled Chennai Metro network photographs](IMAGERY.md#what-each-place-image-represents) under CC BY-SA 4.0 and retain their [original station diagrams](ARTWORK.md#thumbnails-diagrams-and-icons) as optional illustrations.
 
 The station order in `data/metro.txt` supplies stable numeric keys to [line definitions](../src/catalog/lines.js). Append stations without renumbering existing entries. The operating lines share Central, Alandur and Vadapalani as interchanges. Keep [future corridors](../src/catalog/network.js) separate from passenger routes until CMRL confirms service.
 
 ## Maps, history and licenses
 
-Preserve the notices in `public/`, the application credits and the [routing data attribution](../public/routes/README.txt). The street graphs derive from Overture Maps and OpenStreetMap data. Online map attribution also covers OpenFreeMap and OpenMapTiles.
+Preserve the notices in `public/`, the application credits and the [routing data attribution](../public/routes/README.txt). Street estimates and bus lookups use © OpenStreetMap contributors via Geofabrik under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The historical comparison retains Overture Maps, TomTom and OpenStreetMap credits. Online map attribution also covers OpenFreeMap and OpenMapTiles.
 
-The [road graph metadata](../data/streets.json) records the Overture release, bounding box and checksums. Each graph connects 127 catalog pins. The Guindy and zoo records use straight-line estimates when road access cannot be established. The [historical alignment](../data/alignment.json) uses nine reference points. It is approximate.
+The [road graph metadata](../data/streets.json) records the [28 December 2026 Southern Zone extract](https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261228.osm.pbf), SHA-256, bounding box and outputs. Reuse the exact file if retained or review a newer [Geofabrik release](https://download.geofabrik.de/asia/india/southern-zone.html) and record the change. The app links to [walking](../public/routes/walk.bin), [driving](../public/routes/drive.bin), [cycling](../public/routes/cycle.bin) and [bus](../public/routes/stops.json) databases and the [format and notices](../public/routes/README.txt). The 185 walking and driving anchors and 96 cycling anchors represent nearby road points. Nine places have neither a walking nor a driving anchor. Do not infer a navigable entrance, an accessible path or current road conditions.
+
+The bus layer has 1,096 named stops or stations, including 151 Tamil labels. It includes 41 partial OpenStreetMap bus relations with 26 distinct references. Exact route order, boarding side, diversions and service require a check with [MTC](https://mtcbus.tn.gov.in/Home/bustimingsearch). The five new bus pins in the register are map features. The operator link is for verification and does not certify service.
+
+The [historical alignment](../data/alignment.json) uses nine reference points. It is approximate.
 
 The [1905 Central Station photograph](../data/archive.json) is credited to *India Illustrated*, courtesy of Special Collections, University of Houston Libraries. The [1914 Madras map](../data/historical-map.json) is by Wagner & Debes. Both records include the original source links.
 
@@ -85,9 +89,29 @@ Set `WIKI_CONTACT` in the shell to identify your importer. The scripts use `.cac
 4. Run `node scripts/data/catalog.mjs` to verify the staged data. Add `--publish-local` only when ready to replace local records and images.
 5. Refresh thumbnails using the [media workflow](ARTWORK.md). Review the source metadata before running `node scripts/manifest.mjs` and `npm run check`.
 
+The [additional photo register](../data/field-photos.json) identifies 69 Commons photographs by place ID, file page, rendition URL, author, license, license URL, acquisition date, dimensions and WebP checksum. Keep these separate from the older importer. Verify subject, permitted reuse, attribution, modification and share-alike requirements on each Commons file page before replacing an image. Preserve unknown capture dates as null. Inspect full and thumbnail crops and edit both language descriptions in [gallery metadata](../src/catalog/field-photos.json). Retain credits in the app and update the [asset manifest](../data/assets.json) after conversion. No Commons imagery grants permission to photograph a site today.
+
 ### Route graphs and historical layers
 
-- [streets.py](../scripts/data/streets.py) expects the Overture transportation segment extract at `.cache/roads.parquet`. Use the release and bounding box in the road metadata. The script needs NumPy, PyArrow, SciPy and Shapely. It stages `walk.json.gz`, `drive.json.gz` and `streets.json` in `.cache/`. The application reads the two gzip files as `public/routes/walk.bin` and `public/routes/drive.bin`. Update `data/streets.json` with them.
+Use a separate work directory for staged inputs. From the project root, with Python, osmium, NumPy and SciPy installed, run the following against the reviewed regional PBF.
+
+```sh
+python3 scripts/data/local_extract.py /path/to/region.osm.pbf .cache/transport
+python3 scripts/data/stops.py .cache/transport
+python3 scripts/data/mobility.py .cache/transport
+```
+
+[Extraction](../scripts/data/local_extract.py) records ways, barriers and named public transport features. [Stop preparation](../scripts/data/stops.py) joins named stops with ordered route members. [Graph preparation](../scripts/data/mobility.py) selects ways by mode, excludes access restrictions and retains shortest paths between reviewed pins. Compare changes in the anchor lists, paths, stops and relations before copying the three binary files and `stops-index.json` (as `stops.json`) into `public/routes/`. Replace the networks object in `data/streets.json` from staged `graphs.json`, then update the release, input hash, extent, visible dates, notices and credits. Run `node scripts/manifest.mjs`. Review the bus labels and sample point-to-point traces against source maps. Never publish staging files.
+
+After staging a reviewed replacement and updating the register, run the [offline comparison](../scripts/data/verify-extract.mjs) from the project root.
+
+```sh
+node scripts/data/verify-extract.mjs /path/to/region.osm.pbf .cache/transport
+```
+
+This checks the input hash, graph hashes, release date, bus index and each direct OpenStreetMap reference against the staged coordinates. Review names side by side. A one-metre tolerance detects drift between two records derived from the same source. It says nothing about survey accuracy. For example the Valasaravakkam point has a variant spelling in the extract. The [temple department](https://hrce.tn.gov.in/hrcehome/index_temple.php?tid=117) supplies the published name and an [independent location reference](https://en.wikipedia.org/wiki/Velveeswarar_Temple%2C_Valasaravakkam) identifies the same site.
+
+- [streets.py](../scripts/data/streets.py) is the older Overture preparation tool for the historical comparison. Use [comparison metadata](../data/comparison-roads.json) and the matching `.cache/roads.parquet` with NumPy, PyArrow, SciPy and Shapely. Keep the outputs separate from the navigation data.
 - [alignment.py](../scripts/data/alignment.py) checks the road input hash and historical scan record. Review the staged `madras.bin` and `alignment.json` together before replacing the copies in `public/routes/` and `data/`.
 - [archive.mjs](../scripts/data/archive.mjs) and [historical-map.mjs](../scripts/data/historical-map.mjs) stage the Central Station image and the map scan. Both support `--publish-local` after review.
 
@@ -95,22 +119,22 @@ Run `npm run check` followed by `npm run qa` to verify connectivity, map navigat
 
 ## North Chennai additions (checked 28 December 2026)
 
-Text-only records: no licensed photograph yet, and no street-route coverage until the road graphs are rebuilt. Opening hours, fees and accessibility are unverified. Tamil names and text need a native review.
+All six records have photographs. Ennore Creek remains a context pin without a street anchor. Opening hours, fees and accessibility are unverified. Tamil names and text need a native review.
 
 | Place | Coordinates source |
 | --- | --- |
-| Thyagaraja Temple, Tiruvottiyur | https://en.wikipedia.com/wiki/Thiruvotriyur_Temple |
+| Thyagaraja Temple, Tiruvottiyur | https://en.wikipedia.org/wiki/Thiruvotriyur_Temple |
 | Kalikambal Temple | https://en.wikipedia.org/wiki/Kalikambal_Temple |
-| St Mary's Co-Cathedral | https://en.wikipedia.com/wiki/St_Mary%27s_Co-Cathedral |
+| St Mary's Co-Cathedral | https://en.wikipedia.org/wiki/St_Mary%27s_Co-Cathedral |
 | Kasimedu Fishing Harbour | https://stationeryprinting.tn.gov.in/gazette/2015/29-II-2.pdf |
 | Ennore Creek | https://en.wikipedia.org/wiki/Ennore_Creek |
-| Ennore Railway Station | https://en.wikipedia.com/wiki/Ennore_railway_station |
+| Ennore Railway Station | https://en.wikipedia.org/wiki/Ennore_railway_station |
 
 ## Opening hours
 
 Stored in `src/catalog/visits.js`. Government Museum, Egmore: https://govtmuseumchennai.org/ (read through search on 28 December 2026). The ticketing subdomain still lists 9:30 am to 5 pm; confirm with the museum and recheck every few months.
 
-Checked 29 December 2026: Madras Crocodile Bank (https://madrascrocodilebank.org/visit_us) and DakshinaChitra (its ticket payment page, https://pages.razorpay.com/dakshinachitraEntryTicket).
+Checked 29 December 2026: Madras Crocodile Bank (https://madrascrocodilebank.org/visit_us) and DakshinaChitra (its visitor page, https://dakshinachitra.net/visit/).
 
 ## Expansion sources and review register
 
@@ -162,11 +186,28 @@ The [additional records](../src/catalog/fieldwork.js) join the [catalog](../src/
 | Dare House | George Town | 80.2902, 13.0891 | [Location and reference](https://en.wikipedia.org/wiki/Dare_House) |
 | Napier Bridge | Marina | 80.2845, 13.0688 | [Location](https://en.wikipedia.org/wiki/Napier_Bridge) · [Reference](https://www.deccanchronicle.com/lifestyle/viral-and-trending/270816/madras-day-madras-through-films.html) |
 | Thiru Vi Ka Park | Shenoy Nagar | 80.2251, 13.0786 | [Location](https://en.wikipedia.org/wiki/Thiru_Vi_Ka_Park) · [Reference](https://chennaimetrorail.org/station-information/shenoy-nagar/) |
+| Luz Church | Mylapore | 80.2623306, 13.03818 | [Location](https://www.openstreetmap.org/way/1419893342) · [Reference](https://archdioceseofmadrasmylapore.in/parishes/?id=36) |
+| Ramakrishna Math · Universal Temple | Mylapore | 80.2674575, 13.0310976 | [Location](https://www.openstreetmap.org/way/208572071) · [Reference](https://chennaimath.org/spiritual) |
+| Wallajah Mosque | Triplicane | 80.2726204, 13.0636602 | [Location](https://www.openstreetmap.org/way/1080595427) · [Reference](https://www.iitk.ac.in/doms/icfmcf/assets/data/Visitors-Guide.pdf#page=8) |
+| Annai Vailankanni Shrine Basilica | Besant Nagar | 80.2699823, 12.9952007 | [Location](https://www.openstreetmap.org/way/355724162) · [Reference](https://annaivailankannibasilicachennai.com/mass-timings) |
+| Tiger Cave | Saluvankuppam | 80.2092788, 12.6570399 | [Location](https://www.openstreetmap.org/way/123059911) · [Reference](https://www.incredibleindia.gov.in/en/tamil-nadu/mamallapuram/tiger-cave) |
+| Higginbothams Bookshop | Anna Salai | 80.2664495, 13.0652631 | [Location](https://www.openstreetmap.org/way/931353321) · [Reference](https://en.wikipedia.org/wiki/Higginbotham%27s) |
+| Tamil Nadu Police Museum | Egmore | 80.2630336, 13.0739102 | [Location](https://www.openstreetmap.org/way/355095196) · [Reference](https://tnpolicemuseumchennai.com/visit-museum/) |
+| Langs Garden Park | Pudupet | 80.2671426, 13.0722445 | [Location](https://www.openstreetmap.org/way/214711576) · [Reference](https://www.mypacer.com/parks/291137/langs-garden-park-chennai) |
+| Ega Cinemas | Kilpauk | 80.2403937, 13.0778908 | [Location](https://www.openstreetmap.org/way/215475864) · [Reference](https://www.district.in/movies/ega-cinemas-rgb-laser-kilpauk-chennai-CD1042615) |
+| Ashok Nagar Circle Library | Ashok Nagar | 80.2142, 13.03194 | [Location](https://www.openstreetmap.org/node/4317995092) · [Reference](https://www.latlong.net/poi/district-circle-library-ashok-nagar-520123) |
+| Agatheeswarar and Velveeswarar Temple | Valasaravakkam | 80.1777022, 13.0413889 | [Location](https://www.openstreetmap.org/node/597593837) · [Reference](https://hrce.tn.gov.in/hrcehome/index_temple.php?tid=117) |
+| Sri Sai Nagar Park | Thoraipakkam | 80.2344608, 12.9515472 | [Location](https://www.openstreetmap.org/way/468598860) · [Reference](https://www.mirrornow.in/chennai-news/greater-chennai-corporation-repairs-sri-sai-nagar-park-article-154758191) |
+| Manali MTC Terminus | Manali | 80.2571585, 13.1699771 | [Location](https://www.openstreetmap.org/node/321659385) · [Reference](https://mtcbus.tn.gov.in/Home/bustimingsearch) |
+| Mogappair West Bus Terminus | Mogappair | 80.1704109, 13.0822086 | [Location](https://www.openstreetmap.org/node/5230370403) · [Reference](https://mtcbus.tn.gov.in/Home/bustimingsearch) |
+| Poonamallee MTC Terminus | Poonamallee | 80.0949546, 13.0511602 | [Location](https://www.openstreetmap.org/node/248454339) · [Reference](https://mtcbus.tn.gov.in/Home/bustimingsearch) |
+| Kelambakkam Bus Station | Kelambakkam | 80.2219138, 12.7862772 | [Location](https://www.openstreetmap.org/way/125234704) · [Reference](https://mtcbus.tn.gov.in/Home/bustimingsearch) |
+| Sholinganallur Bus Stop | Sholinganallur | 80.2275695, 12.901036 | [Location](https://www.openstreetmap.org/node/12361399925) · [Reference](https://mtcbus.tn.gov.in/Home/bustimingsearch) |
 
 ### Evidence and reuse
 
 - Wikipedia coordinates are secondary references. Article text is subject to [Wikimedia terms](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) including CC BY-SA. Wikidata structured data is CC0. Mapcarta links identify OpenStreetMap features. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL. Retain this credit and consult the licence before distributing a derived database.
-- District cinema and dining listings, OpenCorpData and Jain Stavan are secondary sources. Recheck the exact branch, spelling, address and pin. No menus, reviews, ratings, directory photos or screenshots are republished. Official sites, news articles and directories retain their rights. Use factual references and original bilingual writing. No new external media was copied. Collection covers reuse credited gallery images.
+- District cinema and dining listings, OpenCorpData and Jain Stavan are secondary sources. Recheck the exact branch, spelling, address and pin. No menus, reviews, ratings, directory photos or screenshots are republished. Official sites, news articles and directories retain their rights. Use factual references and original bilingual writing. Gallery images and collection covers have their own credits and reuse terms.
 - See [Southern Railway](https://sr.indianrailways.gov.in/offerings/schemes-and-services/preview/757) for rail schedules and [MTC](https://mtcbus.tn.gov.in/Home/bustimingsearch) for buses. The station layer covers a selection of rail points. Services and interchanges need operator confirmation.
 - Historical context uses [the railway opening record](https://swr.indianrailways.gov.in/uploads/files/1600160163987-Formal%20opening%20of%20Madras%20Railway.pdf), [Integral Coach Factory](https://icf.indianrailways.gov.in/ministry/about-us), [AVM](https://www.avm.in/avm-heritage-museum), [Anna Centenary Library](https://www.annacentenarylibrary.org/) and [reporting on Victoria Public Hall](https://www.newindianexpress.com/cities/chennai/2025/Dec/24/victoria-hall-gets-back-its-lost-glory-opened-to-public-in-chennai). The old municipal news PDF returned 404. Area and cinema readings include [Kodambakkam](https://www.sahapedia.org/conversation-prof-venkatesh-chakravarthy-film-studios-chennai-history-and-challenges), [Washermanpet](https://www.dtnext.in/news/chennai/washermanpet-chennais-lanes-of-labour-and-legacy-844406), [On screen in Chennai](https://www.deccanchronicle.com/lifestyle/viral-and-trending/270816/madras-day-madras-through-films.html). Historical film references do not establish rights to visit or shoot there.
 - See [district emergency contacts](https://chennai.nic.in/helpline/), [IMD Chennai](https://mausam.imd.gov.in/chennai/), [INCOIS wave alerts](https://incois.gov.in/site/services/hwa.jsp) and [Tamil Nadu](https://www.tn.gov.in/about_tn.php) for local information. [BAPASI](https://www.bapasi.com/) and the [fair programme](https://www.chennaibookfair.com/events) support an editorial calendar item. See [editorial maintenance](CITY_UPDATES.md#editorial-calendar).
@@ -176,7 +217,7 @@ The [additional records](../src/catalog/fieldwork.js) join the [catalog](../src/
 Use [visitor data](../src/catalog/visits.js) for the published schedule text, recurring IST intervals, dated facilities and admission amounts. Preserve conflicting evidence as a confirmation warning. A stated ramp, wheelchair or dedicated toilet does not verify a continuous step-free route or room dimensions. Free admission requires explicit evidence. Family, photography, indoor and seasonal picks reflect editorial judgment.
 
 - [Madras Crocodile Bank](https://madrascrocodilebank.org/visit_us)
-- [DakshinaChitra](https://pages.razorpay.com/dakshinachitraEntryTicket)
+- [DakshinaChitra](https://dakshinachitra.net/visit/)
 - [Government Museum](https://govtmuseumchennai.org/)
 - [Victoria Public Hall](https://gccservices.in/victoriapublichall/visit)
 - [Anna Centenary Library](https://www.annacentenarylibrary.org/) · [Anna Centenary Library · facilities 1](https://www.annacentenarylibrary.org/pages/view/for-differently-abled-persons) · [Anna Centenary Library · facilities 2](https://www.annacentenarylibrary.org/pages/view/facilities)
@@ -186,6 +227,12 @@ Use [visitor data](../src/catalog/visits.js) for the published schedule text, re
 - [Roja Muthiah Research Library](https://rmrl.in/en/visit)
 - [VGP Marine Kingdom](https://vgpmarinekingdom.in/)
 - [Little Mount · St Thomas Cave](https://www.newindianexpress.com/amp/story/cities/chennai/2026/Jun/02/slices-of-nature-in-chennai)
+
+- [Vandalur Zoo timings and entry rules](https://aazp.in/zoo-timings/), [tariff](https://aazp.in/tariff-of-zoo/) and [amenities](https://aazp.in/visitor-amenities/). Keep the last ticket cutoff and powered wheelchair restriction separate from closing time.
+- [Chennai Snake Park](https://chennaisnakepark.in/) and [Ramakrishna Math](https://chennaimath.org/spiritual) for visitor hours, camera charges where listed and the shrine’s midday break.
+- [Children’s Museum](https://govtmuseumchennai.org/museum-section/childrens-museum) for building-specific ramp and lift information.
+- See the [station lift and parking review](IMAGERY.md#physical-access) for station-specific sources, the staging command, beach access cautions and wheelchair services.
+- [CMRL network facilities](https://chennaimetrorail.org/facilities-for-differently-abled-people/) and [Central and Meenambakkam facilities](https://chennaimetrorail.org/wp-content/uploads/2026/09/Press-Release-04.07.2026-English.pdf#page=1). Preserve the distinction between network design, a specific station and the paid area.
 
 ### Maintenance intervals
 

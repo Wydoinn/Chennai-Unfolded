@@ -71,6 +71,7 @@ export function setup(root, ids, index) {
  ${select('mode', 'Travel', 'பயணம்', [
    ['walk', t('Walk', 'நடை')],
    ['drive', t('Drive', 'வாகனம்')],
+   ['cycle', t('Cycle · mixed traffic', 'மிதிவண்டி · பொதுச் சாலை')],
    ['metro', t('Metro + transfer allowance', 'மெட்ரோ மற்றும் பயண நேரம்')],
  ])}
  ${select('stay', 'Minutes per visit', 'ஒவ்வோர் இடத்திலும் நேரம்', minutes([15, 30, 45, 60, 90, 120]), 45)}
@@ -142,7 +143,19 @@ export function setup(root, ids, index) {
               date.set.slice(11) +
               ' · ' +
               date.hi +
-              '°C'
+              '°C' +
+              (date.rain == null
+                ? ''
+                : ' · ' + t('Peak rain chance ', 'அதிகபட்ச மழை வாய்ப்பு ') + date.rain + '%') +
+              (date.rain > 0
+                ? ' · ' +
+                  href(
+                    'atlas',
+                    t('Rainy-day alternatives', 'மழை நாளுக்கான இடங்கள்'),
+                    'inline',
+                    '&amp;collection=monsoon',
+                  )
+                : '')
         })
         .catch(() => {})
     const plans = check ? [await schedule(ids, o)] : await suggest(o)

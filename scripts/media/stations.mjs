@@ -11,7 +11,7 @@ const browser = await chromium.launch()
 try {
   const p = await browser.newPage({ viewport: { width: 1200, height: 800 } })
   for (const [i, s] of stations.entries()) {
-    if (!s.photo.diagram) continue
+    if (!s.diagram) continue
     const station = s.ta.area
     const sky = palette[i - 3]
     const repeat = (n, fn) => Array.from({ length: n }, (_, j) => fn(j)).join('')
@@ -45,25 +45,7 @@ try {
  </svg>`)
     await p.evaluate(() => document.fonts.ready)
     const input = await p.screenshot()
-    for (const [file, options] of [
-      ['places/atlas-', []],
-      ['thumbs/', ['-resize', '480', '0']],
-    ]) {
-      execFileSync(
-        'cwebp',
-        [
-          '-quiet',
-          ...options,
-          '-q',
-          options.length ? '78' : '88',
-          '-o',
-          'public/images/' + file + s.id + '.webp',
-          '--',
-          '-',
-        ],
-        { input },
-      )
-    }
+    execFileSync('cwebp', ['-quiet', '-q', '88', '-o', 'public/' + s.diagram, '--', '-'], { input })
   }
 } finally {
   await browser.close()

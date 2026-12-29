@@ -68,6 +68,7 @@ export default defineConfig({
           'index.html',
           'places.html',
           'place/place.css',
+          'routes/stops.json',
           'sw.js',
           ...readdirSync(dir + '/assets').map((f) => 'assets/' + f),
         ]) {

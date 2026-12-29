@@ -1,3 +1,4 @@
+import stationAccess from './station-access.json' with { type: 'json' }
 import { instant } from '../../server/dates.js'
 // Permanent verification links remain useful when scheduled information
 // expires or a venue does not permit automated collection.
@@ -22,7 +23,7 @@ export const hours = {
   dakshina: {
     en: 'Open 10 am – 6 pm on weekdays and 10 am – 7 pm at weekends. Closed Tuesdays.',
     ta: 'வார நாட்களில் காலை 10 – மாலை 6, வார இறுதியில் காலை 10 – மாலை 7. செவ்வாய்க்கிழமை விடுமுறை.',
-    source: 'https://pages.razorpay.com/dakshinachitraEntryTicket',
+    source: visits.dakshina,
     checked: '2026-12-29',
   },
   museum: {
@@ -35,6 +36,25 @@ export const hours = {
 
 const reviewed = '2026-12-29'
 Object.assign(hours, {
+  zoo: {
+    en: '9 am – 5 pm except Tuesdays. Booking closes at 4:30 pm. The zoo permits manual wheelchairs and excludes powered chairs. Confirm arrangements before travel.',
+    ta: 'செவ்வாய் தவிர காலை 9 – மாலை 5. சீட்டு விற்பனை மாலை 4.30 வரை. கையால் இயக்கும் சக்கர நாற்காலிக்கு அனுமதி உண்டு. மின்சாரச் சக்கர நாற்காலிக்கு அனுமதியில்லை. முன்பே உறுதிப்படுத்துங்கள்.',
+    source: visits.zoo,
+    checked: reviewed,
+  },
+  snake: {
+    en: '9 am – 5:30 pm except Tuesdays. Camera charges apply, including ₹20 for a phone camera.',
+    ta: 'செவ்வாய் தவிர காலை 9 – மாலை 5.30. கைப்பேசியில் படம் எடுக்க ₹20. பிற கேமராக்களுக்கும் கட்டணம் உண்டு.',
+    source: 'https://chennaisnakepark.in/',
+    checked: reviewed,
+  },
+  ramakrishna: {
+    en: 'Shrine open 5 – 11:45 am and 3 – 9 pm. Check special programmes.',
+    ta: 'காலை 5 – 11.45, பிற்பகல் 3 – இரவு 9. சிறப்பு நிகழ்ச்சிகளை முன்பே விசாரிக்கவும்.',
+    source: 'https://chennaimath.org/spiritual',
+    checked: reviewed,
+  },
+
   victoria: {
     en: '8 am – 6 pm except Tuesdays. Online tickets only. Bring Aadhaar and the booking receipt. Check alternatives with the hall before booking. No photography or video inside.',
     ta: 'செவ்வாய் தவிர காலை 8 – மாலை 6. இணையத்தில் மட்டும் முன்பதிவு. ஆதார் அட்டையும் ரசீதும் தேவை. மாற்று ஆவணம் குறித்து முன்பே விசாரிக்கவும். உள்ளே புகைப்படம், காணொளி எடுக்க அனுமதியில்லை.',
@@ -68,6 +88,14 @@ Object.assign(hours, {
 })
 // IST minutes. A missing timetable is not evidence of all-day opening.
 export const schedules = {
+  zoo: { closed: [2], slots: [[540, 1020]], lastTicket: 990 },
+  snake: { closed: [2], slots: [[540, 1050]] },
+  ramakrishna: {
+    slots: [
+      [300, 705],
+      [900, 1260],
+    ],
+  },
   victoria: { closed: [2], slots: [[480, 1080]] },
   croc: { closed: [1], slots: [[540, 1020]] },
   avm: { closed: [1, 2, 3, 4], slots: [[600, 1020]] },
@@ -98,9 +126,109 @@ export function availability(id, date, minute, stay = 0) {
   if (!Number.isFinite(weekday)) return 'unknown'
   if (rule.closed?.includes(weekday) || rule.holidays?.includes(date.slice(5))) return 'closed'
   if (rule.disputed) return 'confirm'
+  if (minute >= rule.lastTicket) return 'outside'
   return rule.slots.some(([a, b]) => minute >= a && minute < b && minute + stay <= b) ? 'regular' : 'outside'
 }
+export const metroAccess = 'https://chennaimetrorail.org/facilities-for-differently-abled-people/'
+export const metroToilets =
+  'https://chennaimetrorail.org/wp-content/uploads/2026/09/Press-Release-04.07.2026-English.pdf#page=1'
+// Specific street lift entrances and parking entrances are different facts.
+export const stationChecked = stationAccess.checked
+export function stationDetails(id) {
+  const row = stationAccess.rows[id]
+  if (!row) return null
+  const labels = (list, ta = false) =>
+    list.map((v) => (v === 'Main' ? (ta ? 'முதன்மை' : 'Main') : v)).join(', ')
+  const { street, parking } = row
+  return [
+    (street.length
+      ? 'Street lift entrances listed by CMRL · ' + labels(street)
+      : 'CMRL lists a street lift without an entrance code') +
+      (parking.length ? ' · Parking entrance · ' + labels(parking) : '') +
+      '. Confirm working lifts and the route to your platform with station staff.',
+    (street.length
+      ? 'தெருவிலிருந்து மின்தூக்கி உள்ளதாக மெட்ரோ குறிப்பிடும் நுழைவாயில்கள் · ' + labels(street, true)
+      : 'தெருவிலிருந்து மின்தூக்கி இருப்பதாகக் குறிப்பு உண்டு. நுழைவாயில் எண் இல்லை.') +
+      (parking.length ? ' · வாகன நிறுத்த நுழைவாயில் · ' + labels(parking, true) : '') +
+      '. மின்தூக்கி இயங்குகிறதா, நடைமேடைக்குச் செல்லும் வழி எது என ஊழியரிடம் விசாரியுங்கள்.',
+  ]
+}
 export const practical = {
+  marina: {
+    source: 'https://accessiblechennai.wordpress.com/beach-access/',
+    facilities:
+      'https://www.newindianexpress.com/cities/chennai/2026/Oct/21/gcc-floats-rs-44-cr-tender-to-rebuild-marina-beach-ramp',
+    checked: reviewed,
+    note: [
+      'December 2026 access update · Accessible Chennai reports the boardwalk opposite Vivekananda House unavailable for reconstruction. The separate Blue Flag section lists mats and beach wheelchairs. Confirm the entrance and equipment before travel.',
+      'டிசம்பர் 2026 · விவேகானந்தர் இல்லம் எதிரில் உள்ள மரப்பாதையை மறுகட்டுமானத்தால் பயன்படுத்த முடியாது என ஆக்செசிபிள் சென்னை தெரிவிக்கிறது. தனியான நீலக்கொடி பகுதியில் விரிப்புகளும் கடற்கரைச் சக்கர நாற்காலிகளும் இருப்பதாகக் குறிப்பு உள்ளது. செல்லும் முன் உறுதிப்படுத்துங்கள்.',
+    ],
+  },
+  elliot: {
+    source: 'https://accessiblechennai.wordpress.com/beach-access/',
+    checked: reviewed,
+    note: [
+      'Accessible Chennai reported a maintenance closure of the beach boardwalk in the second half of December 2026. Confirm reopening before relying on it.',
+      'டிசம்பர் 2026 இரண்டாம் பாதியில் கடற்கரை மரப்பாதை பராமரிப்புக்காக மூடப்பட்டதாக ஆக்செசிபிள் சென்னை தெரிவித்தது. மீண்டும் திறந்துள்ளதா என விசாரியுங்கள்.',
+    ],
+  },
+  express: {
+    wheelchair: true,
+    source: 'https://expressavenue.in/ea-services.html',
+    checked: reviewed,
+    note: [
+      'Free wheelchairs can be reserved through Guest Services inside the main entrance. Confirm availability before travelling.',
+      'முதன்மை வாயிலுக்குள் உள்ள விருந்தினர் சேவை மையத்தில் இலவசச் சக்கர நாற்காலியை முன்பதிவு செய்யலாம். கிடைப்பதை முன்பே உறுதிசெய்யுங்கள்.',
+    ],
+  },
+  zoo: {
+    adult: 200,
+    parking: true,
+    seating: true,
+    shade: true,
+    water: true,
+    toilets: true,
+    manualOnly: true,
+    phone: '+91 44 29542301',
+    source: 'https://aazp.in/tariff-of-zoo/',
+    facilities: 'https://aazp.in/visitor-amenities/',
+    checked: reviewed,
+    note: [
+      'Rest shelters, a feeding room, rental cycles and battery vehicles are listed. Additional fares and camera charges apply. The zoo lists free admission for disabled visitors.',
+      'ஓய்வு நிழற்குடைகள், பாலூட்டும் அறை, வாடகை மிதிவண்டி, மின்வாகனம் உள்ளன. வாகனத்துக்கும் கேமராவுக்கும் தனிக் கட்டணம். மாற்றுத்திறனாளிகளுக்கு நுழைவு இலவசம்.',
+    ],
+  },
+  museum: {
+    ramp: true,
+    lift: true,
+    source: 'https://govtmuseumchennai.org/museum-section/childrens-museum',
+    checked: reviewed,
+    note: [
+      'Ramp and lift reported for the Children’s Museum building only. Check which galleries are open.',
+      'குழந்தைகள் அருங்காட்சியகக் கட்டடத்தில் மட்டும் சாய்தளம், மின்தூக்கி உறுதிப்படுத்தப்பட்டுள்ளது. திறந்திருக்கும் கூடங்களை விசாரியுங்கள்.',
+    ],
+  },
+  snake: { adult: 30, photo: true, source: hours.snake.source, checked: reviewed },
+  'metro-chennai-central': {
+    restroom: true,
+    ramp: true,
+    source: metroToilets,
+    checked: reviewed,
+    note: [
+      'Accessible toilets and baby changing stations on the unpaid concourse. Check the route from your entrance.',
+      'கட்டணப் பகுதிக்கு வெளியே மாற்றுத்திறனாளிகளுக்கான கழிப்பறையும் குழந்தைக்கு உடை மாற்றும் வசதியும் உள்ளன. உங்கள் நுழைவாயிலிலிருந்து செல்லும் வழியை விசாரியுங்கள்.',
+    ],
+  },
+  'metro-meenambakkam': {
+    toilets: true,
+    source: metroToilets,
+    checked: reviewed,
+    note: [
+      'Upgraded passenger toilets are inside the paid area at platform 2.',
+      'மேம்படுத்தப்பட்ட பயணிகள் கழிப்பறை இரண்டாம் நடைமேடையின் கட்டணப் பகுதிக்குள் உள்ளது.',
+    ],
+  },
+
   victoria: {
     booking: true,
     photo: false,
@@ -149,21 +277,28 @@ export const practical = {
 }
 const groups = {
   indoor:
-    'victoria museum library connemara gallery planetarium roja aquarium avm theatre express spencer vivekananda',
+    'ashok-library higginbothams police-museum ega victoria museum library connemara gallery planetarium roja aquarium avm theatre express spencer vivekananda',
   outdoor:
-    'shenoy marina elliot kovalam beach luz tower natesan semmozhi madhavaram panagal chetpet shore rathas rock monolith war-cemetery labour schmidt pondy',
+    'langs cave shenoy marina elliot kovalam beach luz tower natesan semmozhi madhavaram panagal chetpet shore rathas rock monolith war-cemetery labour schmidt pondy',
   family: 'library museum rail-museum aquarium planetarium zoo snake croc luz madhavaram tower avm dakshina',
   birds: 'korattur pallikaranai ennore-creek',
   breakfast: 'rayar ratna',
   rail: 'central station-egmore port chennai-beach tambaram ennore-station',
   context:
-    'dare amir bridge ennore-creek korattur pallikaranai puzhal porur guindy iit anna-uni university presidency senate palace highcourt kasimedu adyar tol',
+    'sai-park wallajah dare amir bridge ennore-creek korattur pallikaranai puzhal porur guindy iit anna-uni university presidency senate palace highcourt kasimedu adyar tol',
   worship:
-    'ashta santhome armenian co-cathedral anderson jain partha kapali thousand mary ganga thyagaraja kalikambal vadapalani marundeeswarar little-mount mount',
+    'church basilica wallajah ramakrishna velveeswarar ashta santhome armenian co-cathedral anderson jain partha kapali thousand mary ganga thyagaraja kalikambal vadapalani marundeeswarar little-mount mount',
 }
 for (const key in groups) groups[key] = new Set(groups[key].split(' '))
 export function trait(p, key, now = Date.now()) {
+  const station = stationAccess.rows[p.id]
+  if (station) {
+    if (key === 'lift') return true
+    if (key === 'liftEntrance') return station.street.length > 0
+    if (key === 'parking') return station.parking.length > 0
+  }
   const f = practical[p.id]
+  if (key === 'toilets') return !!(f?.toilets || f?.restroom)
   if (key === 'free') return f?.adult === 0
   if (key === 'rail') return !!p.corridor || groups.rail.has(p.id)
   if (key === 'open') {

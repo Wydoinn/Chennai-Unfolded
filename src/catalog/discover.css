@@ -169,19 +169,29 @@
   line-height: 1.9;
 }
 .station-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 8px;
-  flex-wrap: wrap;
   padding: 8px 0;
 }
 .station-strip .outline {
-  display: grid;
-  gap: 3px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 7px;
   text-align: left;
   border-radius: 12px;
-  max-width: 100%;
-  white-space: normal;
   overflow-wrap: anywhere;
+}
+.station-strip img {
+  width: 56px;
+  height: 52px;
+  border-radius: 6px;
+  flex: none;
+}
+.station-strip small {
+  display: block;
+  margin-top: 4px;
+  color: var(--soft);
 }
 
 .network ul {
@@ -338,4 +348,47 @@
 .guide-shelf .shelf .listing {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+[data-bus-output] {
+  overflow-wrap: anywhere;
+}
+[data-bus-output] li {
+  margin-block: 0.55em;
+}
+[data-bus-output] label {
+  display: grid;
+  gap: 0.6em;
+  margin-block: 1em;
+}
+[data-bus-output] input {
+  min-width: 0;
+  width: 100%;
+}
+.tabs.travel-modes {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.photo-trails {
+  margin-block: 1.25rem;
+  padding-block: 1rem;
+  border-block: 1px solid currentColor;
+}
+.photo-trails p {
+  font-size: 0.92rem;
+  margin-bottom: 0;
+}
+.photo-trails a {
+  white-space: normal;
+  text-align: start;
+}
+.station-facilities {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 34rem;
+  margin: 1rem 0;
+}
+.station-facilities select {
+  min-width: 0;
+  width: 100%;
 }

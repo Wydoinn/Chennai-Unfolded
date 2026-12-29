@@ -149,6 +149,12 @@ try {
     }
     assert.equal(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, path)
     if (path === 'live') {
+      assert.equal(
+        await panel
+          .locator('[itemtype="https://schema.org/Event"] [itemprop=startDate]')
+          .getAttribute('content'),
+        '2029-12-31T23:56:00+05:30',
+      )
       await q.fill('#event-search', 'Tamil')
       assert.equal(await title.count(), 0)
       await q.click('[data-reset-events]')

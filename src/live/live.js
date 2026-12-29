@@ -40,7 +40,7 @@ export function refresh(reconnected = false) {
           (key === 'air'
             ? `<h2>${v.aqi} <span>US AQI</span></h2>PM₂.₅ · ${v.pm} μg/m³`
             : `<h2>${v.temp}°C</h2>${t('Humidity', 'ஈரப்பதம்')} · ${v.humidity}%<div class="row">${icon('Sunrise')} ${days[0].rise.slice(11)} ${icon('Sunset')} ${days[0].set.slice(11)}</div>
- ${days.map((d) => `<p>${date(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${d.lo}° – ${d.hi}°C</p>`).join('')}`) +
+ ${days.map((d) => `<p>${date(d.date, { weekday: 'short', day: 'numeric', month: 'short' })} · ${d.lo}° – ${d.hi}°C${d.rain == null ? '' : ' · ' + t('Peak rain chance ', 'அதிகபட்ச மழை வாய்ப்பு ') + d.rain + '%'}</p>`).join('')}`) +
           `<small>${old ? t('Stale model estimate', 'பழைய கணிப்பு') : t('Model estimate', 'மாதிரிக் கணிப்பு')} · ${date(stamp, { dateStyle: 'medium', timeStyle: 'short' })} IST</small>`
       })
       .catch(() => {

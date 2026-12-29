@@ -1,5 +1,6 @@
+import { imageNote } from '../catalog/cards.js'
 import { updatesFor } from '../live/events.js'
-import { guides } from '../catalog/guides.js'
+import { guides } from '../catalog/walks.js'
 import { byId } from '../catalog/content.js'
 import { t, href, icon, button, name, pic, toast } from '../shared/ui.js'
 
@@ -46,7 +47,7 @@ export function walk(key) {
     <ol>${g.ids
       .map((id) => {
         const p = byId.get(id)
-        return `<li><button class="listing" data-story="${id}">${pic(p)}<span>${name(p)}</span>${icon('ArrowUpRight', 16)}</button></li>`
+        return `<li><button class="listing" data-story="${id}">${pic(p)}<span>${name(p)}${imageNote(p)}</span>${icon('ArrowUpRight', 16)}</button></li>`
       })
       .join('')}</ol>
     ${updatesFor('guide', g.ids, g.area[0])}

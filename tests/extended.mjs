@@ -107,7 +107,7 @@ try {
   await p.waitForSelector('#road[aria-busy=false] .road-legs')
   assert.notEqual(await p.textContent('#road h2'), walk)
   await p.selectOption('#stop-minutes', '30')
-  assert.match(await p.textContent('.time-budget output'), /1 h 10 min/)
+  assert.match(await p.textContent('.time-budget output'), /1 h 12 min/)
   await capture('street-plan')
   await audit('route budget')
   await p.click('#road [data-nav=map]')
@@ -223,6 +223,22 @@ try {
   assert.ok(focusPoint.y > status.y + status.height)
   assert.equal(await p.locator('.metro-trace').count(), 3)
   await capture('metro-phone')
+  // A cached file can decode even when a mobile breakpoint hides it.
+  for (const [width, height] of [
+    [320, 690],
+    [568, 320],
+  ]) {
+    await p.setViewportSize({ width, height })
+    const preview = p.locator('.map-card .listing img')
+    await preview.evaluate((img) => img.decode())
+    assert.ok(await preview.isVisible(), 'Metro preview hidden at ' + width)
+    await checkWidth()
+  }
+  await p.goto(base + '?view=plan&days=metro-kumananchavadi,metro-chennai-central')
+  await p.setViewportSize({ width: 320, height: 690 })
+  await p.waitForSelector('.stop .listing img')
+  assert.equal(await p.locator('.stop .listing img:visible').count(), 2)
+  await checkWidth()
   for (const dest of ['atlas', 'plan&days=marina,central', 'live']) {
     await p.goto(base + '?view=' + dest)
     await p.waitForSelector('main h1')

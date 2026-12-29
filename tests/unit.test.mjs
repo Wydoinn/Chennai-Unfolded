@@ -1,4 +1,4 @@
-import { additions } from '../src/catalog/fieldwork.js'
+import { imageLabel } from '../src/catalog/image-labels.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -19,22 +19,23 @@ import { validate } from '../src/live/services.js'
 
 test('catalog, references and bilingual content', () => {
   assert.equal(byId.size, places.length)
-  assert.ok(gallery.every((p) => p.q))
-  assert.deepEqual(
-    places.filter((p) => !p.photo).map((p) => p.id),
-    [
-      'thyagaraja',
-      'kalikambal',
-      'co-cathedral',
-      'kasimedu',
-      'ennore-creek',
-      'ennore-station',
-      ...additions.map((p) => p.id),
-    ],
-  )
+  const reviewed = JSON.parse(readFileSync('data/field-photos.json'))
+  assert.ok(gallery.every((p) => p.q || reviewed[p.id]))
+  for (const [id, src] of Object.entries(reviewed)) {
+    const p = byId.get(id)
+    assert.equal(p.photo.source, src.source)
+    assert.equal(p.photo.author, src.author)
+    assert.equal(p.photo.licenseUrl, src.licenseUrl)
+    assert.ok(p.en.alt && p.ta.alt)
+  }
+  assert.equal(gallery.length, places.length)
+  for (const p of gallery.filter((p) => p.photo.context)) {
+    assert.equal(imageLabel(p.photo).length, 2)
+    assert.ok(reviewed[p.id].subject)
+  }
   assert.deepEqual(
     gallery.filter((p) => p.photo.artificial).map((p) => p.id),
-    ['burma', 'metro-karayanchavadi', 'metro-kumananchavadi', 'metro-kattupakkam', 'metro-iyyapanthangal'],
+    ['burma'],
   )
   assert.equal(new Set(gallery.map((p) => p.photo.source || p.id)).size, gallery.length)
   const coords = new Set()
@@ -50,10 +51,14 @@ test('catalog, references and bilingual content', () => {
     const [lng, lat] = p.coordinates
     assert.ok(lng >= 80 && lng <= 80.33 && lat >= 12.55 && lat <= 13.25)
     coords.add(p.coordinates.join())
-    if (!p.photo) continue
+    for (const language of [p.en, p.ta]) {
+      assert.ok(language.alt && language.alt !== language.name, p.id)
+    }
     if (!p.photo.artificial) {
       assert.match(p.photo.source, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
-      assert.match(p.photo.licenseUrl, /^https:\/\/creativecommons\.org\//)
+      if (p.photo.license === 'Public domain' && p.photo.licenseUrl.endsWith('#Licensing'))
+        assert.equal(p.photo.licenseUrl, p.photo.source + '#Licensing')
+      else assert.match(p.photo.licenseUrl, /^https:\/\/creativecommons\.org\//)
     }
     assert.ok(p.photo.author && p.photo.width && p.photo.height)
     assert.ok(
@@ -191,21 +196,21 @@ test('Both road graphs support the published guide sequences and a documented fa
         .map((p) => p.id)
         .sort(),
       [
-        'co-cathedral',
+        'bridge',
         'ennore-creek',
-        'ennore-station',
         'guindy',
-        'kalikambal',
-        'kasimedu',
-        'thyagaraja',
+        'iit',
+        'korattur',
+        'pallikaranai',
+        'porur',
+        'puzhal',
         'zoo',
-        ...additions.map((p) => p.id),
       ].sort(),
     )
     assert.equal(routeThrough(road, ['zoo', 'central']), null)
     assert.equal(routeThrough(road, ['central', 'unknown']), null)
     const route = routeThrough(road, ['marina', 'central'])
-    assert.equal(route.metres, mode === 'walk' ? 4477 : 5108)
+    assert.equal(route.metres, mode === 'walk' ? 4341 : 5213)
     assert.ok(route.offset <= 450)
     for (const guide of guides) {
       assert.ok(byId.get(guide.image)?.photo)
@@ -246,9 +251,9 @@ test('Road validator and least-cost traversal handle alternatives, shared anchor
   assert.throws(() => network(data, 'drive'))
 })
 
-test('Archival registration uses catalog locations and the current road release', () => {
+test('Archival registration uses catalog locations and the archived comparison road release', () => {
   const report = JSON.parse(readFileSync('data/alignment.json'))
-  const track = JSON.parse(readFileSync('data/streets.json'))
+  const track = JSON.parse(readFileSync('data/comparison-roads.json'))
   assert.equal(report.release, track.release)
   const layer = JSON.parse(gunzipSync(readFileSync('public/routes/madras.bin')))
   assert.equal(layer.license, 'ODbL-1.0')
@@ -346,4 +351,21 @@ test('Themed tours require an explicit index and remain separate from routes, Me
   }
   assert.equal(scope('view=map&category=__proto__').list.length, places.length)
   assert.equal(camera('80.2,12.9,7.4,0,0').zoom, 7.4)
+})
+
+test('all Metro stations use real photos and distinguish network views from station photos', () => {
+  const stations = places.filter((p) => p.line)
+  assert.equal(stations.length, 51)
+  for (const p of stations) {
+    assert.ok(p.photo.source && !p.photo.artificial, p.id)
+    if (p.photo.context) {
+      assert.equal(p.photo.context, 'metro')
+      assert.ok(existsSync('public/' + p.diagram))
+      assert.equal(p.en.alt, p.photo.alt[0])
+    }
+  }
+  assert.deepEqual(
+    stations.filter((p) => p.photo.context).map((p) => p.id),
+    ['metro-karayanchavadi', 'metro-kumananchavadi', 'metro-kattupakkam', 'metro-iyyapanthangal'],
+  )
 })

@@ -40,7 +40,8 @@ export function validate(key, { current: c, daily: d }) {
         !range(hi, lo, 65)
       )
         throw Error('Invalid forecast')
-      return { date, rise, set, lo, hi }
+      const chance = d.precipitation_probability_max?.[i]
+      return { date, rise, set, lo, hi, rain: range(chance, 0, 100) ? chance : null }
     }),
   }
 }
@@ -53,7 +54,8 @@ async function request(key) {
     timezone: 'Asia/Kolkata',
     forecast_days: '3',
   })
-  if (key === 'forecast') params.set('daily', 'temperature_2m_max,temperature_2m_min,sunrise,sunset')
+  if (key === 'forecast')
+    params.set('daily', 'temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max')
   for (let i = 0; i < 2; i++) {
     const res = await fetch(`https://${host}/v1/${path}?${params}`, {
       signal: AbortSignal.timeout(6500),

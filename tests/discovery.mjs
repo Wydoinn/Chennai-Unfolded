@@ -47,10 +47,22 @@ try {
       assert.equal(await p.locator('#results [data-story=library]').count(), 1)
       await p.click('.result-tools [data-nav=map]')
       await p.waitForSelector('.local')
-      assert.equal(await p.locator('.local [data-select]').count(), 1)
+      assert.equal(await p.locator('.local [data-select]').count(), 2)
+      await p.goto(base + '?view=atlas&section=metro')
+      for (const [key, count] of [
+        ['parking', 38],
+        ['toilets', 2],
+        ['liftEntrance', 47],
+      ]) {
+        await p.selectOption('#facility', key)
+        assert.equal(await p.locator('#results [data-story]').count(), count)
+      }
+      await p.click('#results [data-story=metro-chennai-central]')
+      assert.match(await p.textContent('#modal'), /B2/)
       await p.goto(base + '?view=atlas&collection=cinema')
       await p.waitForSelector('.field-intro')
       await p.click('#results [data-story=avm]')
+      assert.match(await p.textContent('#modal figcaption'), /Studio grounds/)
       await p.locator('#modal details').first().locator('summary').click()
       await p.locator('#modal details').nth(1).locator('summary').click()
       await p.fill('#list-form input', 'Weekend')
@@ -110,6 +122,41 @@ try {
         await p.setViewportSize({ width, height: 800 })
         await fit('plan ' + width)
       }
+      await p.setViewportSize({ width: 320, height: 740 })
+      async function findBus() {
+        await p.goto(base + '?view=atlas')
+        await p.click('details[data-buses=""] summary')
+        await p.fill('[data-bus-output] input', '29C')
+        await p.waitForSelector('[data-bus-output] li')
+        assert.match(await p.textContent('[data-bus-output] li'), /29C/)
+        await fit('bus search')
+      }
+      await findBus()
+      await p.goto(base + '?view=atlas&collection=photography')
+      await p.click('.photo-trails [href*="collection=afterdark"]')
+      await p.waitForSelector('.field-intro h2:has-text("Anna Salai after dark")')
+      await fit('photography')
+      await scan('photography')
+      await p.goto(base + '?view=plan&days=panagal,natesan,pondy')
+      await p.click('button[data-mode=cycle]')
+      await p.waitForSelector('#road .route-note:has-text("mixed traffic")')
+      assert.equal(await p.locator('#road .road-legs li').count(), 2)
+      const total = (await p.locator('#road .road-legs b').allTextContents()).reduce(
+        (sum, leg) => sum + Number.parseInt(leg, 10),
+        0,
+      )
+      assert.equal(await p.textContent('#road h2'), total + ' min')
+      assert.equal(await p.textContent('#road output'), total + ' min')
+      await fit('cycle')
+      await p.click('#road a[data-nav=map]')
+      await p.waitForSelector('.route-label')
+      assert.match(p.url(), /mode=cycle/)
+      assert.match(await p.textContent('.route-label'), /Cycle/)
+      await p.goto(base + '?view=plan&days=kapali,elliot')
+      await p.click('details[data-buses] summary')
+      await p.waitForSelector('[data-bus-output] a[href*="/relation/"]')
+      await fit('bus connections')
+      await scan('bus connections')
       await p.goto(base + '?view=history&year=7')
       await p.waitForSelector('.chapter')
       await p.click('[data-year="10"]')
@@ -136,6 +183,7 @@ try {
         await p.click('#schedule-plan summary')
         await p.waitForSelector('[name=duration]')
         await p.waitForSelector('#offline-state')
+        await findBus()
       }
       assert.deepEqual(errors, [])
       console.log(engine.name(), 'discovery, schedule, Tamil reflow and corrections passed')

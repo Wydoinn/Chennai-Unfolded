@@ -1,26 +1,31 @@
 {
-  "release": "2026-11-18.0",
+  "release": "2026-12-28",
   "bbox": [
     80.02,
     12.58,
     80.35,
-    13.22
+    13.26
   ],
-  "source": "https://docs.overturemaps.org/guides/transportation/",
+  "source": "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261228.osm.pbf",
   "license": "ODbL-1.0",
-  "credit": "Overture Maps, \u00a9 OpenStreetMap contributors, TomTom",
-  "processed": "2026-12-13",
-  "inputHash": "d2b0c8233210867eb57b093787ab110d81894345d4dfb3024b0c3d28ea56e8ff",
+  "credit": "\u00a9 OpenStreetMap contributors via Geofabrik",
+  "processed": "2026-12-29",
+  "inputHash": "c707da449958aca6a5f2186e35f328d38ee34aa64b17d17a4a26c894603284af",
   "networks": {
+    "cycle": {
+      "anchors": 96,
+      "edges": 2186,
+      "sha256": "aa3322bdc59a8d0babc19241c500dfc3c8121bb978fafa7d93b122abe8757321"
+    },
     "walk": {
-      "anchors": 127,
-      "edges": 42554,
-      "sha256": "06f096a416967ee7d722bea1d983bf3c7a49e54d481dc12cd06296f5b2aa414c"
+      "anchors": 185,
+      "edges": 8246,
+      "sha256": "8bac2cfbad749f1b8ecb670a6e4f9a6f58c130cfe1833e19b7fa1ce669b2cdfb"
     },
     "drive": {
-      "anchors": 127,
-      "edges": 20653,
-      "sha256": "99672de43458b06431afc34ef208309b782e884bb6123f2f35a330f30c334272"
+      "anchors": 185,
+      "edges": 4665,
+      "sha256": "9a3d89b90ddd55d795b653ad10d92c668fb9058573fde941233f114c6502c63b"
     }
   }
 }

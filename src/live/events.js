@@ -71,7 +71,18 @@ function when(row) {
     (!multiple && timing ? '<br>' + timing : '')
   )
 }
+// Describe only currently displayed, fresh calendar listings. Keep date-only
+// listings date-only instead of assigning an arbitrary local start time.
+function eventMetadata(row) {
+  const iso = (date, time) => esc(date + (time ? 'T' + time + ':00+05:30' : ''))
+  return `<meta itemprop="startDate" content="${iso(row.start, row.time)}">
+  ${row.end && (row.end !== row.start || row.endTime) ? `<meta itemprop="endDate" content="${iso(row.end, row.endTime)}">` : ''}
+  <link itemprop="url" href="${esc(row.url)}">
+  <link itemprop="eventStatus" href="https://schema.org/${row.status === 'rescheduled' ? 'EventRescheduled' : 'EventScheduled'}">
+  <span itemprop="location" itemscope itemtype="https://schema.org/Place"><meta itemprop="name" content="${esc(row.venue)}"></span>`
+}
 function event(row, compact, mode) {
+  const structured = mode === 'calendar' && !row.stale && !!row.venue
   const place = byId.get(row.place)
   const actions =
     place && mode !== 'story'
@@ -85,10 +96,11 @@ function event(row, compact, mode) {
     row.tickets === 'Free' ? t('Free entry', 'இலவச அனுமதி') : row.tickets,
   ].filter((s, i, all) => s && !all.slice(0, i).some((v) => v?.toLowerCase().includes(s.toLowerCase())))
   const type = t(...(Object.hasOwn(categories, row.category) ? categories[row.category] : categories.city))
-  return `<article class="${compact ? 'city-item' : 'event-row'}" data-event="${esc(row.place || 'city')}">
+  return `<article class="${compact ? 'city-item' : 'event-row'}" data-event="${esc(row.place || 'city')}"${structured ? ' itemscope itemtype="https://schema.org/Event"' : ''}>
+   ${structured ? eventMetadata(row) : ''}
    <div><p class="eyebrow">${row.status === 'rescheduled' ? t('Rescheduled', 'நேர மாற்றம்') + ' · ' : ''}${type} · ${t('Feed', 'தானியக்கம்')}</p>
    <div class="event-time">${when(row)}</div></div>
-   <div><h3>${original(row.title)}</h3><p>${info.map(esc).join(' · ')}</p>
+   <div><h3${structured ? ' itemprop="name"' : ''}>${original(row.title)}</h3><p>${info.map(esc).join(' · ')}</p>
    ${attribution(row)}</div>${actions ? `<div class="row">${actions}</div>` : ''}</article>`
 }
 function notices(items) {

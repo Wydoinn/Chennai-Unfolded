@@ -83,6 +83,15 @@ When a reverse proxy runs on the same machine, bind the server to loopback with 
 
 The client settings and server collection switch are independent. To stop all scheduled publisher traffic set `CITY_UPDATES=off` at runtime. To omit all Live data requests from the browser also set both `VITE_` flags to `off` at build time. The interactive map uses a separate tile service.
 
+## Optional private review inbox
+
+The default is file-only review. For a standalone, single-process Node service with persistent private storage, the optional [intake handler](../server/inbox.js) writes pending items into `review.jsonl`. It never publishes them. See [community review](CITY_UPDATES.md#community-review) for decisions and evidence handling. Static hosting and the bundled Vercel functions continue to use file review. No credentials, remote database or mail provider are needed.
+
+1. Include `src/catalog/`, `src/shared/submission.js` and `scripts/review.mjs` in the private Node release for the optional validator and review CLI. Serve only `dist/`. Create a dedicated private directory, mode 0700, owned by the server account, outside the application, web roots and shared drives. Set `REVIEW_DIRECTORY` to its absolute path and `REVIEW_ORIGIN` to the exact HTTPS site origin without a trailing slash. Local HTTP works only on loopback. Restart the Node process. Leave both variables unset to disable online intake.
+2. Forward the original Origin header and body length through the HTTPS proxy. Disable caching and body logging on `/api/suggestions`. The health probe indicates `"review": true` when enabled. It never returns queue contents. Use an isolated test instance for trial receipts.
+3. Allow same-origin JSON POST requests up to 8,000 bytes. The handler accepts at most eight attempts per remote socket address and 60 in total per one-minute window, in memory. A proxy can cause users to share the same address. Rate-limit there as well. Origin checks and a hidden field alone cannot stop scripted spam.
+4. HTTP 202 also covers a normalized duplicate. A 429 indicates throttling. A 503 can mean a journal over 4 MB or a storage or permissions problem. Keep the journal private, mode 0600. Back it up according to the editorial retention policy. Stop intake before rotating or editing the journal, importing offline files or making decisions with the CLI. Do not run concurrent writers. Keep each archive with its receipts and decisions.
+
 ## Verify the running service
 
 ```sh

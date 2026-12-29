@@ -2,7 +2,7 @@ import { byId, places } from '../catalog/content.js'
 import { trait, practical, availability } from '../catalog/visits.js'
 import { nearMetro, nearest } from '../shared/core.js'
 import { instant, day, localDate } from '../../server/dates.js'
-import { itinerary } from './streets.js'
+import { itinerary, cycleLimit } from './streets.js'
 import { metroLeg } from './transit.js'
 
 export const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
@@ -100,6 +100,14 @@ export async function suggest(o, route = itinerary) {
           ((departure?.metres || 0) + plan.walk > +o.walk || departure?.unknown || row.transfer?.unknown)
         )
           continue
+        if (o.mode === 'cycle') {
+          if (departure?.unknown || row.transfer?.unknown) continue
+          const metres = plan.rows.reduce(
+            (total, r) => total + (r.transfer?.metres || 0),
+            departure?.metres || 0,
+          )
+          if (metres > cycleLimit) continue
+        }
         if (o.mode === 'metro' && (departure?.metro === false || row.transfer?.metro === false)) continue
         if (o.budget !== '' && row.price == null) continue
         if (o.known && row.state !== 'regular') continue

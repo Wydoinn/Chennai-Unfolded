@@ -1,3 +1,4 @@
+import { gallery } from '../src/catalog/content.js'
 import '../scripts/results.mjs'
 import { chromium, webkit, firefox } from 'playwright'
 import { writeFile } from 'node:fs/promises'
@@ -40,12 +41,12 @@ for (const engine of [chromium, webkit, firefox]) {
           return cards.length
         })
       const destinations = await decode()
-      assert.equal(destinations, 78)
+      assert.equal(destinations, gallery.filter((p) => !p.line).length)
       await p.click('[data-browse=metro]')
       const full = destinations + (await decode())
       await p.click('[data-browse=places]')
       console.log(full, 'gallery pairs decoded')
-      assert.equal(full, 129)
+      assert.equal(full, gallery.length)
       await p.selectOption('#category', 'culture')
       await p.locator('[data-story=connemara].tile').evaluate((el) => el.scrollIntoView({ block: 'center' }))
       await p.mouse.move(1, 1)

@@ -1,9 +1,8 @@
 import { registerLists, lists, mergeLists } from './catalog/personal.js'
-import { defaults } from './catalog/explore.js'
+import { defaults } from './catalog/geography.js'
 import { selectLight, lightPhotos } from './home/lights.js'
 import { walk, downloadCard } from './home/postcards.js'
 import { refreshCity, filterEvents, keepCalendarState } from './live/events.js'
-import { showCinema } from './cinema/cinema.js'
 import './styles/styles.css'
 import './styles/edition.css'
 import './styles/atlas.css'
@@ -28,8 +27,8 @@ import {
 } from './shared/ui.js'
 import { home, updateSoundControl } from './home/home.js'
 import { header, footer, titles } from './shared/navigation.js'
-import { atlas, results, filtered, filters, guideStrip } from './catalog/discover.js'
-import { historyView } from './history/history.js'
+import './catalog/discover.css'
+import './shared/offline.js'
 import { listing, saved, visited, recent, track, bookmark } from './catalog/cards.js'
 import { story, photoView, credits } from './catalog/story.js'
 import {
@@ -47,8 +46,23 @@ import {
   schedulePanel,
   restoreDays,
 } from './planner/plan.js'
-import { live, refresh } from './live/live.js'
 import { surf, surfPlaying } from './shared/sound.js'
+
+let directory, historyPage, city
+function loadView(view) {
+  if ((view === 'atlas' || view === 'saved') && !directory)
+    return import('./catalog/discover.js').then((module) => {
+      directory = module
+    })
+  if (view === 'history' && !historyPage)
+    return import('./history/history.js').then((module) => {
+      historyPage = module
+    })
+  if (view === 'live' && !city)
+    return import('./live/live.js').then((module) => {
+      city = module
+    })
+}
 
 const main = $('main'),
   dialog = $('#modal'),
@@ -61,6 +75,21 @@ let view,
   photos = [],
   photoIndex = 0,
   viewSession
+// A failed rendition may still have a local counterpart, even before the worker takes control.
+document.addEventListener(
+  'error',
+  ({ target }) => {
+    if (!(target instanceof HTMLImageElement) || target.dataset.retried) return
+    const file = new URL(target.currentSrc || target.src)
+    if (file.origin !== location.origin) return
+    const match = file.pathname.match(/\/images\/(places\/atlas-|thumbs\/)([a-z-]+)\.webp$/)
+    if (!match || !byId.has(match[2])) return
+    target.dataset.retried = 'true'
+    target.removeAttribute('srcset')
+    target.src = './images/' + (match[1] === 'thumbs/' ? 'places/atlas-' : 'thumbs/') + match[2] + '.webp'
+  },
+  true,
+)
 const power = get('lite', navigator.connection?.saveData === true)
 document.documentElement.classList.toggle('lite', power === true)
 const updateFoot = () => ($('footer').innerHTML = footer())
@@ -86,14 +115,31 @@ function render(navigated = false) {
   updateHead()
   networkIndicator()
   updateFoot()
+  const pending = loadView(view)
+  if (pending) {
+    const session = new AbortController()
+    viewSession = session
+    delete main.dataset.view
+    main.innerHTML = `<section class="wrap" role="status">${t('Loading…', 'ஏற்றுகிறது…')}</section>`
+    pending.then(
+      () => {
+        if (!session.signal.aborted) render(navigated)
+      },
+      () => {
+        if (!session.signal.aborted)
+          main.innerHTML = `<section class="wrap" role="alert">${t('Unable to load this page.', 'பக்கத்தை ஏற்ற முடியவில்லை.')} <a href="">${t('Reload', 'மீண்டும் ஏற்று')}</a></section>`
+      },
+    )
+    return
+  }
   const renderers = {
     home,
     walk: () => walk(query.get('guide')),
-    atlas: () => atlas(false, query.get('section'), query),
-    saved: () => atlas(true),
-    history: () => historyView(Number(query.get('year')) || 0),
+    atlas: () => directory.atlas(false, query.get('section'), query),
+    saved: () => directory.atlas(true),
+    history: () => historyPage.historyView(Number(query.get('year')) || 0),
     plan: planner,
-    live,
+    live: () => city.live(),
   }
   if (view === 'history' && !chapters[Number(query.get('year'))]) query.set('year', '0')
   if (['map', 'tour'].includes(view)) {
@@ -176,7 +222,7 @@ function render(navigated = false) {
   if (view === 'plan') void loadRoad()
   if (view === 'live') {
     restoreCalendar?.()
-    refresh()
+    city?.refresh()
   }
   refreshCity()
   if (navigated && changed && !reduced()) {
@@ -219,7 +265,7 @@ function showStory(id, lightIndex) {
   refreshCity()
 }
 function showGallery(id, lightIndex) {
-  photos = lightIndex !== undefined ? lightPhotos : id ? gallery : filtered(false).filter((p) => p.photo)
+  photos = lightIndex !== undefined ? lightPhotos : id ? gallery : directory.filtered(false)
   if (!photos.length) {
     toast(t('No images in this selection', 'இதில் படங்கள் இல்லை'))
     return
@@ -316,11 +362,11 @@ async function share(relative) {
 }
 function updateGalleryButton() {
   const galleryButton = $('[data-action=gallery]')
-  if (galleryButton) galleryButton.disabled = !filtered(false).some((p) => p.photo)
+  if (galleryButton) galleryButton.disabled = !$('#results [data-story]')
 }
 function updateResults() {
+  if ($('#results')) $('#results').innerHTML = directory.results(view === 'saved')
   updateGalleryButton()
-  if ($('#results')) $('#results').innerHTML = results(view === 'saved')
 }
 function syncSound() {
   const active = view === 'home' && sound && !document.hidden
@@ -414,8 +460,8 @@ document.addEventListener('click', (event) => {
     return
   }
   if (section) {
-    filters.section = section
-    main.innerHTML = atlas(true)
+    directory.filters.section = section
+    main.innerHTML = directory.atlas(true)
     $(`[data-section="${section}"]`).focus()
     return
   }
@@ -425,7 +471,7 @@ document.addEventListener('click', (event) => {
   if (a === 'menu') menu(!$('nav.open'))
   if (a === 'language') {
     language(lang === 'ta' ? 'en' : 'ta')
-    filters.area = ''
+    if (directory) directory.filters.area = ''
     render()
     $('.language').focus({ preventScroll: true })
   }
@@ -444,7 +490,17 @@ document.addEventListener('click', (event) => {
   }
   if (a === 'download') void downloadCard(el.dataset.guide)
   if (a === 'share-walk') void share('?view=walk&guide=' + el.dataset.guide)
-  if (a === 'cinema') showCinema()
+  if (a === 'cinema') {
+    const { signal } = viewSession
+    import('./cinema/cinema.js').then(
+      ({ showCinema }) => {
+        if (!signal.aborted && !dialog.open) showCinema()
+      },
+      () => {
+        if (!signal.aborted) toast(t('Film unavailable', 'காணொளி கிடைக்கவில்லை'))
+      },
+    )
+  }
   if (a === 'credits') modal(credits())
   if (a === 'ideas')
     modal(
@@ -501,7 +557,7 @@ document.addEventListener('click', (event) => {
   if (a === 'clear-recent') {
     recent.splice(0)
     save('recent', [])
-    main.innerHTML = atlas(true)
+    main.innerHTML = directory.atlas(true)
   }
   if (a === 'visited') {
     toggle(visited, 'visited', placeId)
@@ -528,18 +584,18 @@ document.addEventListener('click', (event) => {
     })
   }
   if (a === 'clear') {
-    Object.assign(filters, defaults, { query: '', category: '', area: '' })
+    Object.assign(directory.filters, defaults, { query: '', category: '', area: '' })
     if (view === 'atlas') go('?view=atlas' + (params().get('section') === 'metro' ? '&section=metro' : ''))
     else go('?view=atlas')
   }
   if (['grid', 'list'].includes(a)) {
-    filters.layout = a
+    directory.filters.layout = a
     updateResults()
     for (const b of document.querySelectorAll('.filters button'))
       b.setAttribute('aria-pressed', String(b === el))
   }
   if (a === 'guide-prev' || a === 'guide-next') {
-    $('.guide').innerHTML = guideStrip(a === 'guide-next' ? 1 : -1)
+    $('.guide').innerHTML = directory.guideStrip(a === 'guide-next' ? 1 : -1)
     refreshCity()
     $(`[data-action=${a}]`).focus({ preventScroll: true })
   }
@@ -550,18 +606,20 @@ document.addEventListener('input', ({ target: el }) => {
   if (el.matches('#event-search,#event-date,#event-category')) filterEvents(el)
   if (el.id === 'query') listSearch()
   if (el.name === 'facet') {
-    filters.facets = [...document.querySelectorAll('[name=facet]:checked')].map((node) => node.value)
+    directory.filters.facets = [...document.querySelectorAll('[name=facet]:checked')].map(
+      (node) => node.value,
+    )
     updateResults()
   }
-  if (['filter', 'category', 'area', 'zone', 'anchor', 'radius'].includes(el.id)) {
+  if (['filter', 'category', 'area', 'zone', 'anchor', 'radius', 'facility'].includes(el.id)) {
     if (el.id === 'area' || el.id === 'category') {
       const url = new URL(location.href)
       url.searchParams.delete('district')
       url.searchParams.delete('collection')
       history.replaceState(null, '', url)
-      filters.fromGuide = false
+      directory.filters.fromGuide = false
     }
-    filters[el.id === 'filter' ? 'query' : el.id] = el.value
+    directory.filters[el.id === 'filter' ? 'query' : el.id] = el.value
     updateResults()
   }
 })
@@ -615,7 +673,7 @@ function networkIndicator() {
 addEventListener('online', () => {
   networkIndicator()
   refreshCity(true)
-  if (view === 'live') refresh(true)
+  if (view === 'live') city?.refresh(true)
   if ((view === 'map' || view === 'tour') && !lite() && !dialog.open) render()
 })
 addEventListener('offline', () => {
@@ -630,7 +688,7 @@ box.addEventListener('touchend', (e) => {
   if (Math.abs(dx) > 65) stepPhoto(Math.sign(dx))
 })
 dialog.addEventListener('close', () => {
-  if (!dialog.open && view === 'saved' && filters.section === 'recent') updateResults()
+  if (!dialog.open && view === 'saved' && directory?.filters.section === 'recent') updateResults()
   if (!dialog.open && params().has('story')) {
     const url = new URL(location.href)
     url.searchParams.delete('story')
@@ -650,13 +708,13 @@ setInterval(() => {
   if (!document.hidden) tick()
 }, 15000)
 setInterval(() => {
-  if (!document.hidden && view === 'live') refresh()
+  if (!document.hidden && view === 'live') city?.refresh()
 }, 60000)
 document.addEventListener('visibilitychange', () => {
   syncSound()
   if (!document.hidden) {
     tick()
-    if (view === 'live') refresh()
+    if (view === 'live') city?.refresh()
   }
 })
 addEventListener('popstate', () => {
@@ -720,7 +778,7 @@ document.addEventListener('change', async ({ target }) => {
   const missed = mergeLists(data.lists || [])
   const skipped = restoreDays(data.days)
   $('.saved').classList.toggle('marked', saved.size > 0)
-  main.innerHTML = atlas(true)
+  main.innerHTML = directory.atlas(true)
   toast(
     missed
       ? t(

@@ -505,6 +505,9 @@ html:has(.explorer.expanded) {
   }
 }
 @media (max-width: 370px) {
+  .map-card:has(.metro-key) .listing > svg {
+    display: none;
+  }
   .map-top .map-back:lang(ta) {
     font-size: 11px;
   }
@@ -554,7 +557,8 @@ html:has(.explorer.expanded) {
   }
   .map-card .listing img,
   .map-card .type-icon {
-    display: none;
+    width: 44px;
+    height: 44px;
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -621,8 +625,14 @@ html:has(.explorer.expanded) {
     padding: 5px 10px;
     gap: 6px;
   }
-  .map-card .listing small {
+  .map-card .listing small:not(.photo-kind) {
     display: none;
+  }
+  .map-card .listing :is(.photo-kind, .title) {
+    margin-top: 0;
+  }
+  .map-card:has(.flight-head) .listing {
+    padding-block: 2px;
   }
 
   .map-card .row {
@@ -636,7 +646,7 @@ html:has(.explorer.expanded) {
   }
   .flight-head {
     font-size: 12px;
-    padding: 3px 6px;
+    padding: 1px 6px;
   }
   .flight-head span {
     white-space: nowrap;
@@ -819,7 +829,8 @@ html:has(.explorer.expanded) {
 
 @media (max-width: 450px) {
   .map-card:has(.metro-key) .listing {
-    padding-block: 7px;
+    padding: 10px;
+    gap: 9px;
   }
   .map-card:has(.metro-key) .title {
     font-size: 21px;
@@ -828,8 +839,13 @@ html:has(.explorer.expanded) {
   .map-card:has(.metro-key) {
     width: calc(100% - 83px);
   }
-  .map-card:has(.metro-key) .listing :is(img, .type-icon) {
-    display: none;
+  .map-card:has(.metro-key) .listing img {
+    width: clamp(48px, 16vw, 68px);
+    height: clamp(56px, 17vw, 72px);
+  }
+  .map-card:has(.metro-key) .title:lang(ta) {
+    font-size: 16px;
+    line-height: 1.35;
   }
   .map-card:has(.metro-key) .row {
     gap: 5px;

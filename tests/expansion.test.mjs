@@ -4,7 +4,7 @@ import { places, byId, scopes } from '../src/catalog/content.js'
 import { additions } from '../src/catalog/fieldwork.js'
 import { areas, around } from '../src/catalog/neighbourhoods.js'
 import { collections } from '../src/catalog/guides.js'
-import { hours, practical, availability, schedules, trait } from '../src/catalog/visits.js'
+import { hours, practical, availability, schedules, trait, stationDetails } from '../src/catalog/visits.js'
 import { mapScope } from '../src/map/map-scope.js'
 import { schedule, calendarFile, suggest } from '../src/planner/schedule.js'
 import { instant } from '../server/dates.js'
@@ -130,10 +130,7 @@ test('time budget includes meal, known costs and street time, calendar preserves
 test('suggestions apply evidence, time and walking limits, disjoint days', async () => {
   const opts = { ...o, access: true, budget: '', walk: '', duration: 240 }
   const accessible = await suggest(opts, async () => null)
-  assert.deepEqual(
-    accessible.flatMap((p) => p.rows.map((r) => r.id)),
-    ['library'],
-  )
+  assert.deepEqual(accessible.flatMap((p) => p.rows.map((r) => r.id)).sort(), ['express', 'library'])
   assert.deepEqual(await suggest({ ...opts, walk: 500 }, async () => null), [])
   const plans = await suggest(
     { ...opts, duration: 120, access: false, setting: 'indoor', family: true },
@@ -212,4 +209,23 @@ test('all generated guides have matching canonical links, content and crawlable 
     if (file !== 'places.html') assert.match(html, /BreadcrumbList/)
     for (const [, id] of html.matchAll(/href="\.\.\/place\/([a-z-]+)\.html"/g)) assert.ok(byId.has(id), id)
   }
+})
+
+test('station lift and parking codes are independent of venue wheelchair evidence', () => {
+  const stations = places.filter((p) => p.line)
+  assert.ok(
+    stations.every((p) => trait(p, 'lift') && !trait(p, 'wheelchair') && stationDetails(p.id).every(Boolean)),
+  )
+  assert.equal(stations.filter((p) => trait(p, 'liftEntrance')).length, 47)
+  assert.equal(stations.filter((p) => trait(p, 'parking')).length, 38)
+  const [en, ta] = stationDetails('metro-chennai-central')
+  assert.match(en, /A1, A2, A3, B2, B3, B4/)
+  assert.match(ta, /B2/)
+  assert.ok(
+    stations.some(
+      (p) => !trait(p, 'liftEntrance') && stationDetails(p.id)[0].includes('without an entrance code'),
+    ),
+  )
+  for (const id of ['marina', 'elliot'])
+    assert.ok(!trait(byId.get(id), 'wheelchair') && !trait(byId.get(id), 'ramp'))
 })
