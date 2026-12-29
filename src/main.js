@@ -1,3 +1,4 @@
+import { transportLink } from './transit/places.js'
 import { registerLists, lists, mergeLists } from './catalog/personal.js'
 import { defaults } from './catalog/geography.js'
 import { selectLight, lightPhotos } from './home/lights.js'
@@ -156,6 +157,16 @@ function render(navigated = false) {
         main.innerHTML = `<div class="empty">${t('Map unavailable', 'வரைபடம் கிடைக்கவில்லை')} ${href('atlas', titles().atlas, 'primary')}</div>`
       })
   } else main.innerHTML = renderers[view]()
+  const travel = $('#transport')
+  if (travel)
+    import('./transit/screen.js')
+      .then(({ mount }) => mount(travel, query, share, go))
+      .catch(() => {
+        if (travel.isConnected)
+          travel.innerHTML =
+            t('Routes unavailable. ', 'தடங்கள் கிடைக்கவில்லை. ') +
+            href('atlas', t('Try again', 'மீண்டும் முயல்க'), 'inline', '&amp;section=' + query.get('section'))
+      })
   if (view === 'home') {
     soundControls()
     viewSession = new AbortController()
@@ -265,7 +276,14 @@ function showStory(id, lightIndex) {
   refreshCity()
 }
 function showGallery(id, lightIndex) {
-  photos = lightIndex !== undefined ? lightPhotos : id ? gallery : directory.filtered(false)
+  photos =
+    lightIndex !== undefined
+      ? lightPhotos
+      : id
+        ? gallery
+        : $('#transport')
+          ? gallery.filter((p) => transportLink[p.id]?.includes('section=' + params().get('section') + '&'))
+          : directory.filtered(false)
   if (!photos.length) {
     toast(t('No images in this selection', 'இதில் படங்கள் இல்லை'))
     return
@@ -310,6 +328,22 @@ function listSearch() {
   $('#matches').innerHTML = source.length
     ? source.map((p) => listing(p, '', picking ? 'add' : 'story')).join('')
     : `<p role="status">${t('No matches. Try an area or another spelling.', 'இடங்கள் இல்லை. வேறு பெயரை முயலவும்.')}</p>`
+  if (!picking && q.trim())
+    $('#matches').insertAdjacentHTML(
+      'afterbegin',
+      '<div class="row">' +
+        ['rail', 'bus']
+          .map((mode) =>
+            href(
+              'atlas',
+              mode === 'rail' ? t('Search rail', 'ரயில் தேடுக') : t('Search buses', 'பேருந்து தேடுக'),
+              'outline',
+              '&amp;section=' + mode + '&amp;q=' + encodeURIComponent(q),
+            ),
+          )
+          .join('') +
+        '</div>',
+    )
 }
 function openSearch(pick = false, index = null) {
   replacing = index
@@ -362,7 +396,7 @@ async function share(relative) {
 }
 function updateGalleryButton() {
   const galleryButton = $('[data-action=gallery]')
-  if (galleryButton) galleryButton.disabled = !$('#results [data-story]')
+  if (galleryButton) galleryButton.disabled = !$('#transport') && !$('#results [data-story]')
 }
 function updateResults() {
   if ($('#results')) $('#results').innerHTML = directory.results(view === 'saved')

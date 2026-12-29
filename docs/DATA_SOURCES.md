@@ -34,6 +34,10 @@ The catalog contains 194 records, comprising 143 non-Metro entries (including ra
 | [Asset manifest](../data/assets.json) | File hashes, credits and adaptations for distributed assets |
 | [Visitor information](../src/catalog/visits.js) | Persistent venue verification links. Dynamic details include per-source timestamps. |
 
+## Suburban rail, MRTS and MTC
+
+See the [transport register](TRANSIT.md) for reviewed GTFS dates, missing calls, fare coverage, map geometry and reproducible imports. Reclaim Chennai, Chennai One, Southern Railway, MTC, CUMTA (Government Open Data Licence – India) and © OpenStreetMap contributors are credited in the [ODbL download notice](../public/routes/README.txt).
+
 ## Metro network
 
 The catalog was reviewed on 13 December 2026 against the [CMRL timetable](https://chennaimetrorail.org/wp-content/uploads/2026/11/First-and-last-train-timings_terminal_w.e.f.-24.11.2026.pdf), [Yellow Line directory](https://chennaimetrorail.org/phase-one/yellow-line/) and [CMRL newsletter](https://chennaimetrorail.org/wp-content/uploads/2026/11/Sep-Oct-2026-Newsletter-Final.pdf). The Blue, Green and Yellow lines serve 51 unique stations in the guide. The Yellow service adds ten unique stations and shares Vadapalani with Green. The six intermediate stops recorded as unfinished at that review between Porur Junction and Vadapalani are [excluded from passenger routes](https://timesofindia.indiatimes.com/city/chennai/six-metro-stations-between-vadapalani-and-porur-may-open-only-by-mid-2027/articleshow/136036036.cms).
@@ -50,7 +54,7 @@ Preserve the notices in `public/`, the application credits and the [routing data
 
 The [road graph metadata](../data/streets.json) records the [28 December 2026 Southern Zone extract](https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261228.osm.pbf), SHA-256, bounding box and outputs. Reuse the exact file if retained or review a newer [Geofabrik release](https://download.geofabrik.de/asia/india/southern-zone.html) and record the change. The app links to [walking](../public/routes/walk.bin), [driving](../public/routes/drive.bin), [cycling](../public/routes/cycle.bin) and [bus](../public/routes/stops.json) databases and the [format and notices](../public/routes/README.txt). The 185 walking and driving anchors and 96 cycling anchors represent nearby road points. Nine places have neither a walking nor a driving anchor. Do not infer a navigable entrance, an accessible path or current road conditions.
 
-The bus layer has 1,096 named stops or stations, including 151 Tamil labels. It includes 41 partial OpenStreetMap bus relations with 26 distinct references. Exact route order, boarding side, diversions and service require a check with [MTC](https://mtcbus.tn.gov.in/Home/bustimingsearch). The five new bus pins in the register are map features. The operator link is for verification and does not certify service.
+The separate OpenStreetMap sample has 1,096 named stops or stations, including 151 Tamil labels. It includes 41 partial OpenStreetMap bus relations with 26 distinct references. Exact route order, boarding side, diversions and service require a check with [MTC](https://mtcbus.tn.gov.in/Home/bustimingsearch). The five new bus pins in the register are map features. The operator link is for verification and does not certify service.
 
 The [historical alignment](../data/alignment.json) uses nine reference points. It is approximate.
 

@@ -1,3 +1,4 @@
+import { connectionsPanel, transportLink } from '../transit/places.js'
 import { contribution } from './contribute.js'
 import { information } from './practical.js'
 import { listPicker } from './personal.js'
@@ -83,7 +84,7 @@ export function story(p, day) {
  ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}
  ${open ? `<p>${esc(open[lang])}<br><small>${t('Checked', 'சரிபார்த்தது')} ${date(open.checked)}</small> ${link(open.source, t('Source', 'ஆதாரம்'))}</p>` : ''}
 
- <div class="row">${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', '&amp;place=' + p.id)}
+ <div class="row">${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'outline', transportLink[p.id]) : ''}${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', '&amp;place=' + p.id)}
  <button class="outline" data-add="${p.id}">${icon('Plus', 17)} ${t('Day', 'நாள்')} ${day + 1}</button>${bookmark(p)}
  ${button('visited', t('Visited', 'பார்த்தேன்'), 'Check', 'round', `aria-pressed="${visited.has(p.id)}" data-id="${p.id}"`)}
  ${button('share', t('Share place', 'பகிர்'), 'Share2', 'round', `data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''}`)}</div><div role="status" id="feedback"></div>
@@ -94,7 +95,7 @@ export function story(p, day) {
  ${p.line ? `<small>${t('Network and entrances mapped', 'வழித்தடம் மற்றும் நுழைவாயில் பதிவு')} · ${date(checked)}</small>` + updatesFor('metro') : updatesFor('story', [p.id])}
  <small>${t('Approximate pin. Confirm access and hours locally.', 'தோராயமான இடம். அனுமதி மற்றும் நேரத்தை உறுதி செய்யவும்.')}</small>
  ${p.photo ? `<figcaption>${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</figcaption>` : ''}
- ${information(p)}${listPicker(p.id)}${contribution(p.id)}
+ ${information(p)}${listPicker(p.id)}${contribution(p.id)}${connectionsPanel(p.id)}
  ${connections(p)}
  <h3>${t('Closest places · straight line', 'அருகிலுள்ள இடங்கள் · நேர்கோட்டுத் தொலைவு')}</h3>
  ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`

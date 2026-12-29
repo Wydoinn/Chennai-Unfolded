@@ -1,4 +1,4 @@
-import { t, link, lang, km, name } from '../shared/ui.js'
+import { t, href, link, lang, km, name } from '../shared/ui.js'
 import { byId } from '../catalog/content.js'
 import { escapeHTML as esc } from '../shared/core.js'
 import { mtc } from '../catalog/fieldwork.js'
@@ -49,7 +49,7 @@ export async function buses(node) {
       .map((id) => byId.get(id))
       .filter(Boolean)
     const empty = t('No nearby stop in this extract.', 'இத்தரவுகளில் அருகில் நிறுத்தம் கிடைக்கவில்லை.')
-    const notes = `<p>${t('Mapped stops and partial route references · 28 Dec 2026. Distances are straight lines. Confirm the boarding side, service and fares with MTC.', 'வரைபட நிறுத்தங்களும் சில தட எண்களும் · 28 டிசம்பர் 2026. நேர்கோட்டுத் தொலைவுகள். ஏறும் பக்கம், சேவை, கட்டணத்தை உறுதிசெய்யுங்கள்.')}</p>${link(mtc, t('Check MTC', 'மாநகரப் பேருந்து அட்டவணை'))} · ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap · ODbL')}`
+    const notes = `<p>${href('atlas', t('Explore MTC routes & departures', 'மாநகரப் பேருந்து தடங்கள் மற்றும் நேரங்கள்'), 'inline', '&amp;section=bus')}</p><p>OpenStreetMap · ${t('Mapped stops and partial route references · 28 Dec 2026. Distances are straight lines. Confirm the boarding side, service and fares with MTC.', 'வரைபட நிறுத்தங்களும் சில தட எண்களும் · 28 டிசம்பர் 2026. நேர்கோட்டுத் தொலைவுகள். ஏறும் பக்கம், சேவை, கட்டணத்தை உறுதிசெய்யுங்கள்.')}</p>${link(mtc, t('Check MTC', 'மாநகரப் பேருந்து அட்டவணை'))} · ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap · ODbL')}`
     let html = ''
     for (const [i, p] of pins.entries()) {
       const rows = data.nearby(p.coordinates)

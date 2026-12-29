@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { hash, read, write } from './data/sources.mjs'
@@ -206,6 +207,18 @@ record('public/routes/stops.json', {
   acquired: streets.processed,
   changes: 'Named bus stops, station midpoints and partial bus route references. See scripts/data/stops.py.',
 })
+for (const mode of ['rail', 'bus']) {
+  const path = 'public/routes/' + mode + '.bin'
+  const feed = JSON.parse(gunzipSync(readFileSync(path)))
+  record(path, {
+    source: feed.source,
+    author: feed.credit,
+    license: feed.license,
+    acquired: '2026-12-29',
+    inputHash: feed.sha256,
+    changes: 'Dated stop and service index · scripts/data/transit.py',
+  })
+}
 for (const mode of ['walk', 'drive', 'cycle'])
   record('public/routes/' + mode + '.bin', {
     source: streets.source,

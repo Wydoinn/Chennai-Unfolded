@@ -96,6 +96,8 @@ If you enjoy this project, consider supporting its continued development.
 
 All 194 places include local images with English and Tamil descriptions. Labels identify related subjects, station diagrams and illustrations. See the [image and access register](docs/IMAGERY.md) for sources and the remaining photo gaps.
 
+Discover → **Rail** covers 105 suburban and MRTS stations. **Bus** covers 5,438 MTC stops and 1,117 route numbers. Search for a station code, a train number or a route such as `21G`, then open **Find a connection**, a departure list or a route map. These are dated schedules. See [transit coverage, sources and limitations](docs/TRANSIT.md).
+
 In Discover, open Metro to browse the station gallery or filter stations by published lift or parking entrances and documented restrooms. All 51 records show a photograph. Four labelled network views remain on the list for station-specific photography. Open visitor details for the entrance codes and operator link. Check lift availability with the station before travel.
 
 Open Discover → Neighbourhoods & collections or start at `?view=atlas&district=mylapore` and `?view=atlas&collection=cinema`. Search in either language. Try `breakfast spots in Mylapore`, `places near Chennai Central` or `மழை`. Filter by proximity, zone, transport, hours and reported facilities, then open Map results. Distances to nearby pins are straight lines. Unknown amenities do not qualify for positive filters.

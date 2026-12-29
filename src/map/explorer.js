@@ -1,5 +1,5 @@
 import './explorer.css'
-import { places, tours, byId, categories } from '../catalog/content.js'
+import { places, tours, categories } from '../catalog/content.js'
 import { button, icon, href, link, pic, name, area, lang, t, lite, reduced, km, $ } from '../shared/ui.js'
 import { camera, search, distance } from '../shared/core.js'
 import { listing, imageNote, artwork } from '../catalog/cards.js'
@@ -9,9 +9,24 @@ import { mapScope } from './map-scope.js'
 import { localMap } from './local-map.js'
 
 export async function explore(root, query, signal, share, go) {
-  const { pins, tour, trip, route, metro, category, list, selected, current: initial } = mapScope(query)
-  const scoped = !!pins.length || tour || metro || route.length > 0
-  const overview = query.get('overview') === '1' || (!!category && !selected && !tour)
+  const transit =
+    query.get('view') === 'map' && ['rail', 'bus'].includes(query.get('layer'))
+      ? await (await import('../transit/map.js')).transitScope(query)
+      : null
+  const {
+    pins,
+    tour,
+    trip,
+    route,
+    metro,
+    category,
+    list,
+    selected,
+    current: initial,
+  } = transit || mapScope(query)
+  const scoped = !!transit || !!pins.length || tour || metro || route.length > 0
+  const overview =
+    !!(transit && !selected) || query.get('overview') === '1' || (!!category && !selected && !tour)
   let current = initial
   const path =
     route.length > 1 && !tour
@@ -21,7 +36,7 @@ export async function explore(root, query, signal, share, go) {
         ).catch(() => null)
       : null
   if (signal.aborted) return
-  const trace = path ? path.line.map((coordinates) => ({ coordinates })) : route
+  const trace = transit?.trace || (path ? path.line.map((coordinates) => ({ coordinates })) : route)
   const traceLabel = path
     ? (path.mode === 'cycle'
         ? t('Cycle · mixed traffic', 'மிதிவண்டி · பொதுச் சாலை')
@@ -33,23 +48,26 @@ export async function explore(root, query, signal, share, go) {
     : t('Direct', 'நேர்கோடு')
   const state = camera(query.get('cam'))
   const allLabel = t('All places', 'அனைத்து இடங்கள்')
-  const listTitle = pins.length
-    ? t('Selection', 'தேர்வு')
-    : tour
-      ? t('Flyover stops', 'வான்வழி இடங்கள்')
-      : route.length
-        ? t('Route stops', 'பயண இடங்கள்')
-        : metro
-          ? t('Metro stations', 'மெட்ரோ நிலையங்கள்')
-          : category
-            ? t(...categories[category])
-            : allLabel
+  const listTitle = transit
+    ? transit.title
+    : pins.length
+      ? t('Selection', 'தேர்வு')
+      : tour
+        ? t('Flyover stops', 'வான்வழி இடங்கள்')
+        : route.length
+          ? t('Route stops', 'பயண இடங்கள்')
+          : metro
+            ? t('Metro stations', 'மெட்ரோ நிலையங்கள்')
+            : category
+              ? t(...categories[category])
+              : allLabel
   const flightLabel = trip
     ? t(...trip.title)
     : category
       ? t(...categories[category])
       : t('Chennai flyover', 'சென்னை வான்வழி')
   const back = () =>
+    transit?.back ||
     href(
       'map',
       icon('ArrowLeft', 17) + allLabel + `<b>${places.length}</b>`,
@@ -108,6 +126,7 @@ export async function explore(root, query, signal, share, go) {
  <aside id="place-directory" class="map-directory" hidden>
  <div class="directory-header"><div class="directory-search">${icon('Search', 17)}<input id="map-query" type="search" autocomplete="off" placeholder="${t('Place or area', 'இடம் அல்லது பகுதி')}" aria-label="${searchLabel}">${control('close-list', 'Close list', 'பட்டியலை மூடு', 'X')}</div>
  <div class="directory-heading"><strong>${listTitle}</strong><small role="status"></small></div>
+ ${transit ? '<div>' + transit.details + '</div>' : !scoped ? '<div class="row">' + href('atlas', t('Rail', 'ரயில்'), 'inline', '&amp;section=rail') + href('atlas', t('Bus', 'பேருந்து'), 'inline', '&amp;section=bus') + '</div>' : ''}
  ${metro ? link(timetable, t('CMRL line map', 'மெட்ரோ வரைபடம்')) : ''}</div>
  <div class="map-results"></div></aside>
  <div class="map-tools">
@@ -136,10 +155,14 @@ export async function explore(root, query, signal, share, go) {
   const input = $('#map-query')
   const results = $('.map-results')
   function resultList() {
-    const matches = input.value.trim() ? search(input.value).filter((p) => list.includes(p)) : list
+    const matches = transit
+      ? transit.matches(input.value)
+      : input.value.trim()
+        ? search(input.value).filter((p) => list.includes(p))
+        : list
     $('.directory-heading small').textContent = matches.length + ' / ' + list.length
     results.innerHTML =
-      matches.map((p) => listing(p, '', 'select')).join('') ||
+      matches.map((p) => (transit ? transit.listing(p) : listing(p, '', 'select'))).join('') ||
       `<p>${t('No matches. Try another area.', 'இடங்கள் இல்லை. வேறு பகுதியைத் தேடுங்கள்.')}</p>`
     results.querySelector(`[data-select="${current.id}"]`)?.setAttribute('aria-current', 'true')
     results.scrollTop = 0
@@ -187,10 +210,11 @@ export async function explore(root, query, signal, share, go) {
   )
   function syncLinks() {
     const returnLink = shell.querySelector('.map-back')
-    if (returnLink && !metro) returnLink.href = '?view=map&place=' + current.id + '&overview=1'
+    if (returnLink && !transit && !metro) returnLink.href = '?view=map&place=' + current.id + '&overview=1'
     for (const link of shell.querySelectorAll('[data-nav]')) {
       const url = new URL(link.href)
-      if (shell.classList.contains('expanded')) url.searchParams.set('full', '1')
+      if (link.dataset.nav !== 'atlas' && shell.classList.contains('expanded'))
+        url.searchParams.set('full', '1')
       else url.searchParams.delete('full')
       link.href = url.href
     }
@@ -246,7 +270,7 @@ export async function explore(root, query, signal, share, go) {
      <div class="flight-progress" aria-hidden="true"><i style="width:${(100 * (index + 1)) / list.length}%"></i></div>`
         : ''
     }
-     <button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>
+     ${transit ? transit.preview(current) : `<button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>`}
   ${
     metro
       ? `<div class="metro-key"><span>${t('Metro lines', 'மெட்ரோ வழிகள்')}</span> ${metroLines
@@ -256,7 +280,7 @@ export async function explore(root, query, signal, share, go) {
       : ''
   }
   <div class="row"><small class="counter" aria-live="polite">${index + 1} / ${list.length}</small>
-  ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : metro ? link(timetable, 'CMRL') : pins.length ? '' : flyLink()}
+  ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : transit ? '<small class="route-label">' + transit.note + '</small>' : metro ? link(timetable, 'CMRL') : pins.length ? '' : flyLink()}
   ${control('prev', 'Previous place', 'முந்தைய இடம்', 'ArrowLeft')}${control('next', 'Next place', 'அடுத்த இடம்', 'ArrowRight')}</div></div>`
     syncLinks()
     if (focus) $(`[data-action="${focus}"]`)?.focus({ preventScroll: true })
@@ -298,7 +322,7 @@ export async function explore(root, query, signal, share, go) {
       tour,
       list,
       trace,
-      metro,
+      metro: transit?.network || (metro ? metroLines : null),
       signal,
       overview,
       message,
@@ -327,7 +351,7 @@ export async function explore(root, query, signal, share, go) {
           list,
           current,
           tour,
-          metro: metro ? metroLines : null,
+          metro: transit?.network || (metro ? metroLines : null),
           route: trace,
           state,
           selected: !!selected,
@@ -347,7 +371,7 @@ export async function explore(root, query, signal, share, go) {
       if (!target) return
       if (target.dataset.select)
         return select(
-          byId.get(target.dataset.select),
+          list.find((p) => p.id === target.dataset.select),
           false,
           target.closest('.map-directory') ? 'map-list' : undefined,
         )
@@ -370,6 +394,10 @@ export async function explore(root, query, signal, share, go) {
       if (key === 'share') {
         const url = new URL(location.pathname, location.origin)
         url.searchParams.set('view', tour ? 'tour' : 'map')
+        if (transit) {
+          url.searchParams.set('layer', transit.mode)
+          if (transit.line) url.searchParams.set('line', transit.line)
+        }
         if (metro) url.searchParams.set('layer', 'metro')
         if (tour) url.searchParams.set('trip', trip ? tours.indexOf(trip) : 'all')
         if (tour && !trip) url.searchParams.set('start', list[0].id)

@@ -196,8 +196,8 @@ const corridors = {
     'சென்னை கடற்கரை முதல் தாம்பரம் வரையிலான தெற்குப் புறநகர் வழித்தடம்.',
   ],
   mrts: [
-    'On the elevated rail network linking Chennai Beach and Velachery.',
-    'சென்னை கடற்கரையையும் வேளச்சேரியையும் இணைக்கும் பறக்கும் ரயில் வழித்தடம்.',
+    'On the MRTS linking Chennai Beach and St Thomas Mount via Velachery.',
+    'சென்னை கடற்கரையையும் பரங்கிமலையையும் வேளச்சேரி வழியாக இணைக்கும் பறக்கும் ரயில் வழித்தடம்.',
   ],
 }
 for (const [key, station, ta, coordinates, corridor, area = station, areaTa = ta] of [

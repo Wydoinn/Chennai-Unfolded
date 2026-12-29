@@ -92,3 +92,7 @@ The 29 new thumbnails account for 809 kB of the cache increase. The worker keeps
 - Pulicat and Nanmangalam were withheld pending conservation and public-access checks. Retteri and Ambattur lakes need reliable public viewpoints. Armenian Street, Kothawal Chavadi and Moore Market need distinct verified locations. Thiruvanmiyur Beach and Phoenix Marketcity remain candidates. Koyambedu market is maintained separately to avoid duplication. ICF and the Periyar science campus are represented via existing museum and planetarium entries. No production-floor entry is implied. Broken Bridge, Ennore Creek, Sri Sai Nagar Park and Wallajah Mosque are among the context-only points.
 
 See [data contracts](ARCHITECTURE.md#expansion-data-contracts), [test instructions](REVIEW.md), [source details](DATA_SOURCES.md) and [earlier workspace notes](CHANGES.md). This is a local production build. No release was deployed.
+
+## Rail and bus follow-up
+
+The [transport register](TRANSIT.md) covers the subsequent 105-station rail directory and 5,438-stop bus directory. The original 194 editorial place IDs and their images are unchanged. The two new offline indexes add 1,008,730 compressed bytes and bring the manifest to 451 assets. The dedicated transit checks cover stop references, service order, missing calls and fares, Tamil layouts, offline routing and saved entries.

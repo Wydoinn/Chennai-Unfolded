@@ -1,3 +1,4 @@
+import { connectionsPanel } from '../transit/places.js'
 import './plan.css'
 import { saved, imageNote } from '../catalog/cards.js'
 import { guides } from '../catalog/walks.js'
@@ -207,7 +208,7 @@ export function planner() {
  ${href('map', icon('Map', 18) + t('Show on map', 'வரைபடத்தில் காண்க'), 'primary', '&amp;place=' + list[0])}
  ${shared ? '' : `<p>${t('Add one more stop for a route and travel times.', 'வழித்தடம் மற்றும் பயண நேரத்தைக் காண இன்னொரு இடம் சேர்க்கவும்.')}</p>`}`
  }
- ${transport(list)}<details class="fold" data-buses="${list.join(',')}"><summary>${t('Bus stops & route references', 'பேருந்து நிறுத்தங்களும் தடங்களும்')}</summary><div data-bus-output></div></details></aside>`
+ ${transport(list)}${connectionsPanel(list.join(','))}<details class="fold" data-buses="${list.join(',')}"><summary>${t('Bus stops & route references', 'பேருந்து நிறுத்தங்களும் தடங்களும்')}</summary><div data-bus-output></div></details></aside>`
      : ''
  }</div>`
  }</section>`

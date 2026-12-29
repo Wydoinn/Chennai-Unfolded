@@ -407,7 +407,7 @@ export function setup(
       el.dataset.kind = p.category
       el.dataset.count = items.length
       if (chosen) el.setAttribute('aria-current', 'location')
-      const label = metro ? p[lang].area : p[lang].name
+      const label = metro && !p.stop ? p[lang].area : p[lang].name
       const zoomIn = t(' places. Zoom in', ' இடங்கள். பெரிதாக்கு')
       if (cluster) el.setAttribute('aria-label', items.length + zoomIn)
       else if (chosen && items.length > 1)
@@ -420,7 +420,7 @@ export function setup(
         .map((p) => p[lang].name)
         .join(' · ')
       el.innerHTML = chosen
-        ? icon('MapPin', 19) + `<span>${metro ? area(p) : name(p)}</span>`
+        ? icon('MapPin', 19) + `<span>${metro && !p.stop ? area(p) : name(p)}</span>`
         : cluster
           ? String(items.length)
           : route.length
@@ -516,7 +516,8 @@ export function setup(
     loaded = true
     theme(0)
     if (!state) {
-      if (overview) fit()
+      if (selected && active.stop) fly(active)
+      else if (overview) fit()
       else if (route.length) {
         fit()
         traceRoute()

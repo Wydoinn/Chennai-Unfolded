@@ -18,6 +18,8 @@ export const filters = { ...defaults, category: '', area: '', layout: 'grid', qu
 const sections = {
   places: ['Places', 'இடங்கள்'],
   guides: ['Guides', 'உலா'],
+  rail: ['Rail', 'ரயில்'],
+  bus: ['Bus', 'பேருந்து'],
   metro: ['Metro', 'மெட்ரோ'],
 }
 let section = 'places'
@@ -25,14 +27,25 @@ function tabs() {
   const ideas = `<button class="outline" data-action="ideas" title="${t('Weekend ideas', 'வார இறுதிப் பயணங்கள்')}">${icon('Route', 18)} <span>${t('Weekend ideas', 'வார இறுதிப் பயணங்கள்')}</span></button>`
   const galleryButton = button('gallery', t('Image gallery', 'படத் தொகுப்பு'), 'Images', 'round')
   const tools =
-    section === 'metro'
+    section === 'rail' || section === 'bus'
       ? href(
           'map',
-          icon('TrainFront', 18) + '<span>' + t('Metro map', 'மெட்ரோ வரைபடம்') + '</span>',
+          icon('Map', 18) +
+            '<span>' +
+            (section === 'bus' ? '21G · ' : '') +
+            t('Route map', 'வழித்தட வரைபடம்') +
+            '</span>',
           'outline',
-          '&amp;layer=metro',
+          '&amp;layer=' + section,
         )
-      : ideas
+      : section === 'metro'
+        ? href(
+            'map',
+            icon('TrainFront', 18) + '<span>' + t('Metro map', 'மெட்ரோ வரைபடம்') + '</span>',
+            'outline',
+            '&amp;layer=metro',
+          )
+        : ideas
   return `<div class="browse-bar"><div class="browse-tabs" role="group" aria-label="${t('Discover', 'கண்டறிய')}">${Object.entries(
     sections,
   )
@@ -59,13 +72,15 @@ export function atlas(isSaved, selected = 'places', query = new URLSearchParams(
     filters.fromGuide = !!area || Object.hasOwn(collections, collection)
     section = next
   }
+  if (!isSaved && (section === 'rail' || section === 'bus'))
+    return `<section class="wrap page discover"><div class="section-line atlas-head mast"><h1>${section === 'rail' ? t('Suburban <em>rail & MRTS</em>', 'புறநகர் & பறக்கும் ரயில்') : t('Chennai <em>buses</em>', 'மாநகரப் பேருந்துகள்')}</h1><img alt="" src="./images/art/prints/${section === 'bus' ? 'park-town' : 'central'}.webp"></div>${tabs()}<div id="transport"><p role="status">${t('Loading routes…', 'தடங்கள் ஏற்றப்படுகின்றன…')}</p></div></section>`
   const metro = section === 'metro'
   const areas = [...new Set(places.filter((p) => p.category !== 'metro').map((p) => p[lang].area))].sort(
     (a, b) => a.localeCompare(b, lang),
   )
   return `<section class="wrap page discover"><div class="section-line atlas-head mast"><h1>${isSaved ? t('Saved <em>places</em>', 'சேமித்த இடங்கள்') : t('Discover <em>Chennai</em>', 'சென்னை இடங்கள்')}</h1>
 <img alt="" src="./images/art/prints/${isSaved ? 'shore' : metro ? 'metro' : section === 'guides' ? 'central' : 'market'}.webp"></div>
- ${isSaved ? '' : tabs()}
+ ${isSaved ? '<div class="row">' + ['rail', 'bus'].map((mode) => href('atlas', mode === 'rail' ? t('Saved rail', 'சேமித்த ரயில்கள்') : t('Saved buses', 'சேமித்த பேருந்துகள்'), 'outline', '&amp;section=' + mode + '&amp;tab=saved')).join('') + '</div>' : tabs()}
  ${!isSaved && metro ? routeGuide() : ''}
  ${
    isSaved

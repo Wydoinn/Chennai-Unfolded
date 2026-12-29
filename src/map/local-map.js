@@ -1,5 +1,4 @@
 import outlineUrl from './city-outline.json?url'
-import { metroLines } from '../planner/transit.js'
 import { mapFrame } from './map-frame.js'
 import { t, reduced, lang } from '../shared/ui.js'
 
@@ -43,7 +42,7 @@ export async function localMap({
     })
     .join('')
   const network = metro
-    ? metroLines
+    ? metro
         .map(
           ({ stops, color }) =>
             `<polyline class="metro-trace" style="stroke:${color}" points="${points(stops)}"/>`,
@@ -79,7 +78,7 @@ export async function localMap({
     frame,
     gesture,
     moved = false
-  let mode = overview || trace.length ? 'fit' : 'focus'
+  let mode = overview || (trace.length && !current.stop) ? 'fit' : 'focus'
   const touches = new Map()
   function paint(next) {
     camera = next

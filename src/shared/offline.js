@@ -55,7 +55,16 @@ document.addEventListener('click', ({ target }) => {
 document.addEventListener(
   'toggle',
   async ({ target }) => {
-    if (!target.open || !target.hasAttribute('data-buses')) return
+    if (!target.open) return
+    if (target.hasAttribute('data-transit')) {
+      try {
+        await (await import('../transit/screen.js')).plan(target)
+      } catch {
+        target.querySelector('div').textContent = t('Routes unavailable.', 'தடங்கள் கிடைக்கவில்லை.')
+      }
+      return
+    }
+    if (!target.hasAttribute('data-buses')) return
     try {
       await (await import('../planner/bus-panel.js')).buses(target)
     } catch {

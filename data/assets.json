@@ -8817,6 +8817,30 @@
     "changes": "Named bus stops, station midpoints and partial bus route references. See scripts/data/stops.py."
   },
   {
+    "path": "public/routes/rail.bin",
+    "sha256": "9f7805161398699c5928b4c2bc7661f130f634aaa0cdc65c951793aa16ee30d8",
+    "size": 72662,
+    "checked": "2026-12-29",
+    "source": "https://raw.githubusercontent.com/reclaimchennai/ChennaiGTFS/chennai-one-feeds-v2/data/chennai-one-suburban-gtfs.zip",
+    "author": "Reclaim Chennai · MTC · Southern Railway · CUMTA (Government Open Data Licence – India) · © OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "acquired": "2026-12-29",
+    "inputHash": "19326d79a367313fc4ddf773278ea9b6b34548b6ec9d59a212f65efe0efe50f9",
+    "changes": "Dated stop and service index · scripts/data/transit.py"
+  },
+  {
+    "path": "public/routes/bus.bin",
+    "sha256": "dbba1aad6b65c306d5a25fe7c2dd4bc6baf165986abc860549b8cdf497995de7",
+    "size": 936068,
+    "checked": "2026-12-29",
+    "source": "https://raw.githubusercontent.com/reclaimchennai/ChennaiGTFS/chennai-one-feeds-v2/data/chennai-one-mtc-gtfs.zip",
+    "author": "Reclaim Chennai · MTC · Southern Railway · CUMTA (Government Open Data Licence – India) · © OpenStreetMap contributors",
+    "license": "ODbL-1.0",
+    "acquired": "2026-12-29",
+    "inputHash": "b6d23133953ac1a17a2f3c55219d76a16ec7ac10c79f4738311b49af46ebfba6",
+    "changes": "Dated stop and service index · scripts/data/transit.py"
+  },
+  {
     "path": "public/routes/walk.bin",
     "sha256": "8bac2cfbad749f1b8ecb670a6e4f9a6f58c130cfe1833e19b7fa1ce669b2cdfb",
     "size": 435376,

@@ -11,6 +11,7 @@
 | [src/home](../src/home/) and [src/cinema](../src/cinema/) | Waterfront, maritime history, postcards and interactive landmark film |
 | [src/catalog](../src/catalog/) | Place records, photographs, station data, Discover, saved places and credits |
 | [src/map](../src/map/) | MapLibre rendering, local map, flyovers, search and selection |
+| [src/transit](../src/transit/) | On-demand rail and MTC data, station pages, dated schedules, connection search and map scopes |
 | [src/planner](../src/planner/) | Shared and personal itineraries, Metro connections and street estimates |
 | [src/history](../src/history/) | Historical chapters, station photographs and map comparison |
 | [src/live](../src/live/) and [server/calendar.js](../server/calendar.js) | Weather, air quality, calendar, reports, transport and expiring notices |
@@ -31,6 +32,9 @@ The app uses query parameters so a visitor can share a specific view. Append the
 | `?view=atlas&collection=cinema` | Curated cinema trail |
 | `?view=map&overview=1&pins=avm,napier` | Selected pins without an implied route |
 | `?view=atlas&section=guides` | Neighbourhood guides |
+| `?view=atlas&section=rail&stop=MAS` | Chennai Central station board, entrances and nearby transport |
+| `?view=atlas&section=bus&q=21G` | MTC directions and variants |
+| `?view=map&layer=rail` | Suburban and MRTS overview |
 | `?view=atlas&section=metro` | Stations, mapped lines and planned extensions |
 | `?view=map&layer=metro&place=metro-vadapalani` | The Green and Yellow interchange |
 | `?view=tour&place=fort` | A citywide flyover starting at Fort St. George |

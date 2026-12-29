@@ -6,6 +6,7 @@ import { startServer } from './server.mjs'
 const suites = [
   'browser',
   'map',
+  'transit',
   'extended',
   'history',
   'catalog',
