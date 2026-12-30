@@ -24,7 +24,9 @@ figure {
 }
 body {
   color: var(--ink);
-  background: var(--paper);
+  background:
+    radial-gradient(circle at 92% 8%, rgb(176 64 32 / 3%), transparent 22rem),
+    var(--paper);
   font: 400 16px/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -125,12 +127,14 @@ footer,
   justify-content: space-between;
 }
 header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 5;
   height: var(--head);
   padding: 0 4.4vw;
   border-bottom: 1px solid var(--line);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(18px);
 }
 .brand {
   gap: 11px;
@@ -210,6 +214,13 @@ nav a[aria-current]:after {
   gap: 7px;
   min-height: 42px;
   font-size: 14px;
+  border: 1px solid transparent;
+  border-radius: 99px;
+  padding-inline: 10px;
+}
+.language:hover {
+  border-color: var(--line);
+  background: #f1ecdf;
 }
 .menu {
   display: none;
@@ -254,6 +265,7 @@ h2,
 .primary {
   background: var(--ink);
   color: white;
+  box-shadow: 0 10px 26px rgb(17 57 59 / 14%);
 }
 .primary:hover,
 button.primary:enabled:hover {
@@ -279,12 +291,40 @@ h2 {
   margin-bottom: 26px;
   gap: 12px;
 }
+.section-line h2 {
+  text-wrap: balance;
+}
 .inline {
   font-size: 14px;
   font-weight: 600;
 }
 .section-line .inline {
   margin-right: 16px;
+}
+.home-trails {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 28px 0 clamp(44px, 5vw, 88px);
+  border-block: 1px solid var(--line);
+}
+.home-trails .inline {
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 10px 18px;
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+  transition: background 0.25s, color 0.25s;
+}
+.home-trails .inline:first-child {
+  padding-left: 0;
+}
+.home-trails .inline:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+.home-trails .inline:hover {
+  background: #b0402007;
+  color: var(--accent);
 }
 .rail {
   display: grid;
@@ -324,7 +364,8 @@ h2 {
 .frame {
   aspect-ratio: 1.32;
   background: #e9e3d5;
-  border-radius: 12px;
+  border-radius: 14px;
+  box-shadow: 0 1px 0 #173c3812;
 }
 .frame img {
   transition: transform 0.8s var(--ease);
@@ -355,6 +396,19 @@ h2 {
   display: block;
   margin-top: 5px;
   font-size: clamp(28px, 2.55vw, 54px);
+}
+.card {
+  transition: transform 0.42s var(--ease);
+}
+.card:hover {
+  transform: translateY(-5px);
+}
+.card .desc {
+  border-top: 1px solid transparent;
+}
+.card .save {
+  box-shadow: 0 5px 16px #102e2c1f;
+  backdrop-filter: blur(8px);
 }
 .chapter {
   display: grid;
@@ -491,7 +545,7 @@ dialog {
   max-width: min(640px, 94vw);
   max-height: 90dvh;
   border: 0;
-  border-radius: 16px;
+  border-radius: 20px;
   padding: 0;
   width: 100%;
   overscroll-behavior: contain;
@@ -803,6 +857,24 @@ html:lang(ta) nav a {
   }
 }
 @media (max-width: 520px) {
+  .home-trails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 22px 0 40px;
+  }
+  .home-trails .inline {
+    min-height: 52px;
+    padding-inline: 10px;
+  }
+  .home-trails .inline:nth-child(2) {
+    border-right: 0;
+  }
+  .home-trails .inline:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .home-trails .inline:first-child,
+  .home-trails .inline:nth-child(3) {
+    padding-left: 0;
+  }
   .brand {
     font-size: min(5.1vw, 23px);
     gap: 7px;

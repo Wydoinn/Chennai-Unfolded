@@ -7,6 +7,22 @@
 header {
   padding-inline: var(--edge);
 }
+nav a {
+  height: calc(100% - 28px);
+  margin-block: 14px;
+  border-radius: 99px;
+  padding-inline: 10px;
+}
+nav a[aria-current] {
+  background: rgb(191 67 30 / 7%);
+  padding-inline: 14px;
+}
+nav a[aria-current]:after {
+  bottom: 7px;
+  left: 14px;
+  width: calc(100% - 28px);
+  border-radius: 99px;
+}
 nav a::after {
   transform-origin: left;
   transition: transform 0.4s var(--ease);
@@ -55,10 +71,20 @@ nav a:hover:after {
   overflow: hidden;
   background: #ffedcb;
   height: min(49vw, 780px);
+  min-height: 560px;
   --tray: clamp(18px, 2.3vw, 48px);
   --glass: #fff9eefa;
   --accent-text: var(--rust);
   transition: background-color 0.22s;
+}
+.hero picture:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #fff1c900 48%, #f5a65d08 100%),
+    linear-gradient(0deg, #14323812, transparent 24%);
+  pointer-events: none;
 }
 .hero.night {
   --accent-text: #ffab6f;
@@ -153,6 +179,8 @@ nav a:hover:after {
 }
 .tagline {
   font-size: clamp(16px, 1.48vw, 30px);
+  max-width: 31ch;
+  text-wrap: balance;
   letter-spacing: -0.024em;
 }
 .actions {
