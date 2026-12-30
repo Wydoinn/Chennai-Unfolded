@@ -11,8 +11,14 @@ export const stopLink = (db, s, line) =>
 export const mapLink = (db, line, s) =>
   href(
     'map',
-    t('Route map', 'வழித்தட வரைபடம்'),
+    line ? t('Route map', 'வழித்தட வரைபடம்') : t('Show on map', 'வரைபடத்தில் காண்க'),
     'outline',
     '&amp;' +
-      esc(new URLSearchParams({ layer: db.mode, line: line.id, ...(s ? { place: s.code } : {}) }).toString()),
+      esc(
+        new URLSearchParams({
+          layer: db.mode,
+          ...(line ? { line: line.id } : {}),
+          ...(s ? { place: s.code } : {}),
+        }).toString(),
+      ),
   )

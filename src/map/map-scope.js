@@ -1,6 +1,6 @@
 import { byId, places, categories, tours } from '../catalog/content.js'
 import { distance, ids } from '../shared/core.js'
-import { stations } from '../planner/transit.js'
+import { stations, metroLines } from '../planner/transit.js'
 
 // A city flight visits every eligible place once. Keep its origin separate
 // from the active stop, so sharing a stop never changes the order.
@@ -34,6 +34,7 @@ export function mapScope(query) {
         .slice(0, 5)
         .map((id) => byId.get(id))
   const metro = !tour && !route.length && query.get('layer') === 'metro'
+  const metroLine = metro && metroLines.find((entry) => entry.line === query.get('line'))
   const pins =
     !tour && !metro && !route.length
       ? ids(query.get('pins')?.slice(0, 5000).split(',')).map((id) => byId.get(id))
@@ -52,10 +53,9 @@ export function mapScope(query) {
       : route.length
         ? route
         : metro
-          ? stations
+          ? metroLine?.stops || stations
           : pool
   const selected = list.includes(pick) ? pick : null
-  const current =
-    selected || (metro ? byId.get('metro-chennai-central') : tour || route.length ? list[0] : origin)
-  return { pins, tour, trip, route, metro, category, list, selected, current }
+  const current = selected || (metro || tour || route.length ? list[0] : origin)
+  return { pins, tour, trip, route, metro, metroLine, category, list, selected, current }
 }

@@ -1,3 +1,4 @@
+import { linesAt } from './lines.js'
 import { imageLabel } from './image-labels.js'
 import { ids, escapeHTML as esc } from '../shared/core.js'
 import { get, t, button, lang, area, category, pic, name, icon, link } from '../shared/ui.js'
@@ -21,10 +22,15 @@ export function bookmark(p) {
 export const artwork = (p) => t(...imageLabel(p.photo))
 export const imageNote = (p) => (imageLabel(p.photo) ? ' · ' + artwork(p) : '')
 export function card(p, preview = false) {
+  const dots = p.line
+    ? linesAt(p.order)
+        .map((l) => `<i class="line-dot" aria-hidden="true" style="background:${l.color}"></i>`)
+        .join('')
+    : ''
   const meta = p.line ? t(...p.line) : area(p) + ' · ' + category(p)
   return `<article class="card"><button class="tile" data-story="${p.id}">
   <span class="frame">${pic(p, false, false, !preview)}${imageLabel(p.photo) ? `<span class="illustrated">${artwork(p)}</span>` : ''}</span>
-  <span class="desc"><small>${meta}</small><span class="title">${name(p)}</span>
+  <span class="desc"><small>${dots}${meta}</small><span class="title">${name(p)}</span>
   ${preview ? `<span class="teaser">${esc(p[lang].short || p[lang].story)}</span>` : ''}</span></button>${bookmark(p)}</article>`
 }
 export function listing(p, meta = '', attr = 'story') {

@@ -1,3 +1,4 @@
+import { busMarkers, busOrder } from './bus-markers.js'
 import outlineUrl from './city-outline.json?url'
 import { mapFrame } from './map-frame.js'
 import { t, reduced, lang } from '../shared/ui.js'
@@ -13,6 +14,10 @@ export async function localMap({
   list,
   trace,
   metro,
+  dense,
+  choose,
+  chosen,
+  select,
   signal,
   overview,
   message,
@@ -35,12 +40,14 @@ export async function localMap({
       return `<path class="${properties.kind}" d="${d}"/>`
     })
     .join('')
-  const pins = list
-    .map((p) => {
-      const [x, y] = point(p)
-      return `<circle cx="${x}" cy="${y}" data-select="${p.id}"><title></title></circle>`
-    })
-    .join('')
+  const pins = dense
+    ? ''
+    : list
+        .map((p) => {
+          const [x, y] = point(p)
+          return `<circle cx="${x}" cy="${y}" data-select="${p.id}"><title></title></circle>`
+        })
+        .join('')
   const network = metro
     ? metro
         .map(
@@ -74,13 +81,63 @@ export async function localMap({
     y0 = Math.min(...ys),
     y1 = Math.max(...ys)
   let active = current
+  function showFocus(visible) {
+    for (const el of [focus, halo, label]) el.style.visibility = visible ? 'visible' : 'hidden'
+  }
+  showFocus(chosen && !dense)
+  const order = dense ? busOrder(list) : null
+  const busLayer = document.createElement('div')
+  if (dense) {
+    busLayer.className = 'bus-markers'
+    canvas.append(busLayer)
+  }
+  let groups = [],
+    settle
+  let centerX, centerY
+  function screenPoint(p) {
+    const [x, y] = point(p)
+    return {
+      x: (x - camera.x) * camera.scale + centerX,
+      y: (y - camera.y) * camera.scale + centerY,
+    }
+  }
+  function zoomTo(p) {
+    cancelAnimationFrame(frame)
+    mode = 'free'
+    const [x, y] = point(p)
+    const { left, right, top, bottom } = mapFrame(canvas)
+    const scale = Math.min(96, camera.scale * 4)
+    paint({ x: x + (right - left) / 2 / scale, y: y + (bottom - top) / 2 / scale, scale })
+  }
+  function moveButtons() {
+    for (const { p, button } of groups) {
+      const { x, y } = screenPoint(p)
+      button.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`
+    }
+  }
+  function regroup() {
+    const focus = document.activeElement?.dataset.pin
+    groups = busMarkers(
+      canvas,
+      order,
+      screenPoint,
+      chosen ? active : null,
+      camera.scale >= 95,
+      zoomTo,
+      choose,
+      select,
+    )
+    busLayer.replaceChildren(...groups.map((g) => g.button))
+    moveButtons()
+    if (focus) busLayer.querySelector(`[data-pin="${focus}"]`)?.focus({ preventScroll: true })
+  }
   let camera,
     frame,
     gesture,
     moved = false
   let mode = overview || (trace.length && !current.stop) ? 'fit' : 'focus'
   const touches = new Map()
-  function paint(next) {
+  function paint(next, moving = false) {
     camera = next
     const { x, y, scale } = camera
     const w = canvas.clientWidth / scale,
@@ -89,6 +146,16 @@ export async function localMap({
     svg.style.setProperty('--pin-size', Math.min(7, 3 + scale) / scale + 'px')
     focus.setAttribute('r', 10 / scale)
     sea.setAttribute('patternTransform', 'scale(' + 1 / scale + ')')
+    if (dense) {
+      clearTimeout(settle)
+      centerX = canvas.clientWidth / 2
+      centerY = canvas.clientHeight / 2
+      if (moving) {
+        moveButtons()
+        settle = setTimeout(regroup, 100)
+      } else regroup()
+      return
+    }
     const [px, py] = point(active)
     const location = 'translate(' + px + ' ' + py + ') scale(' + 1 / scale + ')'
     halo.setAttribute('transform', location)
@@ -123,7 +190,7 @@ export async function localMap({
     box.setAttribute('width', width)
     box.setAttribute('x', -width / 2)
     message(
-      cy > 525 || cy < 78
+      chosen && (cy > 525 || cy < 78)
         ? t('Beyond the local coastline data · approximate pin', 'வரைவுக்கு வெளியே · தோராயமான இடம்')
         : t('Local map · limited detail', 'உள்ளூர் வரைவு · குறைந்த விவரங்கள்'),
     )
@@ -131,7 +198,9 @@ export async function localMap({
     const fit = mode === 'fit'
     const scale = fit
       ? Math.min((w - left - right) / Math.max(1, x1 - x0), (h - top - bottom) / Math.max(1, y1 - y0), 18)
-      : Math.min(h / 102, w / 82) * (tour ? 2.8 : 1)
+      : dense
+        ? 48
+        : Math.min(h / 102, w / 82) * (tour ? 2.8 : 1)
     const target = {
       x: (fit ? (x0 + x1) / 2 : cx) + (right - left) / 2 / scale,
       y: (fit ? (y0 + y1) / 2 : cy) + (bottom - top) / 2 / scale,
@@ -149,7 +218,10 @@ export async function localMap({
       if (time === 1 || document.hidden || reduced()) return paint(target)
       const k = time * time * (3 - 2 * time)
       const depth = (1 - k) / from.scale + k / target.scale + (4 * k * (1 - k) * travel) / span
-      paint({ x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k, scale: 1 / depth })
+      paint(
+        { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k, scale: 1 / depth },
+        true,
+      )
       frame = requestAnimationFrame(move)
     }
     frame = requestAnimationFrame(move)
@@ -162,17 +234,20 @@ export async function localMap({
     const cx = box.left + box.width / 2,
       cy = box.top + box.height / 2
     const scale = Math.max(0.1, Math.min(96, from.scale * factor))
-    paint({
-      x: from.x + (anchor.x - cx) / from.scale - (to.x - cx) / scale,
-      y: from.y + (anchor.y - cy) / from.scale - (to.y - cy) / scale,
-      scale,
-    })
+    paint(
+      {
+        x: from.x + (anchor.x - cx) / from.scale - (to.x - cx) / scale,
+        y: from.y + (anchor.y - cy) / from.scale - (to.y - cy) / scale,
+        scale,
+      },
+      true,
+    )
   }
   function midpoint() {
     const [a, b = a] = touches.values()
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }
   }
-  svg.addEventListener(
+  canvas.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0 || !camera || touches.size >= 2) return
@@ -182,7 +257,7 @@ export async function localMap({
     },
     { signal },
   )
-  svg.addEventListener(
+  canvas.addEventListener(
     'pointermove',
     (e) => {
       if (!touches.has(e.pointerId)) return
@@ -193,14 +268,14 @@ export async function localMap({
         if (touches.size === 1 && Math.hypot(next.x - anchor.x, next.y - anchor.y) < 4) return
         interrupt()
         moved = true
-        svg.setPointerCapture(e.pointerId)
+        canvas.setPointerCapture(e.pointerId)
       }
       transform(from, anchor, next, next.span / anchor.span)
     },
     { signal },
   )
   for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'])
-    svg.addEventListener(
+    canvas.addEventListener(
       event,
       (e) => {
         if (!touches.delete(e.pointerId)) return
@@ -208,14 +283,14 @@ export async function localMap({
       },
       { signal },
     )
-  svg.addEventListener(
+  canvas.addEventListener(
     'click',
     (e) => {
-      if (moved) e.stopPropagation()
+      if (moved && e.detail) e.stopPropagation()
     },
     { signal, capture: true },
   )
-  svg.addEventListener(
+  canvas.addEventListener(
     'wheel',
     (e) => {
       if (!camera || !e.deltaY) return
@@ -238,6 +313,7 @@ export async function localMap({
   signal.addEventListener(
     'abort',
     () => {
+      clearTimeout(settle)
       observer.disconnect()
       cancelAnimationFrame(frame)
     },
@@ -248,12 +324,14 @@ export async function localMap({
     resize,
     select(p) {
       active = p
+      chosen = true
+      showFocus(!dense)
       mode = 'focus'
       position(true)
     },
     change(key) {
       if (key === 'fit' || key === 'reset') {
-        mode = key === 'fit' ? 'fit' : 'focus'
+        mode = key === 'fit' || !chosen ? 'fit' : 'focus'
         position()
       } else if (camera && (key === 'in' || key === 'out')) {
         const box = svg.getBoundingClientRect()

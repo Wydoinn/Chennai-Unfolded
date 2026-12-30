@@ -91,7 +91,7 @@ try {
   await p.keyboard.press('Escape')
   for (const lang of ['en', 'ta']) {
     await p.evaluate((code) => localStorage.setItem('chennai-language', code), lang)
-    await p.goto(base + '?view=map&layer=metro')
+    await p.goto(base + '?view=map&layer=metro&place=metro-chennai-central')
     await p.waitForSelector('.map-card .listing img')
     const stationIds = places.filter((place) => place.line).map((place) => place.id)
     const previews = await p.evaluate(async (count) => {

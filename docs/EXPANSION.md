@@ -96,3 +96,7 @@ See [data contracts](ARCHITECTURE.md#expansion-data-contracts), [test instructio
 ## Rail and bus follow-up
 
 The [transport register](TRANSIT.md) covers the subsequent 105-station rail directory and 5,438-stop bus directory. The original 194 editorial place IDs and their images are unchanged. The two new offline indexes add 1,008,730 compressed bytes and bring the manifest to 451 assets. The dedicated transit checks cover stop references, service order, missing calls and fares, Tamil layouts, offline routing and saved entries.
+
+## Transport imagery follow-up
+
+The [rail image register](IMAGERY.md) covers 105 stations and eight corridor photographs. The asset manifest includes 627 entries. All 75 automated checks and the production smoke test passed. The transit browser tests exercise phone-sized maps, photo filtering, text-only MTC routes and offline access.

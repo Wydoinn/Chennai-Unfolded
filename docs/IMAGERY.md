@@ -1,5 +1,26 @@
 # Image, visitor access and link review · 29 December 2026
 
+## Transport photographs · 30 December 2026
+
+Each of the 105 rail stations and eight corridors has its own image. The [rail image lookup](../src/transit/images.js) uses the station code or corridor ID. The gallery has 113 entries. Individual train numbers show schedules and stops without borrowing a corridor cover.
+
+| Rail coverage | Count | What the visitor sees |
+| --- | ---: | --- |
+| Station photographs | 82 | Identifiable station, platform, train at the station or station sign |
+| During construction | 1 | The 2012 photograph of Mundakakanni Amman Koil with its construction label |
+| Satellite views | 22 | A separately cropped overhead view for each station with a ring around its approximate location |
+| Corridor photographs | 8 | Separate photographs of the route, trains or stations along it |
+
+Use **Rail → Stations → Station photos only** to limit the results and gallery to the first group. Photos are dated records. They cannot establish current accessibility or service. MTC route and stop screens, the bus map and bus stop lookup are text-only. The separate editorial articles about terminals retain their place photography.
+
+The [transport register](../data/transit-photos.json) adds 65 Wikimedia Commons photographs, one [Tirumalpur photograph by B V Ashok](https://www.flickr.com/photos/belurashok/15606219716/) and 22 Sentinel-2 views to 25 existing editorial pictures. The photographs include 50 CC BY-SA, 13 CC BY and three CC0 files. See the [asset manifest](../data/assets.json) for changes and checksums and [data sources](DATA_SOURCES.md#suburban-rail-mrts-and-mtc) for satellite credits and processing.
+
+### Remaining station photographs
+
+Replace the construction image at MKAK and satellite views at PALR, WJ, PYV, VB, RDY, TKO, GWYR, MJR, APB, KVP, ELR, AKM, HC, NEC, SVR, KBT, TO, PLMG, MSU, MAF, SPAM and EGT when a licensed ground photograph can be verified. Check the place, side of the station, photographer, original source and licence. Keep the stable ID, add English and Tamil captions, remove obsolete context and raster metadata and regenerate both WebPs.
+
+The 88 dedicated rail thumbnails use 1,375,542 bytes in the offline cache. Run `node scripts/manifest.mjs`, `npm run check` and `node tests/transit.mjs` after changes. The [transport tests](../tests/transit.test.mjs) check assignments, coordinates, attribution and distinct image hashes for both sizes.
+
 ## What each place image represents
 
 All 194 records now have a local WebP image, a separate 480 px thumbnail, English and Tamil descriptions, and an entry in [the asset register](../data/assets.json). The 193 Commons files include 185 CC BY or CC BY-SA works, five CC0 works and three public-domain works. The existing labelled Burma Bazaar illustration completes the gallery. Four bilingual station diagrams are separate supplementary images under station details. Keep that illustration out of photographic evidence.

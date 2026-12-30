@@ -96,7 +96,9 @@ If you enjoy this project, consider supporting its continued development.
 
 All 194 places include local images with English and Tamil descriptions. Labels identify related subjects, station diagrams and illustrations. See the [image and access register](docs/IMAGERY.md) for sources and the remaining photo gaps.
 
-Discover → **Rail** covers 105 suburban and MRTS stations. **Bus** covers 5,438 MTC stops and 1,117 route numbers. Search for a station code, a train number or a route such as `21G`, then open **Find a connection**, a departure list or a route map. These are dated schedules. See [transit coverage, sources and limitations](docs/TRANSIT.md).
+Discover → **Rail** covers 105 suburban and MRTS stations. **Bus** lists 696 route numbers matched to MTC’s public directory and groups 5,438 boarding codes under 3,146 stop names. Choose **Include extra timetable codes** to browse all 1,117 numbers in the local timetable. Search for a station code, a train number or a route such as `21G`, then open **Find a connection**, a departure list or a route map. Each rail station and corridor has a distinct image. [Photo labels](docs/IMAGERY.md) separate station photographs, construction and satellite views. The bus directory groups directions by route number and uses text-only listings. These are dated schedules. See [transit coverage, sources and limitations](docs/TRANSIT.md).
+
+In **City map**, switch between Places, Metro, Rail and Bus. Select a Metro line, search for a rail corridor or enter a bus route number and choose a direction. You can also look up a stop by name or code without choosing a route.
 
 In Discover, open Metro to browse the station gallery or filter stations by published lift or parking entrances and documented restrooms. All 51 records show a photograph. Four labelled network views remain on the list for station-specific photography. Open visitor details for the entrance codes and operator link. Check lift availability with the station before travel.
 

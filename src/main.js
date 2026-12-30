@@ -1,4 +1,3 @@
-import { transportLink } from './transit/places.js'
 import { registerLists, lists, mergeLists } from './catalog/personal.js'
 import { defaults } from './catalog/geography.js'
 import { selectLight, lightPhotos } from './home/lights.js'
@@ -84,7 +83,7 @@ document.addEventListener(
     const file = new URL(target.currentSrc || target.src)
     if (file.origin !== location.origin) return
     const match = file.pathname.match(/\/images\/(places\/atlas-|thumbs\/)([a-z-]+)\.webp$/)
-    if (!match || !byId.has(match[2])) return
+    if (!match || (!byId.has(match[2]) && !match[2].startsWith('transit-'))) return
     target.dataset.retried = 'true'
     target.removeAttribute('srcset')
     target.src = './images/' + (match[1] === 'thumbs/' ? 'places/atlas-' : 'thumbs/') + match[2] + '.webp'
@@ -275,15 +274,8 @@ function showStory(id, lightIndex) {
   modal(story(place, day))
   refreshCity()
 }
-function showGallery(id, lightIndex) {
-  photos =
-    lightIndex !== undefined
-      ? lightPhotos
-      : id
-        ? gallery
-        : $('#transport')
-          ? gallery.filter((p) => transportLink[p.id]?.includes('section=' + params().get('section') + '&'))
-          : directory.filtered(false)
+function showGallery(id, lightIndex, album) {
+  photos = album || (lightIndex !== undefined ? lightPhotos : id ? gallery : directory.filtered(false))
   if (!photos.length) {
     toast(t('No images in this selection', 'இதில் படங்கள் இல்லை'))
     return
@@ -633,7 +625,17 @@ document.addEventListener('click', (event) => {
     refreshCity()
     $(`[data-action=${a}]`).focus({ preventScroll: true })
   }
-  if (a === 'gallery') showGallery()
+  if (a === 'gallery') {
+    const root = $('#transport')
+    if (!root) return showGallery()
+    const start =
+      el.dataset.transportPhoto || root.querySelector('[data-transport-photo]')?.dataset.transportPhoto
+    return import('./transit/images.js').then(({ photoAlbum }) => {
+      if (!root.isConnected) return
+      const sitesOnly = !!root.querySelector('[data-photo-filter]:not([hidden]) [data-site-photos]:checked')
+      showGallery(start, undefined, photoAlbum(sitesOnly))
+    })
+  }
   if (a === 'next-photo' || a === 'back-photo') stepPhoto(a === 'next-photo' ? 1 : -1)
 })
 document.addEventListener('input', ({ target: el }) => {

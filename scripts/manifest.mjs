@@ -87,6 +87,31 @@ for (const { id, photo, en, diagram } of gallery) {
     changes: 'Resized to 480 px and converted to WebP q78. Display crop.',
   })
 }
+for (const { id, en, photo, download, originalHash, acquired, changes } of JSON.parse(
+  read('data/transit-photos.json'),
+)) {
+  const license = { ...photo, download, acquired, subject: en, artificial: false }
+  const path = 'public/images/places/atlas-' + id + '.webp'
+  const thumb = 'public/images/thumbs/' + id + '.webp'
+  const bytes = readFileSync(path)
+  assert.equal(bytes.readUInt16LE(26), photo.width, id)
+  assert.equal(bytes.readUInt16LE(28), photo.height, id)
+  record(path, {
+    ...license,
+    originalHash,
+    changes: changes || 'Commons photo resized to at most 900 px wide, WebP q79. Display crop.',
+  })
+  const preview = readFileSync(thumb)
+  const height = preview.readUInt16LE(28)
+  assert.equal(preview.readUInt16LE(26), 360, id)
+  assert.ok(Math.abs(height - (360 * photo.height) / photo.width) <= 1, id)
+  record(thumb, {
+    ...license,
+    width: 360,
+    height,
+    changes: (changes ? changes + ' ' : '') + 'Resized to 360 px and converted to WebP q76. Display crop.',
+  })
+}
 for (const path of ['public/images/art/marina.webp', 'public/images/art/marina-small.webp'])
   record(path, {
     artificial: true,

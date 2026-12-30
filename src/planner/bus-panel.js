@@ -10,27 +10,20 @@ const stop = (p) =>
     esc(p[lang] || p.en),
   )
 function list(rows) {
-  const visible = rows.slice(0, 5)
-  const names = visible.map(({ p }) => (p[lang] || p.en).toLowerCase())
-  const repeated = names.length !== new Set(names).size
-  return (
-    (repeated
-      ? '<small>' +
-        t(
-          'Stops with the same name have separate map pins. Check the boarding side.',
-          'ஒரே பெயருள்ள நிறுத்தங்கள் வரைபடத்தில் தனித்தனியாகக் குறிக்கப்பட்டுள்ளன. ஏறும் பக்கத்தை உறுதிப்படுத்துங்கள்.',
-        ) +
-        '</small>'
-      : '') +
-    '<ol>' +
-    visible
-      .map(
-        ({ p, gap }) =>
-          `<li>${stop(p)} ${gap != null ? ' · ' + km(gap) : ''} ${p.routes.size ? '<small>' + [...p.routes].map(esc).join(' · ') + '</small>' : ''}</li>`,
-      )
-      .join('') +
-    '</ol>'
-  )
+  const groups = new Map()
+  for (const row of rows) {
+    const key = (row.p[lang] || row.p.en).toLowerCase()
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(row)
+  }
+  const pin = ({ p, gap }) =>
+    `${stop(p)}${gap != null ? ' · ' + km(gap) : ''}<small>${[...p.routes].map(esc).join(' · ')}</small>`
+  const visible = [...groups.values()].slice(0, 5).map((points) => {
+    if (points.length === 1) return `<li>${pin(points[0])}</li>`
+    const first = points[0].p
+    return `<li><details><summary>${esc(first[lang] || first.en)} · ${points.length} ${t('map pins', 'வரைபடக் குறிகள்')}</summary>${points.map((row) => `<p>${pin(row)}</p>`).join('')}</details></li>`
+  })
+  return `<ol>${visible.join('')}</ol>`
 }
 export async function buses(node) {
   const out = node.querySelector('[data-bus-output]')
@@ -90,7 +83,7 @@ export async function buses(node) {
           (p) => [p.en, p.ta].some((n) => n.toLowerCase().includes(q)) || p.routes.has(q.toUpperCase()),
         )
         results.innerHTML = rows.length
-          ? `<small>${t('Showing up to five of ', 'முதல் ஐந்து முடிவுகள் வரை · மொத்தம் ')}${rows.length}</small>` +
+          ? `<small>${t('Showing up to five of ', 'முதல் ஐந்து முடிவுகள் வரை · மொத்தம் ')}${new Set(rows.map((p) => (p[lang] || p.en).toLowerCase())).size} ${t('stop names', 'நிறுத்தப் பெயர்கள்')}</small>` +
             list(rows.map((p) => ({ p })))
           : t('No matching stop in this extract.', 'பொருந்தும் நிறுத்தம் இல்லை.')
       }

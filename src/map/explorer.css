@@ -423,16 +423,6 @@ html:has(.explorer.expanded) {
   .map-back + .open-directory {
     margin-left: auto;
   }
-  .map-top .layer-switch:not(.map-back) span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .map-top .layer-switch:not(.map-back) {
-    min-width: 42px;
-  }
   .category-pick {
     flex: 1;
   }
@@ -945,4 +935,228 @@ html:has(.explorer.expanded) {
 .map-card,
 .map-directory {
   border: 1px solid #11393b20;
+}
+
+/* Network overviews keep the map visible until a pin is chosen. */
+.map-top .map-layers {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.map-layers a {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+}
+.map-layers [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#map-layer {
+  display: none;
+}
+.map-card.map-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  width: max-content;
+  max-width: min(430px, calc(100% - 2 * var(--gutter) - 60px));
+}
+.map-overview small {
+  display: block;
+  color: var(--soft);
+}
+.map-overview .row {
+  padding: 0;
+  gap: 12px;
+}
+.map-overview .inline {
+  font-size: 14px;
+  white-space: normal;
+  text-align: left;
+}
+.map-overview i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.map-results .outline {
+  margin: 10px;
+}
+.map-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.bus-markers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bus-markers .bus-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+.bus-marker {
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  padding: 0;
+}
+.bus-marker.cluster {
+  width: 42px;
+  height: 42px;
+  font-size: 13px;
+  box-shadow:
+    0 0 0 4px #0c62642b,
+    0 2px 7px #0e47462b;
+}
+.bus-marker.cluster.chosen {
+  background: var(--rust);
+}
+.bus-overview .map-card .row {
+  justify-content: space-between;
+}
+.bus-overview .map-card:not(.map-overview) .row {
+  padding-block: 8px;
+}
+.bus-overview .map-overview small {
+  margin-top: 3px;
+}
+@media (max-width: 940px) {
+  .map-top .map-layers {
+    display: none;
+  }
+  #map-layer {
+    display: block;
+    color: var(--paper);
+    background: var(--ink);
+    border: 0;
+    font-weight: 600;
+    max-width: 135px;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  .map-top:has(#map-category) #map-layer {
+    max-width: 42%;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 510px) {
+  .map-top:has(#map-category) .open-directory :is(span, b) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .map-top:has(#map-category) .open-directory {
+    min-width: 42px;
+  }
+  .map-card.map-overview {
+    padding: 10px 12px;
+    font-size: 14px;
+    max-width: calc(100% - 2 * var(--gutter));
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .map-card.map-overview {
+    padding: 6px 10px;
+    font-size: 13px;
+    max-width: calc(100% - 112px);
+  }
+}
+
+.map-boarding summary {
+  padding: 10px 7px;
+  font-size: 15px;
+  font-weight: 550;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+}
+.map-boarding summary small {
+  display: block;
+  padding-left: 16px;
+  font-weight: 450;
+}
+.map-boarding[open] {
+  background: #e8eddf;
+  border-radius: 8px;
+}
+.map-boarding .listing {
+  padding-left: 20px;
+}
+#map-layer:lang(ta) {
+  font-size: 12px;
+}
+
+.transit-map .attributes {
+  max-width: 100%;
+  text-align: right;
+}
+@media (max-width: 510px) {
+  .transit-map .map-card,
+  .transit-map .map-directory {
+    bottom: 50px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .transit-map .map-card {
+    bottom: 29px;
+    max-height: calc(100% - 128px);
+  }
+  .transit-map .map-card .row {
+    font-size: 12px;
+  }
+}
+
+.bus-marker .bus-caption {
+  display: block;
+  top: calc(50% + 27px);
+  bottom: auto;
+  line-height: 18px;
+  padding: 1px 5px;
+  font-size: 12px;
+  color: var(--ink);
+  background: #fcf8eede;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.bus-marker .pin-name {
+  font-size: 13px;
+}
+.bus-overview .map-results .listing {
+  overflow-wrap: anywhere;
+}
+.bus-overview .map-card small {
+  letter-spacing: normal;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .bus-overview .map-card.map-overview {
+    width: min(44%, 260px);
+    padding: 7px 10px;
+  }
+  .bus-overview .map-overview .row {
+    display: none;
+  }
+  .bus-overview .map-top {
+    max-width: 52%;
+  }
+  .bus-overview .map-top .open-directory span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .bus-overview .map-status:not(:empty) {
+    max-width: 46%;
+  }
 }

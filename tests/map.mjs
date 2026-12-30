@@ -76,8 +76,32 @@ async function check(engine) {
         )
       } else await page.waitForSelector('.local')
     }
+    if (gpu) {
+      await page.goto(base + '?view=map&layer=bus')
+      await page.waitForFunction(
+        () =>
+          Array.from(document.querySelectorAll('.bus-marker')).reduce(
+            (n, el) => n + Number(el.dataset.count),
+            0,
+          ) === 5438,
+      )
+      const markers = page.locator('.bus-marker')
+      assert.ok((await markers.count()) <= 24)
+      await audit('Bus overview')
+      const hub = page.locator('.bus-marker[data-pin="S00473"]')
+      const points = Number(await hub.getAttribute('data-count'))
+      await hub.click()
+      await page.waitForFunction(
+        (n) => Number(document.querySelector('.bus-marker[data-pin="S00473"]')?.dataset.count) < n,
+        points,
+      )
+      assert.equal(new URL(page.url()).searchParams.has('place'), false)
+      record('Chromium · bus clusters zoom without selecting an arbitrary boarding point')
+    }
     await page.goto(base + '?view=map')
-    await card('marina', expected)
+    await page.waitForSelector('.map-overview')
+    assert.equal(await page.locator('.map-directory [aria-current], .map-card [data-story]').count(), 0)
+    assert.equal(await page.locator('.map-directory [data-select]').count(), expected)
     if (!gpu) await page.setViewportSize({ width: 1200, height: 800 })
     assert.ok(
       await page.locator('.category-pick').evaluate((label) => {
@@ -88,7 +112,8 @@ async function check(engine) {
       'Category icon needs its own space beside the select',
     )
     if (!gpu) await page.setViewportSize({ width: 390, height: 844 })
-    await page.waitForSelector(gpu ? '.pin.chosen' : '.local')
+    await page.waitForSelector(gpu ? '.pin' : '.local')
+    assert.equal(await page.locator('.pin.chosen, #focus-place:visible').count(), 0)
     await page.click('.map-fly')
     await page.waitForSelector('.end-flight')
     await card('marina', expected)
@@ -136,7 +161,8 @@ async function check(engine) {
     record(engine.name() + ' · city flight, reload, exit, Tamil search, keyboard and selected origin')
     await page.selectOption('#map-category', 'coast')
     await page.waitForSelector('.open-directory b:text-is("' + categoryCount + '")')
-    await card('marina', categoryCount)
+    await page.waitForSelector('.map-overview')
+    assert.equal(await page.locator('.map-directory [data-select]').count(), categoryCount)
     await click('full')
     await page.click('.map-fly')
     await page.waitForSelector('.expanded .end-flight')

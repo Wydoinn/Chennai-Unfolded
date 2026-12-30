@@ -1,3 +1,4 @@
+import { busMarkers, busOrder } from './bus-markers.js'
 import { mapFrame } from './map-frame.js'
 import outlineUrl from './city-outline.json?url'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
@@ -251,7 +252,24 @@ function placeLabel(label, groups, controls, rect) {
 }
 export function setup(
   container,
-  { lang, signal, list, current, tour, metro, route, state, selected, select, message, overview, interrupt },
+  {
+    lang,
+    signal,
+    list,
+    current,
+    tour,
+    metro,
+    dense,
+    choose,
+    chosen,
+    route,
+    state,
+    selected,
+    select,
+    message,
+    overview,
+    interrupt,
+  },
 ) {
   const style = cityStyle(lang)
   style.sources.plan = { type: 'geojson', lineMetrics: true, data: routeData(route) }
@@ -266,6 +284,7 @@ export function setup(
       ...(route.length > 5 ? {} : { 'line-dasharray': [2, 2] }),
     },
   })
+  const order = dense ? busOrder(list) : null
   if (metro)
     for (const { line: code, stops, color } of metro) {
       const id = 'metro-' + code
@@ -300,7 +319,7 @@ export function setup(
         },
       })
     }
-  else
+  else if (!dense)
     style.layers.push(
       line('rapid-transit', 'transportation', '#22809e', 2.5, [
         'in',
@@ -330,7 +349,7 @@ export function setup(
     if (e.originalEvent) interrupt()
   })
   const duration = (ms) => (reduced() ? 0 : ms)
-  let active = current,
+  let active = chosen ? current : null,
     markers = [],
     loaded = false,
     reported = false
@@ -369,6 +388,31 @@ export function setup(
     )
   // Cluster in screen space so pitches, mobile layouts and changing labels share the same spacing.
   function pins() {
+    if (order) {
+      const zoom = (p) =>
+        map.easeTo({
+          center: p.coordinates,
+          zoom: Math.min(19, map.getZoom() + 2),
+          duration: duration(480),
+        })
+      const groups = busMarkers(
+        container,
+        order,
+        (p) => map.project(p.coordinates),
+        active,
+        map.getZoom() >= 18.95,
+        zoom,
+        choose,
+        select,
+      )
+      const focused = document.activeElement?.dataset.pin
+      markers.forEach((m) => m.remove())
+      markers = groups.map(({ p, button }) =>
+        new Marker({ element: button, anchor: 'center' }).setLngLat(p.coordinates).addTo(map),
+      )
+      if (focused) container.querySelector(`[data-pin="${focused}"]`)?.focus({ preventScroll: true })
+      return
+    }
     const groups = []
     const rect = container.getBoundingClientRect()
     const controls = [
@@ -376,7 +420,7 @@ export function setup(
         '.map-top,.map-tools,.map-card,.map-status:not(:empty),.attributes',
       ),
     ].map((el) => el.getBoundingClientRect())
-    for (const p of [active, ...list.filter((p) => p !== active)]) {
+    for (const p of active ? [active, ...list.filter((p) => p !== active)] : list) {
       const pt = map.project(p.coordinates)
       const x = pt.x + rect.left,
         y = pt.y + rect.top
@@ -389,7 +433,13 @@ export function setup(
         continue
       // The station layer already draws every station at the overview scale.
       // Limit named overview buttons to hubs so their labels leave the lines visible.
-      if (metro && p !== active && map.getZoom() < 13 && ![3, 13, 16, 25, 28, 40, 41, 50].includes(p.order))
+      if (
+        metro &&
+        !p.stop &&
+        p !== active &&
+        map.getZoom() < 13 &&
+        ![3, 13, 16, 25, 28, 40, 41, 50].includes(p.order)
+      )
         continue
       const nearby = groups.find((g) => pt.dist(g.pt) < (metro ? 34 : 44))
       if (nearby && map.getZoom() < 18.95) nearby.items.push(p)
@@ -448,7 +498,7 @@ export function setup(
         tip.className = 'pin-name'
         el.append(tip)
       }
-      if (metro && !chosen && map.getZoom() < 13 && !cluster) {
+      if (metro && !p.stop && !chosen && map.getZoom() < 13 && !cluster) {
         el.classList.add('hub')
         const label = document.createElement('span')
         label.textContent = p[lang].area
@@ -516,7 +566,7 @@ export function setup(
     loaded = true
     theme(0)
     if (!state) {
-      if (selected && active.stop) fly(active)
+      if (active && (!chosen || (selected && active.stop))) fly(active)
       else if (overview) fit()
       else if (route.length) {
         fit()

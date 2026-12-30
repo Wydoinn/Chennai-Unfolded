@@ -32,7 +32,8 @@ const planned = [
 ]
 
 export function routeGuide() {
-  return `${updatesFor('metro')}<details class="network"><summary>${t('Metro lines & interchanges', 'மெட்ரோ வழித்தடங்களும் சந்திப்புகளும்')}</summary>
+  return `<details class="network"><summary>${t('Metro lines & interchanges', 'மெட்ரோ வழித்தடங்களும் சந்திப்புகளும்')}</summary>
+ ${updatesFor('metro')}
  <p class="eyebrow">${t('Mapped network', 'வரைபட வழித்தடங்கள்')} · ${date(checked)}</p>
  ${metroLines
    .map(

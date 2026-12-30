@@ -84,7 +84,7 @@ export function story(p, day) {
  ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}
  ${open ? `<p>${esc(open[lang])}<br><small>${t('Checked', 'சரிபார்த்தது')} ${date(open.checked)}</small> ${link(open.source, t('Source', 'ஆதாரம்'))}</p>` : ''}
 
- <div class="row">${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'outline', transportLink[p.id]) : ''}${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', '&amp;place=' + p.id)}
+ <div class="row">${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'outline', transportLink[p.id]) : ''}${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', (p.category === 'metro' ? '&amp;layer=metro' : '') + '&amp;place=' + p.id)}
  <button class="outline" data-add="${p.id}">${icon('Plus', 17)} ${t('Day', 'நாள்')} ${day + 1}</button>${bookmark(p)}
  ${button('visited', t('Visited', 'பார்த்தேன்'), 'Check', 'round', `aria-pressed="${visited.has(p.id)}" data-id="${p.id}"`)}
  ${button('share', t('Share place', 'பகிர்'), 'Share2', 'round', `data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''}`)}</div><div role="status" id="feedback"></div>
@@ -101,5 +101,16 @@ export function story(p, day) {
  ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`
 }
 export function photoView(p, index, total) {
-  return `${closeButton()}<img class="full" alt="${esc(p[lang].alt || p[lang].name)}" src="${p.photo.file || './images/places/atlas-' + p.id + '.webp'}" ><div class="photo-bar">${button('back-photo', t('Previous image', 'முந்தைய படம்'), 'ArrowLeft')}<div id="caption"><button class="inline" ${p.lightIndex !== undefined ? `data-light-story="${p.lightIndex}"` : ''} data-story="${p.id}">${index + 1} / ${total} · ${name(p)} ${icon('ArrowUpRight', 16)}</button><figcaption>${credit(p)}</figcaption></div>${button('next-photo', t('Next image', 'அடுத்த படம்'), 'ArrowRight')}</div>`
+  const caption = `${index + 1} / ${total} · ${name(p)}`
+  const target = p.transport
+    ? href(
+        'atlas',
+        caption + ' ' + icon('ArrowUpRight', 16),
+        'inline',
+        '&amp;section=' +
+          p.transport +
+          (p.stop ? '&amp;stop=' + p.stop : p.route ? '&amp;line=' + p.route : ''),
+      )
+    : `<button class="inline" ${p.lightIndex !== undefined ? `data-light-story="${p.lightIndex}"` : ''} data-story="${p.id}">${caption} ${icon('ArrowUpRight', 16)}</button>`
+  return `${closeButton()}<img class="full" alt="${esc(p[lang].alt || p[lang].name)}" src="${p.photo.file || './images/places/atlas-' + p.id + '.webp'}" ><div class="photo-bar">${button('back-photo', t('Previous image', 'முந்தைய படம்'), 'ArrowLeft')}<div id="caption">${target}<figcaption>${credit(p)}</figcaption></div>${button('next-photo', t('Next image', 'அடுத்த படம்'), 'ArrowRight')}</div>`
 }

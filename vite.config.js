@@ -17,6 +17,24 @@ export default defineConfig({
   base: './',
   preview: { headers },
   plugins: [
+    {
+      // Keep acquisition URLs, checksums and raster windows in the audit register only.
+      name: 'transit-photo-catalogue',
+      enforce: 'pre',
+      transform(source, id) {
+        if (!id.endsWith('/data/transit-photos.json')) return
+        const records = JSON.parse(source).map(({ id, mode, stops, route, en, ta, photo }) => ({
+          id,
+          mode,
+          stops,
+          route,
+          en,
+          ta,
+          photo,
+        }))
+        return JSON.stringify(records)
+      },
+    },
     { name: 'city-calendar', configureServer: serveCalendar, configurePreviewServer: serveCalendar },
     {
       name: 'local-offline-guide',
