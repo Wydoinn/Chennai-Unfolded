@@ -272,7 +272,7 @@ html:lang(ta) .brand span {
 }
 .appearance > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-radius: var(--radius-panel);
   padding: var(--space-1);
   background: var(--wash);
@@ -286,9 +286,6 @@ html:lang(ta) .brand span {
   font-size: var(--text-label);
   font-weight: 550;
   cursor: pointer;
-}
-.appearance label:lang(ta) {
-  font-size: var(--text-caption);
 }
 .appearance label:has(:checked) {
   color: var(--on-ink);

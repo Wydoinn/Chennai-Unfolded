@@ -7,7 +7,8 @@ import { writeFileSync } from 'node:fs'
 const base = process.env.BASE || 'http://127.0.0.1:4173/'
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
 const colorScheme = process.argv[3] || 'light'
-const p = await b.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme })
+const p = await b.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' })
+await p.addInitScript((theme) => localStorage.setItem('scape:appearance', JSON.stringify(theme)), colorScheme)
 const scene = process.argv[2] || 'poster'
 if (scene === 'poster') await p.addInitScript(() => localStorage.setItem('scape:lite', 'true'))
 const lab = await b.newPage()
@@ -22,6 +23,8 @@ try {
       }, language)
       await p.reload()
       await p.waitForSelector('.intro')
+      if ((await p.getAttribute('html', 'data-theme')) !== colorScheme)
+        throw Error('Incorrect contrast test theme')
       await p.evaluate(async () => {
         await document.fonts.ready
         await document.querySelector('picture img').decode()

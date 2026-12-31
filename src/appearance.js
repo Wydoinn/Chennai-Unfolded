@@ -1,18 +1,16 @@
 // Run before first paint on both the guide and the generated place pages.
 ;(() => {
   const root = document.documentElement
-  const system = matchMedia('(prefers-color-scheme: dark)')
   const bar = document.querySelector('meta[name="theme-color"]')
   const key = 'scape:appearance'
 
   function apply(choice) {
-    const appearance = ['dark', 'light'].includes(choice) ? choice : 'system'
-    const dark = appearance === 'dark' || (appearance === 'system' && system.matches)
-    root.dataset.appearance = appearance
-    root.dataset.theme = dark ? 'dark' : 'light'
-    root.style.colorScheme = root.dataset.theme
-    if (bar) bar.content = dark ? '#0c2426' : '#fcf8ee'
-    const radio = document.querySelector('input[name="appearance"][value="' + appearance + '"]')
+    // The former system preference and missing or invalid values default to light.
+    const theme = choice === 'dark' ? 'dark' : 'light'
+    root.dataset.theme = theme
+    root.style.colorScheme = theme
+    if (bar) bar.content = theme === 'dark' ? '#0c2426' : '#fcf8ee'
+    const radio = document.querySelector('input[name="appearance"][value="' + theme + '"]')
     if (radio) radio.checked = true
   }
 
@@ -20,11 +18,10 @@
     try {
       apply(JSON.parse(localStorage.getItem(key)))
     } catch {
-      apply('system')
+      apply('light')
     }
   }
   restore()
-  system.addEventListener('change', () => apply(root.dataset.appearance))
   addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) restore()
   })

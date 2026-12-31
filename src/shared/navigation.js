@@ -62,12 +62,11 @@ export function moreLinks(view, currentSection) {
 
 export function appearancePicker(standalone = false) {
   const options = [
-    ['system', t('System', 'சாதனம்')],
     ['light', t('Light', 'வெளிர்')],
     ['dark', t('Dark', 'இருள்')],
   ]
   return `<fieldset class="appearance"><legend ${standalone ? 'id="modal-title"' : ''}>${t('Appearance', 'தோற்றம்')}</legend>
-    <div>${options.map(([value, label]) => `<label><input class="sr" type="radio" name="appearance" value="${value}" ${document.documentElement.dataset.appearance === value ? 'checked' : ''}>${label}</label>`).join('')}</div>
+    <div>${options.map(([value, label]) => `<label><input class="sr" type="radio" name="appearance" value="${value}" ${document.documentElement.dataset.theme === value ? 'checked' : ''}>${label}</label>`).join('')}</div>
   </fieldset>`
 }
 

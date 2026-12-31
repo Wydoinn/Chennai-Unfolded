@@ -8,7 +8,7 @@ const errors = []
 try {
   const context = await browser.newContext({
     viewport: { width: 320, height: 720 },
-    colorScheme: 'light',
+    colorScheme: 'dark',
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
   })
@@ -32,25 +32,34 @@ try {
       performance.getEntriesByType('resource').some((r) => r.name.endsWith('/marina-phone.webp')),
     )),
   )
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await theme('dark')
+  await page.evaluate(() => localStorage.setItem('scape:appearance', JSON.stringify('system')))
+  await page.reload()
+  await page.waitForSelector('.card')
+  await theme('light')
   await page.fill('#filter', 'Marina')
   await page.click('.menu')
+  assert.deepEqual(await page.locator('.appearance label').allTextContents(), ['Light', 'Dark'])
+  assert.equal(await page.locator('.appearance input:checked').inputValue(), 'light')
   await audit()
   await page.focus('.appearance input:checked')
   await page.keyboard.press('ArrowRight')
-  await theme('light')
+  await theme('dark')
+  await audit()
+  await page.emulateMedia({ colorScheme: 'light' })
   await page.keyboard.press('Escape')
   assert.equal(await page.inputValue('#filter'), 'Marina')
   await page.reload()
   await page.waitForSelector('.card')
-  await theme('light')
+  await theme('dark')
   await page.setViewportSize({ width: 921, height: 760 })
   await page.click('.appearance-toggle')
+  assert.deepEqual(await page.locator('.appearance label').allTextContents(), ['Light', 'Dark'])
+  assert.ok(await page.locator('.appearance input[value=dark]:focus').count())
+  await page.keyboard.press('ArrowLeft')
+  await theme('light')
   assert.ok(await page.locator('.appearance input[value=light]:focus').count())
   await page.keyboard.press('ArrowRight')
   await theme('dark')
-  await page.emulateMedia({ colorScheme: 'light' })
   await audit()
   await theme('dark')
   await page.keyboard.press('Escape')
@@ -64,7 +73,11 @@ try {
   await page.keyboard.press('ArrowRight')
   await theme('light')
   await page.emulateMedia({ colorScheme: 'dark' })
-  await theme('dark')
+  await page.reload()
+  await page.waitForSelector('.map-card')
+  await theme('light')
+  await page.goto(base + 'place/marina.html')
+  await theme('light')
 
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
@@ -74,12 +87,15 @@ try {
     })
   })
   await page.goto(base + '?view=saved')
+  await theme('light')
   await page.click('.appearance-toggle')
   await page.keyboard.press('ArrowRight')
+  await theme('dark')
+  await page.keyboard.press('ArrowLeft')
   await theme('light')
   assert.deepEqual(errors, [])
   console.log(
-    'Appearance follows device changes, respects overrides, works without storage and preserves search',
+    'Light by default, two persistent theme choices, keyboard access, denied storage and preserved search',
   )
 } finally {
   await browser.close()
