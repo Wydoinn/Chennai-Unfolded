@@ -1,6 +1,6 @@
 import { byId, chapters, sources } from '../catalog/content.js'
 import { credit } from '../catalog/cards.js'
-import { t, icon, link, pic, name, href } from '../shared/ui.js'
+import { t, icon, reduced, link, pic, name, href } from '../shared/ui.js'
 
 function comparison() {
   const p = byId.get('central')
@@ -16,11 +16,50 @@ export function historyView(index) {
   const [year, id, source, title, story] = chapters[index],
     p = byId.get(id)
   return `<section class="wrap page"><div class="section-line mast"><h1>${t('Madras <em>to Chennai</em>', 'மதராசிலிருந்து சென்னை வரை')}</h1><img alt="" src="./images/art/prints/central.webp"></div>
- <div class="years">${chapters
+ <div class="timeline" role="group" aria-label="${t('Timeline', 'காலவரிசை')}">
+ <button class="round" data-earlier aria-label="${t('Earlier years', 'முந்தைய ஆண்டுகள்')}">${icon('ChevronLeft', 18)}</button>
+ <div class="years"><div class="year-strip">${chapters
    .map(([y], i) => ({ y, i }))
    .sort((a, b) => a.y - b.y)
    .map(({ y, i }) => `<button data-year="${i}" aria-pressed="${index === i}">${y}</button>`)
-   .join('')}</div>
+   .join('')}</div></div>
+ <button class="round" data-later aria-label="${t('Later years', 'பிந்தைய ஆண்டுகள்')}">${icon('ChevronRight', 18)}</button>
+ </div>
  <article class="chapter">${p.photo ? `<figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date?.slice(0, 4) || t('Undated', 'தேதி இல்லை')} · ${credit(p)}</figcaption></figure>` : `<div class="archive-caption"><strong>${year}</strong>${name(p)}</div>`}
  <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${href('atlas', t('Related trail', 'தொடர்புடைய பயணம்'), 'inline', '&amp;collection=' + (['icf', 'royapuram', 'rail'].includes(source) ? 'railway' : source === 'avm' ? 'cinema' : source === 'acl' ? 'books' : source === 'light' ? 'maritime' : 'architecture'))}${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div></article><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
+}
+
+export function mountTimeline(signal) {
+  const strip = document.querySelector('.year-strip')
+  const earlier = document.querySelector('[data-earlier]')
+  const later = document.querySelector('[data-later]')
+  const years = [...strip.querySelectorAll('button')]
+  const active = strip.querySelector('[aria-pressed=true]')
+  function update() {
+    earlier.disabled = strip.scrollLeft < 1
+    later.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
+  }
+  function reveal(button) {
+    strip.scrollLeft = button.offsetLeft + (button.offsetWidth - strip.clientWidth) / 2
+    update()
+  }
+  const page = (direction) =>
+    strip.scrollBy({
+      left: direction * strip.clientWidth,
+      behavior: reduced() ? 'instant' : 'smooth',
+    })
+  earlier.onclick = () => page(-1)
+  later.onclick = () => page(1)
+  strip.onscroll = update
+  strip.onkeydown = (event) => {
+    const i = years.indexOf(event.target)
+    const target = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: years.length - 1 }[event.key]
+    if (!Number.isInteger(target)) return
+    event.preventDefault()
+    years[target]?.focus()
+  }
+  const resize = new ResizeObserver(() => reveal(strip.querySelector('button:focus') || active))
+  resize.observe(strip)
+  signal.addEventListener('abort', () => resize.disconnect(), { once: true })
+  reveal(active)
 }

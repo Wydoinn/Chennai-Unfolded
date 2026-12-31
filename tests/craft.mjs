@@ -44,7 +44,8 @@ try {
   assert.ok(await active('main'))
   await p.locator('.menu').focus()
   await p.keyboard.press('Enter')
-  assert.ok(await active('nav a'))
+  assert.ok(await active('.more-links a'))
+  await check('more')
   await snap('menu')
   await p.keyboard.press('Escape')
   assert.ok(await active('.menu'))
@@ -91,9 +92,50 @@ try {
       await p.waitForSelector('main h1')
       await p.evaluate(() => document.fonts.ready)
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320, view + lang)
+      assert.deepEqual(
+        await p
+          .locator('#routes :is(a,button):visible')
+          .evaluateAll((nodes) => nodes.map((el) => el.dataset.nav || el.dataset.action)),
+        ['atlas', 'map', 'plan', 'live', 'menu'],
+        view + lang,
+      )
+      const smallTargets = await p.locator('header :is(a,button):visible').evaluateAll((nodes) =>
+        nodes
+          .filter((el) => {
+            const { width, height } = el.getBoundingClientRect()
+            return width < 44 || height < 44
+          })
+          .map((el) => el.outerHTML),
+      )
+      assert.deepEqual(smallTargets, [], view + lang)
+      const smallText = await p.evaluate(() => {
+        const issues = []
+        for (const el of document.body.querySelectorAll('*')) {
+          const hasText = [...el.childNodes].some(
+            (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim(),
+          )
+          if (!hasText && !el.matches('input, select, textarea')) continue
+          if (!el.getClientRects().length) continue
+          const style = getComputedStyle(el)
+          if (style.visibility === 'visible' && parseFloat(style.fontSize) < 12)
+            issues.push([el.localName, el.className, style.fontSize])
+        }
+        return issues
+      })
+      assert.deepEqual(smallText, [], view + ' ' + lang + ' text below 12px')
       if (view === 'history') {
         const years = p.locator('.years')
         assert.equal(await years.locator('button').count(), chapters.length)
+        const buttons = await years.locator('button').evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const { top, width, height } = node.getBoundingClientRect()
+            return { top, width, height }
+          }),
+        )
+        assert.ok(
+          buttons.every(({ top, width, height }) => top === buttons[0].top && width >= 44 && height >= 44),
+          'single row of year targets ' + lang,
+        )
         assert.ok(await years.evaluate((el) => el.scrollWidth <= el.clientWidth), 'timeline ' + lang)
       }
       if (view === 'home') {

@@ -1,20 +1,20 @@
 import { offlineControls } from '../shared/offline.js'
 import { contribution } from './contribute.js'
 import { personal } from './personal.js'
-import { extra, matches, onMap, editions, introduction } from './explore.js'
+import { matches, onMap, editions, introduction } from './explore.js'
 import { areas as districts } from './neighbourhoods.js'
 import { updatesFor } from '../live/events.js'
 import { routeGuide } from './network.js'
 import { trait } from './visits.js'
 import { lines } from './lines.js'
-import { defaults } from './geography.js'
-import { byId, places, categories } from './content.js'
+import { cleared, filterLabel, openFilters, updateFilters } from './filters.js'
+import { byId } from './content.js'
 import { guides, collections } from './guides.js'
 import { card, listing, saved, visited, recent } from './cards.js'
-import { t, lang, button, icon, name, pic, href } from '../shared/ui.js'
+import { t, $, button, icon, name, pic, href } from '../shared/ui.js'
 import { search, suggestedDay, escapeHTML as esc } from '../shared/core.js'
 
-export const filters = { ...defaults, category: '', area: '', layout: 'grid', query: '', section: 'saved' }
+export const filters = { ...cleared, layout: 'grid', query: '', section: 'saved' }
 const sections = {
   places: ['Places', 'இடங்கள்'],
   guides: ['Guides', 'உலா'],
@@ -22,7 +22,15 @@ const sections = {
   bus: ['Bus', 'பேருந்து'],
   metro: ['Metro', 'மெட்ரோ'],
 }
+const batch = 24
+let limit = batch
+let selection = []
 let section = 'places'
+
+export function snapshot() {
+  return { filters, limit, scroll: window.scrollY }
+}
+
 function browseTools() {
   if (section === 'bus') return ''
   const ideas = `<button class="outline" data-action="ideas" title="${t('Weekend ideas', 'வார இறுதிப் பயணங்கள்')}">${icon('Route', 18)} <span>${t('Weekend ideas', 'வார இறுதிப் பயணங்கள்')}</span></button>`
@@ -40,109 +48,102 @@ function tabs() {
     )
     .join('')}</div>${browseTools()}</div>`
 }
-export function atlas(isSaved, selected = 'places', query = new URLSearchParams()) {
+export function atlas(isSaved, selected = 'places', query = new URLSearchParams(), restore) {
   if (!isSaved) {
     const next = Object.hasOwn(sections, selected) ? selected : 'places'
-    if (section !== next) Object.assign(filters, { facility: '', category: '', area: '', query: '' })
-    const area = districts.find((a) => a.id === query.get('district'))
-    const collection = query.get('collection')
-    if (area || Object.hasOwn(collections, collection))
-      Object.assign(filters, defaults, {
+    const area = next === 'places' && districts.find((a) => a.id === query.get('district'))
+    const collection = next === 'places' ? query.get('collection') : null
+    const guide = area
+      ? 'district=' + area.id
+      : Object.hasOwn(collections, collection)
+        ? 'collection=' + collection
+        : ''
+    if (restore) {
+      Object.assign(filters, restore.filters)
+      limit = restore.limit
+    } else if (section !== next || filters.fromGuide !== guide) {
+      Object.assign(filters, cleared, {
         query: '',
-        category: area ? '' : collection,
-        area: area ? t(area.name, area.ta) : '',
+        category: area || !guide ? '' : collection,
+        area: area?.name || '',
+        fromGuide: guide,
       })
-    else if (section !== next || filters.fromGuide)
-      Object.assign(filters, defaults, { query: '', category: '', area: '' })
-    filters.fromGuide = !!area || Object.hasOwn(collections, collection)
+      limit = batch
+    }
     section = next
   }
   if (!isSaved && (section === 'rail' || section === 'bus'))
     return `<section class="wrap page discover transit-atlas"><div class="section-line atlas-head mast"><h1>${section === 'rail' ? t('Suburban <em>rail & MRTS</em>', 'புறநகர் & பறக்கும் ரயில்') : t('Chennai <em>buses</em>', 'மாநகரப் பேருந்துகள்')}</h1>${section === 'rail' ? '<img alt="" src="./images/art/prints/central.webp">' : ''}</div>${tabs()}<div id="transport"><p role="status">${t('Loading routes…', 'தடங்கள் ஏற்றப்படுகின்றன…')}</p></div></section>`
   const metro = section === 'metro'
-  const areas = [...new Set(places.filter((p) => p.category !== 'metro').map((p) => p[lang].area))].sort(
-    (a, b) => a.localeCompare(b, lang),
-  )
   return `<section class="wrap page discover${!isSaved && metro ? ' transit-atlas metro-atlas' : ''}"><div class="section-line atlas-head mast"><h1>${isSaved ? t('Saved <em>places</em>', 'சேமித்த இடங்கள்') : metro ? t('Chennai <em>Metro</em>', 'சென்னை மெட்ரோ') : t('Discover <em>Chennai</em>', 'சென்னை இடங்கள்')}</h1>
 <img alt="" src="./images/art/prints/${isSaved ? 'shore' : metro ? 'metro' : section === 'guides' ? 'central' : 'market'}.webp"></div>
- ${isSaved ? '<div class="row">' + ['rail', 'bus'].map((mode) => href('atlas', mode === 'rail' ? t('Saved rail', 'சேமித்த ரயில்கள்') : t('Saved buses', 'சேமித்த பேருந்துகள்'), 'outline', '&amp;section=' + mode + '&amp;tab=saved')).join('') + '</div>' : tabs()}
- ${!isSaved && metro ? routeGuide() : ''}
- ${
-   isSaved
-     ? `${personal()}${offlineControls()}<p style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center"><button class="primary" data-action="export-data">${t('Export backup', 'காப்புப்பிரதி எடு')}</button><label style="display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:20rem">${t('Import backup', 'காப்புப்பிரதியைச் சேர்')} <input style="width:100%;min-width:0" type="file" id="import-data" accept=".json,application/json"></label></p>`
-     : ''
- }
- ${
-   isSaved
-     ? `<div class="row tabs">${[
-         ['saved', 'Saved', 'சேமித்தவை'],
-         ['visited', 'Visited', 'பார்த்தவை'],
-         ['recent', 'Recent', 'சமீபத்தில்'],
-       ]
-         .map(
-           ([key, en, ta]) =>
-             `<button data-section="${key}" aria-pressed="${filters.section === key}">${t(en, ta)}</button>`,
-         )
-         .join('')}</div>`
-     : section === 'guides'
-       ? ''
-       : `<div class="filters"><label>${icon('Search', 18)}<input id="filter" type="search" value="${esc(filters.query)}" aria-label="${t('Search', 'தேடுக')}" placeholder="${metro ? t('Search Metro stations', 'மெட்ரோ நிலையம் தேடுக') : t('Place or area', 'இடம் தேடுக')}"></label>
- ${
-   metro
-     ? `<select id="category" aria-label="${t('Metro line', 'மெட்ரோ வழி')}"><option value="">${t('All lines', 'அனைத்து வழிகளும்')}</option>${lines.map((l) => `<option value="${l.line}" ${filters.category === l.line ? 'selected' : ''}>${t(...l.label)}</option>`).join('')}</select><select id="facility" aria-label="${t('Reported station facilities', 'நிலையத்தில் குறிப்பிட்டுள்ள வசதிகள்')}">${[
-         ['', t('All facilities', 'அனைத்து வசதிகளும்')],
-         ['liftEntrance', t('Street lift entrance identified', 'மின்தூக்கி வாயில் விவரம்')],
-         ['parking', t('Parking entrance identified', 'வாகன நிறுத்த வாயில் விவரம்')],
-         ['toilets', t('Restrooms documented', 'கழிப்பறை விவரம்')],
-       ]
-         .map(
-           ([key, label]) =>
-             `<option value="${key}" ${filters.facility === key ? 'selected' : ''}>${label}</option>`,
-         )
-         .join('')}</select>`
-     : `<select id="category"  aria-label="${t('Category', 'வகை')}"><option value="">${t('All types', 'வகைகள்')}</option><optgroup label="${t('Collections', 'தொகுப்புகள்')}">${Object.entries(
-         collections,
-       )
-         .map(
-           ([key, entry]) =>
-             `<option value="${key}" ${filters.category === key ? 'selected' : ''}>${t(...entry.name)}</option>`,
-         )
-         .join('')}</optgroup><optgroup label="${t('Category', 'வகை')}">${Object.entries(categories)
-         .filter(([key]) => key !== 'metro')
-         .map(
-           ([key, pair]) =>
-             `<option value="${key}" ${filters.category === key ? 'selected' : ''}>${t(...pair)}</option>`,
-         )
-         .join('')}</optgroup></select>
- <select id="area" aria-label="${t('Neighbourhood', 'பகுதி')}"><option value="">${t('All areas', 'பகுதிகள்')}</option>${areas.map((a) => `<option ${filters.area === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`
- }<div class="row">${button('grid', t('Grid', 'அட்டைகள்'), 'Grid2X2', 'bare', `aria-pressed="${filters.layout === 'grid'}"`)}${button('list', t('List', 'பட்டியல்'), 'List', 'bare', `aria-pressed="${filters.layout === 'list'}"`)}</div></div>`
- }
- ${!isSaved && section === 'places' ? extra(filters) + editions() + `<details class="fold" data-buses=""><summary>${t('Find a bus stop', 'பேருந்து நிறுத்தம் தேடுக')}</summary><div data-bus-output></div></details>` : ''}
- ${isSaved && filters.section === 'recent' && recent.length ? `<button class="inline" data-action="clear-recent">${t('Clear recent places', 'சமீபத்திய பட்டியலை அழி')}</button>` : ''}<div id="results">${results(isSaved)}</div>${!isSaved ? contribution() : ''}</section>`
+ ${isSaved ? savedContent() : discoverContent(metro)}</section>`
 }
-export function filtered(isSaved) {
+function discoverContent(metro) {
+  return `${tabs()}
+ ${metro ? routeGuide() : ''}
+ ${
+   section === 'guides'
+     ? ''
+     : `<div class="filters">
+       <label>${icon('Search', 20)}<input id="filter" type="search" value="${esc(filters.query)}" aria-label="${metro ? t('Search Metro stations', 'மெட்ரோ நிலையம் தேடுக') : t('Search places or areas', 'இடம் அல்லது பகுதி தேடுக')}" placeholder="${metro ? t('Search stations', 'தேடுக') : t('Place or area', 'தேடுக')}"></label>
+       <button class="outline" data-action="filters" aria-haspopup="dialog">${icon('SlidersHorizontal', 18)}${filterLabel()}<span hidden id="filter-count"></span></button>
+       </div><div id="filter-chips"></div>`
+ }
+ <div id="results">${results(false)}</div>
+ ${section === 'places' ? editions() + `<details class="fold" data-buses=""><summary>${t('Find a bus stop', 'பேருந்து நிறுத்தம் தேடுக')}</summary><div data-bus-output></div></details>` : ''}
+ ${contribution()}`
+}
+function savedContent() {
+  const tabs = [
+    ['saved', 'Saved', 'சேமித்தவை'],
+    ['visited', 'Visited', 'பார்த்தவை'],
+    ['recent', 'Recent', 'சமீபத்தில்'],
+  ]
+  return `<div class="saved-page">
+  <div class="tabs saved-tabs">${tabs
+    .map(
+      ([key, en, ta]) =>
+        `<button data-section="${key}" aria-pressed="${filters.section === key}">${t(en, ta)}</button>`,
+    )
+    .join('')}</div>
+  <div id="results">${results(true)}</div>
+  <section class="saved-tools">
+    <h2 id="manage-saved" tabindex="-1">${t('Manage saved items', 'சேமித்தவற்றை நிர்வகி')}</h2>
+    <div class="row">${href('atlas', icon('TrainFront', 18) + t('Saved rail', 'சேமித்த ரயில்கள்'), 'inline', '&amp;section=rail&amp;tab=saved')}
+    ${href('atlas', icon('BusFront', 18) + t('Saved buses', 'சேமித்த பேருந்துகள்'), 'inline', '&amp;section=bus&amp;tab=saved')}</div>
+    ${personal()}${offlineControls()}
+  </section>
+  <section class="backup">
+    <h2>${t('Backup & restore', 'காப்புப்பிரதியும் மீட்டெடுப்பும்')}</h2>
+    <p>${t('Export your saved and visited places, lists and plan as a JSON file. Importing merges the file with what’s on this device.', 'சேமித்த இடங்கள், பார்த்த இடங்கள், பட்டியல்கள், திட்டம் ஆகியவற்றை JSON கோப்பாகப் பதிவிறக்கலாம். இறக்குமதி செய்தால் இச்சாதனத்தில் உள்ள தகவல்களுடன் சேர்க்கப்படும்.')}</p>
+    <div class="row">
+      <button class="outline" data-action="export-data">${icon('Download', 18)} ${t('Export backup', 'காப்புப்பிரதி எடு')}</button>
+      <label class="outline">${t('Import backup', 'காப்புப்பிரதியைச் சேர்')}<input type="file" id="import-data" accept=".json,application/json"></label>
+    </div>
+  </section></div>`
+}
+export function filtered(isSaved, f = filters) {
   if (!isSaved && section === 'metro') {
-    const line = lines.find((l) => l.line === filters.category)
-    const list = search(filters.query).filter(
+    const line = lines.find((l) => l.line === f.category)
+    const list = search(f.query).filter(
       (p) =>
         p.category === 'metro' &&
-        (!filters.facility || trait(p, filters.facility)) &&
+        (!f.facility || trait(p, f.facility)) &&
         (!line || line.sequence.includes(p.order)),
     )
-    return line && !filters.query
+    return line && !f.query
       ? list.sort((a, b) => line.sequence.indexOf(a.order) - line.sequence.indexOf(b.order))
       : list
   }
   return isSaved
-    ? [...{ saved, visited, recent }[filters.section]].map((id) => byId.get(id))
-    : search(filters.query).filter(
+    ? [...{ saved, visited, recent }[f.section]].map((id) => byId.get(id))
+    : search(f.query).filter(
         (p) =>
-          (p.category !== 'metro' || collections[filters.category]?.ids.includes(p.id)) &&
-          matches(p, filters) &&
-          (!filters.area || filters.area === p[lang].area) &&
-          (!filters.category ||
-            filters.category === p.category ||
-            collections[filters.category]?.ids.includes(p.id)),
+          (p.category !== 'metro' || collections[f.category]?.ids.includes(p.id)) &&
+          matches(p, f) &&
+          (!f.area || f.area === p.en.area) &&
+          (!f.category || f.category === p.category || collections[f.category]?.ids.includes(p.id)),
       )
 }
 export function results(isSaved) {
@@ -151,6 +152,7 @@ export function results(isSaved) {
   <div class="guide-index">${guides.map((g) => href('walk', pic(byId.get(g.image)) + `<span>${t(...g.area)}<small>${t(...g.title)}</small></span>` + icon('ArrowUpRight', 18), 'listing', '&amp;guide=' + g.image)).join('')}</div>
  ${updatesFor('season')}`
   const list = filtered(isSaved)
+  if (!isSaved) selection = list
   if (!list.length)
     return `<div class="empty" role="status">${isSaved ? t('Open a place to save it or mark it visited.', 'சேமிக்க அல்லது பார்த்ததாகக் குறிக்க ஓர் இடத்தைத் திறக்கவும்.') : t('No places match the available information. Try fewer filters.', 'இடங்கள் இல்லை. வேறு பகுதியைத் தேடுங்கள்.')}<button class="primary" data-action="clear">${isSaved ? t('Browse all', 'அனைத்தும்') : t('Clear filters', 'வடிகட்டிகளை நீக்கு')}</button></div>`
   const metro = !isSaved && section === 'metro'
@@ -158,8 +160,7 @@ export function results(isSaved) {
     metro && !filters.facility && !filters.query
       ? href(
           'map',
-          icon('Map', 17) +
-            (filters.category ? t('Line map', 'வழித்தட வரைபடம்') : t('Metro map', 'மெட்ரோ வரைபடம்')),
+          icon('Map', 17) + (filters.category ? t('Line map', 'வரைபடம்') : t('Metro map', 'வரைபடம்')),
           'outline',
           '&amp;layer=metro' + (filters.category ? '&amp;line=' + filters.category : ''),
         )
@@ -168,21 +169,84 @@ export function results(isSaved) {
   const trail = !isSaved && collections[filters.category]
   if (trail && !/\bnear\b/i.test(filters.query))
     list.sort((a, b) => trail.ids.indexOf(a.id) - trail.ids.indexOf(b.id))
-  const cards = filters.layout === 'grid' && !/\bnear\b/i.test(filters.query) ? list : []
-  return `${
-    suggestion.length
-      ? `<div class="suggested"><div><p class="eyebrow">${t('A day from your bookmarks', 'சேமித்த இடங்களுடன் ஒரு நாள்')}</p>
+  const grid = filters.layout === 'grid' && !/\bnear\b/i.test(filters.query)
+  const shown = isSaved ? list : list.slice(0, limit)
+  const preview = suggestion.length
+    ? `<div class="suggested"><div><p class="eyebrow">${t('A day from your bookmarks', 'சேமித்த இடங்களுடன் ஒரு நாள்')}</p>
   <p>${suggestion.map((id) => name(byId.get(id))).join(' → ')}</p>
   <small>${t('Up to five stops, prioritizing unvisited places and shorter direct distances.', 'ஐந்து இடங்கள் வரை. பார்க்காத இடங்களுக்கும் குறைந்த நேர்கோட்டுத் தொலைவுக்கும் முன்னுரிமை.')}</small></div>
   ${href('plan', t('Preview day', 'முன்னோட்டம்') + icon('ArrowRight', 16), 'primary', '&amp;days=' + suggestion.join(','))}</div>`
-      : ''
-  }${!isSaved && section === 'places' ? introduction(filters) : ''}${!isSaved && /\bnear\b/i.test(filters.query) ? '<p>' + t('Ordered by straight-line distance', 'நேர்கோட்டுத் தொலைவு வரிசையில்') + '</p>' : ''}${!isSaved && /by metro|மெட்ரோ அருகில்/i.test(filters.query) ? '<p>' + t('Within 1 km of a mapped Metro station, straight line. Check the street route.', 'மெட்ரோ நிலையத்திலிருந்து 1 கி.மீ. நேர்கோட்டுத் தொலைவுக்குள். பாதையை விசாரிக்கவும்.') + '</p>' : ''}<div class="result-tools"><small role="status">${list.length} ${!isSaved && section === 'metro' ? t('stations', 'நிலையங்கள்') : t('places', 'இடங்கள்')}</small>${mapAction}</div>${cards.length ? `<div class="grid">${cards.map((p) => card(p, true)).join('')}</div>` : ''}<div class="directory">${(cards.length
-    ? []
-    : list
-  )
-    .map((p) => listing(p))
-    .join('')}</div>`
+    : ''
+
+  return `${!isSaved && section === 'places' ? introduction(filters) : ''}${!isSaved && /\bnear\b/i.test(filters.query) ? '<p>' + t('Ordered by straight-line distance', 'நேர்கோட்டுத் தொலைவு வரிசையில்') + '</p>' : ''}${!isSaved && /by metro|மெட்ரோ அருகில்/i.test(filters.query) ? '<p>' + t('Within 1 km of a mapped Metro station, straight line. Check the street route.', 'மெட்ரோ நிலையத்திலிருந்து 1 கி.மீ. நேர்கோட்டுத் தொலைவுக்குள். பாதையை விசாரிக்கவும்.') + '</p>' : ''}<div class="result-tools">
+    <small role="status">${resultCount(list.length, metro)}</small>
+    ${isSaved ? `<button class="inline" data-action="manage-saved">${t('Manage', 'நிர்வகி')}</button>` : ''}
+    ${mapAction}
+    ${isSaved || /\bnear\b/i.test(filters.query) ? '' : `<div class="layout-switch">${button('grid', t('Grid', 'அட்டைகள்'), 'Grid2X2', 'bare', `aria-pressed="${grid}"`)}${button('list', t('List', 'பட்டியல்'), 'List', 'bare', `aria-pressed="${!grid}"`)}</div>`}
+  </div><div class="${grid ? 'grid' : 'directory'}">${renderItems(shown, grid)}</div>
+  ${isSaved && filters.section === 'recent' ? `<button class="inline" data-action="clear-recent">${t('Clear recent places', 'சமீபத்திய பட்டியலை அழி')}</button>` : ''}
+  ${preview}
+  ${shown.length < list.length ? `<div class="batch"><button class="outline" data-action="show-more">${t('Show more', 'மேலும் காட்டு')}${icon('ArrowDown', 18)}</button><small role="status">${shown.length} / ${list.length}</small></div>` : ''}`
 }
+
+function resultCount(total, metro) {
+  const unit = metro
+    ? t(total === 1 ? 'station' : 'stations', 'நிலையங்கள்')
+    : t(total === 1 ? 'place' : 'places', 'இடங்கள்')
+  return total + ' ' + unit
+}
+
+function renderItems(items, grid) {
+  return items.map((p) => (grid ? card(p, true) : listing(p))).join('')
+}
+
+export function showMore() {
+  const items = $('#results > .grid, #results > .directory')
+  const offset = items.childElementCount
+  limit += batch
+  items.insertAdjacentHTML('beforeend', renderItems(selection.slice(offset, limit), items.matches('.grid')))
+  const shown = items.childElementCount
+  const total = selection.length
+
+  if (shown === total) $('.batch').remove()
+  else $('.batch small').textContent = shown + ' / ' + total
+  // Keep the old cards and the scroll anchor intact, even for the last batch.
+  const first = items.children[offset]
+  const target = first.querySelector('.tile') || first
+  target.focus({ preventScroll: true })
+}
+
+export function syncFilters() {
+  updateFilters(filters, section === 'metro')
+}
+
+export function editFilters(apply) {
+  openFilters(filters, section === 'metro', (draft) => filtered(false, { ...filters, ...draft }), apply)
+}
+
+export function changeFilters(changes = { ...cleared, query: '' }) {
+  if (
+    (filters.fromGuide?.startsWith('district=') && 'area' in changes && filters.area !== changes.area) ||
+    (filters.fromGuide?.startsWith('collection=') &&
+      'category' in changes &&
+      filters.category !== changes.category)
+  ) {
+    const url = new URL(location.href)
+    url.searchParams.delete('district')
+    url.searchParams.delete('collection')
+    history.replaceState(null, '', url)
+    filters.fromGuide = ''
+  }
+  Object.assign(filters, changes)
+  limit = batch
+  if ($('#filter')) syncFilters()
+}
+
+export function removeFilter(key) {
+  if (key === 'anchor') return { anchor: '', radius: cleared.radius }
+  return Object.hasOwn(cleared, key) ? { [key]: '' } : { facets: filters.facets.filter((k) => k !== key) }
+}
+
 let guideIndex = 0
 export function guideStrip(step = 0) {
   guideIndex = (guideIndex + step + guides.length) % guides.length

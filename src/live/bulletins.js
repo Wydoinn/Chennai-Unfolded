@@ -11,7 +11,7 @@ export function transport() {
  ${href('map', icon('Map', 17) + t('Metro map', 'மெட்ரோ வரைபடம்'), 'inline', '&amp;layer=metro')}
  ${href('atlas', icon('Route', 17) + t('Lines & interchanges', 'வழித்தடங்களும் சந்திப்புகளும்'), 'inline', '&amp;section=metro')}
  ${link(mtc, t('MTC bus schedule', 'மாநகரப் பேருந்து நேரம்'))}${link(southern, t('Suburban rail & MRTS', 'புறநகர் மற்றும் பறக்கும் ரயில்'))}
- </div>${updatesFor('metro')}${link(metroSource, t('CMRL announcements', 'மெட்ரோ அறிவிப்புகள்'))}`
+ ${link(metroSource, t('CMRL announcements', 'மெட்ரோ அறிவிப்புகள்'))}</div>${updatesFor('metro')}`
 }
 export function bulletins() {
   return `<div class="bulletins">

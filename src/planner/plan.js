@@ -134,13 +134,13 @@ function suggestions(list) {
   return `<section class="next-stops">
  ${
    bookmarks.length
-     ? `<h3>${icon('Bookmark', 18)} ${t('From your saved places', 'சேமித்த இடங்களிலிருந்து')}</h3>
+     ? `<h2>${icon('Bookmark', 18)} ${t('From your saved places', 'சேமித்த இடங்களிலிருந்து')}</h2>
  <div class="row">${bookmarks.map((id) => `<button data-add="${id}" class="outline">${name(byId.get(id))} ${icon('Plus', 16)}</button>`).join('')}</div>`
      : ''
  }
  ${
    last
-     ? `<h3>${icon('MapPin', 18)} ${t('Near your last stop', 'கடைசி இடத்திற்கு அருகில்')}</h3>
+     ? `<h2>${icon('MapPin', 18)} ${t('Near your last stop', 'கடைசி இடத்திற்கு அருகில்')}</h2>
  ${nearby
    .map(
      ({
@@ -161,8 +161,8 @@ function emptyDay() {
  <div class="row">${dayActions([])}${href('atlas', t('Browse places', 'இடங்களைப் பார்') + icon('ArrowRight', 17), 'inline')}</div></div>
  <img src="./images/art/prints/metro.webp" alt=""></div>
  ${suggestions([])}
- ${updatesFor('season')}
- <section class="ideas"><h2>${t('Ready-made days', 'ஒரு நாள் பயணங்கள்')}</h2><div class="route-ideas">${ideas(true)}</div></section>`
+ <section class="ideas"><h2>${t('Ready-made days', 'ஒரு நாள் பயணங்கள்')}</h2><div class="route-ideas">${ideas(true)}</div></section>
+ ${updatesFor('season')}`
 }
 export function schedulePanel(node) {
   const ids = days[day].slice(),
@@ -187,17 +187,18 @@ export function planner() {
   const stops = list.map(stop).join('')
   const idea =
     shared && days.length === 1 && [...tours, ...guides].find(({ ids }) => ids.join(',') === list.join(','))
-  return `<section class="wrap page planner"><div class="section-line"><h1>${idea ? t(...idea.title) : shared ? t('Shared itinerary', 'பகிரப்பட்ட பயணம்') : t('Plan <em>your trip</em>', 'பயணத் திட்டம்')}</h1>${days.flat().length ? button('share-plan', t('Share itinerary', 'திட்டத்தைப் பகிர்'), 'Share2') : ''}</div>
+  return `<section class="wrap page planner"><div class="section-line"><h1>${idea ? t(...idea.title) : shared ? t('Shared itinerary', 'பகிரப்பட்ட பயணம்') : t('Plan <em>your trip</em>', 'பயணத் திட்டம்')}</h1>${days.flat().length ? `<button class="outline share-plan" data-action="share-plan" aria-label="${t('Share itinerary', 'திட்டத்தைப் பகிர்')}">${icon('Share2', 18)}${t('Share', 'பகிர்')}</button>` : ''}</div>
  <div class="tabs day-tabs">${days.map((stops, i) => `<button data-index="${i}" data-action="day" aria-pressed="${i === day}">${t('Day', 'நாள்')} ${i + 1} <span>${stops.length}/5</span></button>`).join('')}
- ${shared ? `<button data-action="mine">${t('My own plan', 'என் திட்டம்')}</button>` : `${days.length < 7 ? button('more', t('Add day', 'நாள் சேர்'), 'Plus') : ''}${days.length > 1 && !list.length ? button('less', t('Remove empty day', 'காலி நாளை நீக்கு'), 'Minus') : ''}`}</div>
- <details class="fold" id="schedule-plan"><summary>${t('Plan by time, budget and access', 'நேரம், செலவு, வசதிக்கு ஏற்ப திட்டமிடுங்கள்')}</summary><div></div></details>
+ ${shared ? `<button data-action="mine">${t('My own plan', 'என் திட்டம்')}</button>` : `${days.length < 7 ? `<button data-action="more">${icon('Plus', 16)}${t('Add day', 'நாள் சேர்')}</button>` : ''}${days.length > 1 && !list.length ? button('less', t('Remove empty day', 'காலி நாளை நீக்கு'), 'Minus') : ''}`}</div>
+ <h2 class="sr">${t('Day', 'நாள்')} ${day + 1}</h2>
+ <details class="fold" id="schedule-plan"><summary>${t('Time, budget & access', 'நேரம், செலவு, வசதிகள்')}</summary><div></div></details>
  ${
    !list.length && !shared
      ? emptyDay()
      : `<div class="plan"><div>
- ${list.length ? `<p><button class="primary" data-action="print">${t('Print this day', 'இந்த நாளை அச்சிடு')}</button></p>` : ''}
+ <div class="row day-actions">${dayActions(list)}${list.length ? `<button class="inline" data-action="print">${t('Print this day', 'அச்சிடு')}</button>` : ''}</div>
  ${stops || `<p>${t('No stops on this day', 'இந்த நாளில் இடங்கள் இல்லை')}</p>`}
- ${dayActions(list)}${updatesFor('plan', list)}${suggestions(list)}</div>
+ ${updatesFor('plan', list)}</div>
  ${
    list.length
      ? `<aside>
@@ -210,7 +211,7 @@ export function planner() {
  }
  ${transport(list)}${connectionsPanel(list.join(','))}<details class="fold" data-buses="${list.join(',')}"><summary>${t('Bus stops & route references', 'பேருந்து நிறுத்தங்களும் தடங்களும்')}</summary><div data-bus-output></div></details></aside>`
      : ''
- }</div>`
+ }${suggestions(list)}</div>`
  }</section>`
 }
 export const planLink = () => '?view=plan&days=' + encodeURIComponent(serialize(days))
@@ -243,7 +244,9 @@ function transport(list) {
 const modes = ['walk', 'drive', 'cycle']
 let mode = modes.includes(get('travel')) ? get('travel') : 'walk'
 function routePanel(list, total) {
-  return `<div class="tabs travel-modes">${modes.map((m, i) => `<button data-action="travel" data-mode="${m}" aria-pressed="${mode === m}">${i === 2 ? t('Cycle', 'மிதிவண்டி') : i ? t('Drive', 'வாகனம்') : t('Walk', 'நடை')}</button>`).join('')}</div>
+  return `<h2 id="compare-times">${t('Compare travel times', 'பயண நேர ஒப்பீடு')}</h2>
+    <small>${t('Estimates exclude time at stops.', 'இடங்களில் செலவிடும் நேரம் நீங்கலாக.')}</small>
+    <div class="tabs travel-modes" role="group" aria-labelledby="compare-times">${modes.map((m, i) => `<button data-action="travel" data-mode="${m}" aria-pressed="${mode === m}">${i === 2 ? t('Cycle', 'மிதிவண்டி') : i ? t('Drive', 'வாகனம்') : t('Walk', 'நடை')}<b>…</b></button>`).join('')}</div>
     <div id="road" data-total="${total}" aria-live="polite"></div>
     <div class="refs row">${link(directions(list), t('Google Maps · Walk', 'கூகுள் வரைபடம் · நடை'))} ${link(directions(list, 'driving'), t('Drive', 'வாகனம்'))}</div>`
 }
@@ -261,9 +264,22 @@ function budget(travelSeconds, count) {
   const combined = (minutes) => duration(travelSeconds + count * minutes * 60)
   return `<div class="time-budget">
  <label>${t('Time to allow at each stop', 'ஒவ்வோர் இடத்திலும் செலவிடும் நேரம்')}
- <select id="stop-minutes">${intervals.map((n) => `<option value="${n}" ${n === allowance ? 'selected' : ''}>${n ? duration(n * 60) : t('Travel only', 'பயணம் மட்டும்')}</option>`).join('')}</select></label>
+ <span class="stop-allowance"><select id="stop-minutes">${intervals.map((n) => `<option value="${n}" ${n === allowance ? 'selected' : ''}>${n ? duration(n * 60) : t('Travel only', 'பயணம் மட்டும்')}</option>`).join('')}</select></span></label>
  <div>${t('Estimated total', 'மொத்த நேர மதிப்பீடு')} <output for="stop-minutes">${combined(allowance)}</output></div>
  </div>`
+}
+// Match the whole-minute legs used in the schedule and calendar export.
+function travelTime(route) {
+  return route.legs.reduce((sum, leg) => sum + 60 * Math.ceil(leg.seconds / 60), 0)
+}
+async function estimate(list, button) {
+  const route = await itinerary(list, button.dataset.mode).catch(() => null)
+  if (button.isConnected) {
+    const time = button.querySelector('b')
+    time.textContent = route ? duration(travelTime(route)) : t('No estimate', 'தகவல் இல்லை')
+    time.classList.toggle('unavailable', !route)
+  }
+  return route
 }
 export async function loadRoad(selected) {
   const box = document.querySelector('#road')
@@ -271,15 +287,20 @@ export async function loadRoad(selected) {
   if (modes.includes(selected)) {
     mode = selected
     save('travel', mode)
-    document
-      .querySelectorAll('[data-action=travel]')
-      .forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.mode === mode)))
   }
   const here = mode,
     list = days[day].slice()
   box.setAttribute('aria-busy', 'true')
   box.innerHTML = `<small>${t('Tracing streets…', 'வழித்தடம் தேடப்படுகிறது…')}</small>`
-  const route = await itinerary(list, here).catch(() => null)
+  let current
+  for (const button of document.querySelectorAll('[data-action=travel]')) {
+    const active = button.dataset.mode === here
+    button.setAttribute('aria-pressed', String(active))
+    // Each new plan has fresh buttons. Switching modes reuses the other estimates.
+    if (active) current = estimate(list, button)
+    else if (!selected) void estimate(list, button)
+  }
+  const route = await current
   if (!box.isConnected || mode !== here) return
   const url = '&amp;route=' + list.join(',') + (route ? '&amp;mode=' + here : '')
   const action = href(
@@ -288,13 +309,10 @@ export async function loadRoad(selected) {
     'primary',
     url,
   )
-  // Keep raw costs for route optimization. Display the sum of the same
-  // whole-minute legs used by the day schedule and calendar export.
-  const travelSeconds = route?.legs.reduce((sum, leg) => sum + 60 * Math.ceil(leg.seconds / 60), 0)
+  const travelSeconds = route && travelTime(route)
   box.dataset.duration = route?.seconds ?? ''
   box.innerHTML = route
-    ? `<small>${t('Estimated travel · excluding stops', 'தோராயமான பயண நேரம் · நிறுத்தங்கள் நீங்கலாக')}</small>
- <h2>${duration(travelSeconds)}</h2><strong>${km(route.metres / 1000)}</strong>
+    ? `<div class="row route-total"><h2>${duration(travelSeconds)}</h2><strong>${km(route.metres / 1000)}</strong></div>
  <ol class="road-legs">${route.legs.map((leg, i) => `<li><span>${name(byId.get(list[i + 1]))}</span><b>${leg.seconds ? duration(leg.seconds) : t('Same road point', 'அதே சாலைப் புள்ளி')}</b></li>`).join('')}</ol>
  ${here === 'cycle' ? '<p class="route-note">' + t('Estimated at 12 km/h on mapped streets, including mixed traffic. No protected lane or safe crossing is implied. Check signs and current access before riding.', 'மணிக்கு 12 கி.மீ. வேகத்தில் பொதுச் சாலைகளுக்கான மதிப்பீடு. தனி மிதிவண்டிப் பாதையோ பாதுகாப்பான கடப்பிடமோ உறுதியில்லை. பயணத்துக்கு முன் அறிவிப்புகளைப் பாருங்கள்.') + '</p>' : compareButton(list)}
  ${budget(travelSeconds, list.length)}

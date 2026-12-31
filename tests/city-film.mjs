@@ -1,3 +1,4 @@
+import { chooseFilter, loadResults } from './discover-helpers.mjs'
 import { gallery } from '../src/catalog/content.js'
 import '../scripts/results.mjs'
 import { chromium, webkit, firefox } from 'playwright'
@@ -40,14 +41,16 @@ for (const engine of [chromium, webkit, firefox]) {
           }
           return cards.length
         })
+      await loadResults(p, gallery.filter((p) => !p.line).length)
       const destinations = await decode()
       assert.equal(destinations, gallery.filter((p) => !p.line).length)
       await p.click('[data-browse=metro]')
+      await loadResults(p, gallery.length - destinations)
       const full = destinations + (await decode())
       await p.click('[data-browse=places]')
       console.log(full, 'gallery pairs decoded')
       assert.equal(full, gallery.length)
-      await p.selectOption('#category', 'culture')
+      await chooseFilter(p, '#category', 'culture')
       await p.locator('[data-story=connemara].tile').evaluate((el) => el.scrollIntoView({ block: 'center' }))
       await p.mouse.move(1, 1)
       await p.waitForTimeout(500)

@@ -1,8 +1,7 @@
 import { registerLists, lists, mergeLists } from './catalog/personal.js'
-import { defaults } from './catalog/geography.js'
 import { selectLight, lightPhotos } from './home/lights.js'
 import { walk, downloadCard } from './home/postcards.js'
-import { refreshCity, filterEvents, keepCalendarState } from './live/events.js'
+import { refreshCity, filterEvents, keepCalendarState, retryUpdates } from './live/events.js'
 import './styles/styles.css'
 import './styles/edition.css'
 import './styles/atlas.css'
@@ -26,7 +25,7 @@ import {
   km,
 } from './shared/ui.js'
 import { home, updateSoundControl } from './home/home.js'
-import { header, footer, titles } from './shared/navigation.js'
+import { header, footer, moreLinks, appearancePicker, titles } from './shared/navigation.js'
 import './catalog/discover.css'
 import './shared/offline.js'
 import { listing, saved, visited, recent, track, bookmark } from './catalog/cards.js'
@@ -94,7 +93,7 @@ const power = get('lite', navigator.connection?.saveData === true)
 document.documentElement.classList.toggle('lite', power === true)
 const updateFoot = () => ($('footer').innerHTML = footer())
 const updateHead = () => ($('header').innerHTML = header(view))
-function render(navigated = false) {
+function render(navigated = false, restore) {
   const query = params()
   const requested = query.get('view')
   view = Object.hasOwn(titles(), requested) ? requested : byId.has(query.get('place')) ? 'map' : 'home'
@@ -123,7 +122,7 @@ function render(navigated = false) {
     main.innerHTML = `<section class="wrap" role="status">${t('Loading…', 'ஏற்றுகிறது…')}</section>`
     pending.then(
       () => {
-        if (!session.signal.aborted) render(navigated)
+        if (!session.signal.aborted) render(navigated, restore)
       },
       () => {
         if (!session.signal.aborted)
@@ -135,7 +134,7 @@ function render(navigated = false) {
   const renderers = {
     home,
     walk: () => walk(query.get('guide')),
-    atlas: () => directory.atlas(false, query.get('section'), query),
+    atlas: () => directory.atlas(false, query.get('section'), query, restore),
     saved: () => directory.atlas(true),
     history: () => historyPage.historyView(Number(query.get('year')) || 0),
     plan: planner,
@@ -156,6 +155,7 @@ function render(navigated = false) {
         main.innerHTML = `<div class="empty">${t('Map unavailable', 'வரைபடம் கிடைக்கவில்லை')} ${href('atlas', titles().atlas, 'primary')}</div>`
       })
   } else main.innerHTML = renderers[view]()
+  if (view === 'atlas' && $('#filter')) directory.syncFilters()
   const travel = $('#transport')
   if (travel)
     import('./transit/screen.js')
@@ -214,6 +214,7 @@ function render(navigated = false) {
     const root = $('.time-map'),
       session = new AbortController()
     viewSession = session
+    historyPage.mountTimeline(session.signal)
     const print = new Image()
     print.alt = ''
     print.draggable = false
@@ -244,7 +245,7 @@ function render(navigated = false) {
       })
   }
   if (navigated) {
-    window.scrollTo(0, 0)
+    window.scrollTo(0, restore?.scroll || 0)
     main.focus({ preventScroll: true })
   }
   const year = query.get('lighthouse')
@@ -263,6 +264,8 @@ function go(url) {
     location.assign(url)
     return
   }
+  if (view === 'atlas' && $('#filter'))
+    history.replaceState({ discover: directory.snapshot() }, '', location.href)
   history.pushState(null, '', url)
   openPlan(params().get('days'))
   render(true)
@@ -340,7 +343,12 @@ function listSearch() {
 function openSearch(pick = false, index = null) {
   replacing = index
   picking = pick
-  const label = pick ? t('Add a stop', 'இடம் சேர்') : t('Search places', 'இடங்களைத் தேடுக')
+  const label =
+    index !== null
+      ? t('Replace stop', 'இடத்தை மாற்று')
+      : pick
+        ? t('Add a stop', 'இடம் சேர்')
+        : t('Search places', 'இடங்களைத் தேடுக')
   modal(`${closeButton()}<section class="pad"><h2 id="modal-title">${label}</h2><input id="query" aria-label="${label}" type="search" placeholder="${t('Place, area or category', 'இடம், பகுதி அல்லது வகை')}" autocomplete="off" autofocus>
  <button class="inline" data-action="near">${t('Use my location for nearby places', 'அருகிலுள்ள இடங்களைத் தேடு')}</button><div id="matches"></div></section>`)
   listSearch()
@@ -394,6 +402,16 @@ function updateResults() {
   if ($('#results')) $('#results').innerHTML = directory.results(view === 'saved')
   updateGalleryButton()
 }
+function refine(changes) {
+  // When searching from deep in the list, bring the first match under the sticky bar.
+  const delta = $('#filter-chips').getBoundingClientRect().top - $('.filters').getBoundingClientRect().bottom
+  if (delta < 0) window.scrollBy(0, delta)
+  directory.changeFilters(changes)
+  updateResults()
+  const intro = $('.field-intro h2')
+  document.title =
+    (intro ? intro.textContent + ' - ' : '') + t('Chennai Unfolded', 'விரியும் சென்னை') + ' - ' + titles().atlas
+}
 function syncSound() {
   const active = view === 'home' && sound && !document.hidden
   void surf(active, soundControls).catch((error) => {
@@ -426,21 +444,15 @@ addEventListener('pageshow', syncSound)
 function soundControls() {
   updateSoundControl(sound, surfPlaying())
 }
-function menu(open) {
-  $('nav').classList.toggle('open', open)
-  const trigger = $('.menu')
-  trigger.setAttribute('aria-expanded', String(open))
-  trigger.title = open ? t('Close navigation', 'பட்டியை மூடு') : t('Open navigation', 'பட்டியைத் திற')
-  trigger.setAttribute('aria-label', trigger.title)
-  if (open) $('nav a').focus({ preventScroll: true })
-}
-document.addEventListener('focusin', ({ target }) => {
-  if ($('nav.open') && !target.closest('nav, .menu')) menu(false)
+matchMedia('(max-width: 920px)').addEventListener('change', ({ matches }) => {
+  if (!matches && dialog.open && $('.more-links')) {
+    dialog.close()
+    const target = $('#routes a[aria-current]') || $('#routes a')
+    target.focus({ preventScroll: true })
+  }
 })
-matchMedia('(max-width: 920px)').addEventListener('change', () => menu(false))
 document.addEventListener('click', (event) => {
   const el = event.target.closest('a,button')
-  if ($('nav.open') && !event.target.closest('header')) menu(false)
   if (!el) return
   if (el.matches('[data-more-events],[data-reset-events]')) return filterEvents(el)
   const {
@@ -473,8 +485,11 @@ document.addEventListener('click', (event) => {
   if (toAdd) {
     const msg = add(toAdd, el.closest('#matches') ? replacing : null)
     replacing = null
-    if (dialog.open && $('#feedback')) $('#feedback').textContent = msg
-    else {
+    if (dialog.open && $('#feedback')) {
+      $('#feedback').textContent = msg
+      if (view !== 'plan' && savedDays()[day]?.includes(toAdd))
+        $('#feedback').insertAdjacentHTML('beforeend', href('plan', t('View plan', 'திட்டத்தைப் பார்'), 'inline'))
+    } else {
       dialog.close()
       toast(msg)
     }
@@ -482,6 +497,7 @@ document.addEventListener('click', (event) => {
       main.innerHTML = planner()
       refreshCity()
       void loadRoad()
+      if (!dialog.open) $(`.stop [data-story="${toAdd}"]`)?.focus()
     }
     return
   }
@@ -491,13 +507,27 @@ document.addEventListener('click', (event) => {
     $(`[data-section="${section}"]`).focus()
     return
   }
+  if (el.dataset.removeFilter) {
+    refine(directory.removeFilter(el.dataset.removeFilter))
+    $('[data-action=filters]').focus({ preventScroll: true })
+  }
   if (!a) return
+  if (a === 'retry-live') city.refresh(false, el)
+  if (a === 'retry-updates') void retryUpdates(el)
   if (a === 'compare-order') void compareDay(el)
   if (a === 'travel') void loadRoad(el.dataset.mode)
-  if (a === 'menu') menu(!$('nav.open'))
+  if (a === 'appearance') {
+    el.focus({ preventScroll: true })
+    modal(closeButton() + `<div class="pad">${appearancePicker(true)}</div>`)
+    $('.appearance input:checked').focus({ preventScroll: true })
+  }
+  if (a === 'menu') {
+    el.focus({ preventScroll: true })
+    modal(closeButton() + moreLinks(view, params().get('section')))
+    $('.more-links a').focus({ preventScroll: true })
+  }
   if (a === 'language') {
     language(lang === 'ta' ? 'en' : 'ta')
-    if (directory) directory.filters.area = ''
     render()
     $('.language').focus({ preventScroll: true })
   }
@@ -558,7 +588,7 @@ document.addEventListener('click', (event) => {
     const inside = dialog.open
     document
       .querySelectorAll(`[data-action=save][data-id="${placeId}"]`)
-      .forEach((b) => (b.outerHTML = bookmark(p)))
+      .forEach((b) => (b.outerHTML = bookmark(p, !!b.closest('.place-tools'))))
     $('.saved').classList.toggle('marked', saved.size > 0)
     if (view === 'saved') updateResults()
     $(`${inside ? 'dialog' : 'main'} [data-action=save][data-id="${placeId}"]`)?.focus({
@@ -566,6 +596,10 @@ document.addEventListener('click', (event) => {
     })
   }
   if (a === 'print') window.print()
+  if (a === 'manage-saved') {
+    $('#manage-saved').focus({ preventScroll: true })
+    $('#manage-saved').scrollIntoView({ block: 'start' })
+  }
   if (a === 'export-data') {
     const link = document.createElement('a')
     const data = {
@@ -584,6 +618,7 @@ document.addEventListener('click', (event) => {
     recent.splice(0)
     save('recent', [])
     main.innerHTML = directory.atlas(true)
+    $('[data-section=recent]').focus()
   }
   if (a === 'visited') {
     toggle(visited, 'visited', placeId)
@@ -610,15 +645,24 @@ document.addEventListener('click', (event) => {
     })
   }
   if (a === 'clear') {
-    Object.assign(directory.filters, defaults, { query: '', category: '', area: '' })
-    if (view === 'atlas') go('?view=atlas' + (params().get('section') === 'metro' ? '&section=metro' : ''))
-    else go('?view=atlas')
+    if (view === 'saved') {
+      directory.changeFilters()
+      return go('?view=atlas')
+    }
+    $('#filter').value = ''
+    refine()
+    $('#filter').focus({ preventScroll: true })
+  }
+  if (a === 'show-more') directory.showMore()
+  if (a === 'filters') {
+    // WebKit does not focus tapped buttons before opening a native dialog.
+    el.focus({ preventScroll: true })
+    directory.editFilters(refine)
   }
   if (['grid', 'list'].includes(a)) {
     directory.filters.layout = a
     updateResults()
-    for (const b of document.querySelectorAll('.filters button'))
-      b.setAttribute('aria-pressed', String(b === el))
+    $(`.layout-switch [data-action="${a}"]`).focus({ preventScroll: true })
   }
   if (a === 'guide-prev' || a === 'guide-next') {
     $('.guide').innerHTML = directory.guideStrip(a === 'guide-next' ? 1 : -1)
@@ -641,30 +685,9 @@ document.addEventListener('click', (event) => {
 document.addEventListener('input', ({ target: el }) => {
   if (el.matches('#event-search,#event-date,#event-category')) filterEvents(el)
   if (el.id === 'query') listSearch()
-  if (el.name === 'facet') {
-    directory.filters.facets = [...document.querySelectorAll('[name=facet]:checked')].map(
-      (node) => node.value,
-    )
-    updateResults()
-  }
-  if (['filter', 'category', 'area', 'zone', 'anchor', 'radius', 'facility'].includes(el.id)) {
-    if (el.id === 'area' || el.id === 'category') {
-      const url = new URL(location.href)
-      url.searchParams.delete('district')
-      url.searchParams.delete('collection')
-      history.replaceState(null, '', url)
-      directory.filters.fromGuide = false
-    }
-    directory.filters[el.id === 'filter' ? 'query' : el.id] = el.value
-    updateResults()
-  }
+  if (el.id === 'filter') refine({ query: el.value })
 })
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && $('nav.open')) {
-    event.preventDefault()
-    menu(false)
-    $('.menu').focus()
-  }
   if (event.target.closest?.('.print') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
     event.preventDefault()
     const items = [...document.querySelectorAll('.print')]
@@ -715,6 +738,8 @@ addEventListener('online', () => {
 addEventListener('offline', () => {
   networkIndicator()
   refreshCity()
+  // The map already reserves space for the status banner above its controls.
+  if ($('.explorer:not(.expanded)')) return
   toast(t('Offline · saved guide available where cached', 'இணையமில்லை · சேமித்த தகவல்கள் மட்டும் கிடைக்கும்'))
 })
 let start
@@ -753,9 +778,9 @@ document.addEventListener('visibilitychange', () => {
     if (view === 'live') city?.refresh()
   }
 })
-addEventListener('popstate', () => {
+addEventListener('popstate', (event) => {
   openPlan(params().get('days'))
-  render(true)
+  render(true, event.state?.discover)
 })
 openPlan(params().get('days'))
 render()
@@ -798,6 +823,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 // Import adds to what is already stored; it never removes anything.
 document.addEventListener('change', async ({ target }) => {
+  if (target.name === 'appearance') return save('appearance', target.value)
   if (target.id !== 'import-data' || !target.files[0]) return
   const data = target.files[0].size <= 500000 && readBackup(await target.files[0].text().catch(() => ''))
   if (!data) {
@@ -815,6 +841,7 @@ document.addEventListener('change', async ({ target }) => {
   const skipped = restoreDays(data.days)
   $('.saved').classList.toggle('marked', saved.size > 0)
   main.innerHTML = directory.atlas(true)
+  $('.saved-tabs [aria-pressed=true]').focus()
   toast(
     missed
       ? t(

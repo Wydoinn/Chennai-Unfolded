@@ -22,7 +22,6 @@ export function mapFrame(container) {
   const side = w > 820 || (w > h && h < 500)
   const left = side ? Math.min(card.offsetLeft + card.offsetWidth + 28, w * 0.46) : 28
   const right = Math.min(w - tools.offsetLeft + 26, w * 0.29)
-  const bottom = side ? 50 : Math.min(h * 0.46, h - card.offsetTop + 25)
   const top = Math.min(
     h * 0.36,
     Math.max(
@@ -30,5 +29,7 @@ export function mapFrame(container) {
       status.textContent ? status.offsetTop + status.offsetHeight : 0,
     ) + 32,
   )
+  // Tall selected cards may occupy more than half of a small screen.
+  const bottom = side ? 50 : Math.min(h - top - 32, h - card.offsetTop + 28)
   return { top, bottom, left, right }
 }

@@ -1,8 +1,23 @@
 import './explorer.css'
 import { places, tours, categories } from '../catalog/content.js'
-import { button, icon, href, link, pic, name, area, lang, t, lite, reduced, km, $ } from '../shared/ui.js'
+import {
+  button,
+  closeButton,
+  icon,
+  href,
+  link,
+  pic,
+  name,
+  area,
+  lang,
+  t,
+  lite,
+  reduced,
+  km,
+  $,
+} from '../shared/ui.js'
 import { camera, search, distance } from '../shared/core.js'
-import { listing, imageNote, artwork } from '../catalog/cards.js'
+import { bookmark, listing, imageNote, artwork } from '../catalog/cards.js'
 import { metroLines, timetable } from '../planner/transit.js'
 import { itinerary } from '../planner/streets.js'
 import { mapScope } from './map-scope.js'
@@ -141,6 +156,9 @@ export async function explore(root, query, signal, share, go) {
   ]
   const control = (action, en, ta, symbol, attrs = '') =>
     button('map-' + action, t(en, ta), symbol, 'bare', attrs)
+  const tool = (key, en, ta, symbol, attrs = '') =>
+    `<button data-action="map-${key}" ${attrs}>${icon(symbol)}<span>${t(en, ta)}</span></button>`
+  const toolsTitle = t('Map tools', 'வரைபடக் கருவிகள்')
   root.innerHTML = `<section class="explorer${dense ? ' bus-overview' : ''}${transit ? ' transit-map' : ''}"><h1 class="sr">${t('Explore Chennai', 'சென்னை வரைபடம்')}</h1>
  <div id="canvas" role="region" aria-label="${t('Map of Chennai', 'சென்னை வரைபடம்')}"></div>
  <div class="map-top">
@@ -148,7 +166,7 @@ export async function explore(root, query, signal, share, go) {
  <button data-action="map-list" class="open-directory" aria-expanded="false" aria-controls="place-directory" title="${searchLabel} · ${listTitle}">${icon('Search', 18)} <span>${searchText}</span>${dense ? '' : ` <b>${list.length.toLocaleString('en-IN')}</b>`}<span class="sr"> · ${searchLabel}</span>${icon('List', 17)}</button>
  ${
    !scoped
-     ? `<label class="category-pick">${icon('MapPin', 16)}<select aria-label="${t('Filter places', 'இடங்களை வடிகட்டு')}" id="map-category"><option value="">${t('All types', 'வகைகள்')}</option>${Object.entries(
+     ? `<label class="category-pick">${icon('MapPin', 16)}<select aria-label="${t('Filter places', 'இடங்களை வடிகட்டு')}" id="map-category"><option value="">${t('All types', 'வகை')}</option>${Object.entries(
          categories,
        )
          .filter(([key]) => key !== 'metro' || category === key)
@@ -167,15 +185,21 @@ export async function explore(root, query, signal, share, go) {
  ${metro ? '<div class="row">' + (metroLine ? networkLink('metro', t('All lines', 'அனைத்து வழிகளும்')) : '') + link(timetable, t('CMRL line map', 'மெட்ரோ வரைபடம்')) + '</div>' : ''}</div>
  <div class="map-results"></div></aside>
  <div class="map-tools">
- <div class="gpu">
+ <div class="zoom">
  ${control('in', 'Zoom in', 'பெரிதாக்கு', 'Plus')}${control('out', 'Zoom out', 'சிறிதாக்கு', 'Minus')}
- <button class="bare" data-action="map-pitch" aria-label="${t('Toggle 2D and 3D', '2D அல்லது 3D காட்சி')}">3D</button>
- ${control('fit', ...fitTitle, 'Scan')}
- ${control('reset', 'City overview', 'நகரம்', 'Compass')}
- ${control('theme', 'Change light', 'ஒளி மாற்று', 'Sun')}
- ${control('measure', 'Measure between places', 'இடைவெளியை அளக்க', 'Ruler', 'aria-pressed="false"')}
  </div>
- ${control('share', 'Share map', 'பகிர்', 'Share2')}${control('full', 'Expand map', 'விரிவாக்கு', 'Maximize')}</div>
+ <button class="tool-toggle" data-action="map-tools" aria-haspopup="dialog" aria-controls="map-options">${icon('SlidersHorizontal', 18)}${t('Tools', 'கருவிகள்')}</button></div>
+ <dialog id="map-options" aria-labelledby="tools-title">
+ ${closeButton()}<div class="pad"><h2 id="tools-title">${toolsTitle}</h2>
+ <div class="tool-list">
+ ${tool('fit', ...fitTitle, 'Scan')}
+ ${tool('reset', 'City overview', 'நகரக் காட்சி', 'Compass')}
+ ${tool('pitch', '3D view', '3D காட்சி', 'Landmark', 'aria-pressed="false"')}
+ ${tool('theme', 'Change light', 'ஒளி மாற்று', 'Sun')}
+ ${tool('measure', 'Measure distance', 'தூரம் அளக்க', 'Ruler', 'aria-pressed="false"')}
+ ${tool('share', 'Copy map link', 'வரைபட இணைப்பை நகலெடு', 'Share2')}
+ ${tool('full', 'Expand map', 'விரிவாக்கு', 'Maximize')}
+ </div></div></dialog>
  <div class="map-status" role="status"></div>
  <div class="place-info"></div>
  <div class="attributes">${transit?.credit || ''} ${path ? link('https://docs.overturemaps.org/attribution/', 'Overture · TomTom') : ''} ${link('https://openfreemap.org/', 'OpenFreeMap')} ${link('https://openmaptiles.org/', '© OpenMapTiles')} ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap')}</div></section>`
@@ -188,6 +212,23 @@ export async function explore(root, query, signal, share, go) {
     availability = msg
   }
   const directory = $('.map-directory')
+  const tools = $('#map-options')
+  const toggle = $('.tool-toggle')
+  tools.addEventListener(
+    'click',
+    (event) => {
+      if (event.target !== tools) return
+      const rect = tools.getBoundingClientRect()
+      if (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      )
+        tools.close()
+    },
+    { signal },
+  )
   const listButton = $('[data-action=map-list]')
   const input = $('#map-query')
   const results = $('.map-results')
@@ -201,12 +242,15 @@ export async function explore(root, query, signal, share, go) {
     { signal },
   )
   function choose(items) {
+    interrupt()
     directory.hidden = false
     listButton.setAttribute('aria-expanded', 'true')
     input.value = ''
-    $('.directory-heading strong').textContent = t('Choose a boarding point', 'ஏறும் இடத்தைத் தேர்ந்தெடுக்கவும்')
+    $('.directory-heading strong').textContent = dense
+      ? t('Choose a boarding point', 'ஏறும் இடத்தைத் தேர்ந்தெடுக்கவும்')
+      : t('Choose a place', 'இடத்தைத் தேர்ந்தெடுக்கவும்')
     $('.directory-heading small').textContent = items.length
-    results.innerHTML = items.map(transit.listing).join('')
+    results.innerHTML = items.map((p) => (transit ? transit.listing(p) : listing(p, '', 'select'))).join('')
     results.scrollTop = 0
     results.querySelector('button').focus({ preventScroll: true })
   }
@@ -323,10 +367,8 @@ export async function explore(root, query, signal, share, go) {
     else url.searchParams.delete('full')
     if (url.href !== location.href) history.replaceState(null, '', url)
     const control = $('[data-action=map-full]')
-    control.innerHTML = icon(full ? 'Minimize' : 'Maximize')
     const label = full ? t('Exit expanded map', 'முழுத் திரையிலிருந்து வெளியேறு') : t('Expand map', 'விரிவாக்கு')
-    control.setAttribute('aria-label', label)
-    control.title = label
+    control.innerHTML = icon(full ? 'Minimize' : 'Maximize') + '<span>' + label + '</span>'
     outside.forEach((node) => (node.inert = full))
     syncLinks()
     controller?.resize?.()
@@ -374,8 +416,18 @@ export async function explore(root, query, signal, share, go) {
       : list.length.toLocaleString('en-IN') + ' ' + unit
     return `<div class="map-card map-overview"><div><strong>${listTitle}</strong><small>${count}</small></div><div class="row">${browse}</div></div>`
   }
+  function updateMeasure() {
+    const measureButton = $('[data-action=map-measure]')
+    measureButton.setAttribute('aria-pressed', String(measure))
+    measureButton.disabled = !chosen
+    measureButton.querySelector('span').textContent = !chosen
+      ? t('Select a place to measure', 'தூரம் அளக்க இடத்தைத் தேர்வு செய்க')
+      : measure
+        ? t('Stop measuring', 'அளப்பதை நிறுத்து')
+        : t('Measure distance', 'தூரம் அளக்க')
+  }
   function preview(focus) {
-    $('[data-action=map-measure]').disabled = !chosen
+    updateMeasure()
     if (!chosen) {
       $('.place-info').innerHTML = overviewCard()
       syncLinks()
@@ -396,13 +448,16 @@ export async function explore(root, query, signal, share, go) {
           '&amp;place=' + current.id + '&amp;overview=1',
         )
       : ''
-    $('.place-info').innerHTML = `<div class="map-card">${
+    const sheet = !tour && !transit
+    $('.place-info').innerHTML = `<div class="map-card${sheet ? ' place-sheet' : ''}">${
       tour
         ? `<div class="flight-head"><span>${flightLabel}</span>${endTour}</div>
      <div class="flight-progress" aria-hidden="true"><i style="width:${(100 * (index + 1)) / list.length}%"></i></div>`
         : ''
     }
-     ${transit ? transit.preview(current) : `<button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span></span>${icon('ArrowUpRight')}</button>`}
+     ${sheet ? `<button class="sheet-toggle" aria-label="${t('Place details', 'இட விவரங்கள்')} · ${name(current)}" data-action="map-sheet" aria-expanded="true" aria-controls="place-actions"><span>${name(current)}</span>${icon('ChevronRight', 18)}</button>` : ''}
+     <div id="place-actions">
+     ${transit ? transit.preview(current) : `<button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span>${sheet ? `<span class="sheet-link">${t('View place', 'விவரங்கள்')} ${icon('ArrowUpRight', 15)}</span>` : ''}</span>${icon('ArrowUpRight')}</button>`}
   ${
     metro
       ? `<div class="metro-key"><span>${t('Metro lines', 'மெட்ரோ வழிகள்')}</span> ${metroLines
@@ -411,9 +466,10 @@ export async function explore(root, query, signal, share, go) {
           .join(' ')}</div>`
       : ''
   }
+  ${sheet ? `<div class="sheet-actions"><button class="primary" data-add="${current.id}">${icon('Plus', 17)}${t('Add to plan', 'திட்டத்தில் சேர்')}</button>${bookmark(current)}</div>` : ''}
   <div class="row">${dense ? networkLink('bus', icon('Scan', 16) + t('All stops', 'எல்லா நிறுத்தங்களும்')) : `<small class="counter" aria-live="polite">${index + 1} / ${list.length}</small>`}
   ${tour ? control('play', playing ? 'Pause' : last ? 'Replay' : 'Play', playing ? 'நிறுத்து' : last ? 'மீண்டும்' : 'தொடங்கு', playing ? 'Pause' : 'Play') : route.length ? `<small class="route-label">${traceLabel}</small>` : transit ? `<small class="route-label">${t('Approximate', 'தோராயம்')}</small>` : metro ? link(timetable, 'CMRL') : pins.length ? '' : flyLink()}
-  ${dense ? '' : control('prev', 'Previous place', 'முந்தைய இடம்', 'ArrowLeft') + control('next', 'Next place', 'அடுத்த இடம்', 'ArrowRight')}</div></div>`
+  ${dense ? '' : control('prev', 'Previous place', 'முந்தைய இடம்', 'ArrowLeft') + control('next', 'Next place', 'அடுத்த இடம்', 'ArrowRight')}</div></div></div>`
     syncLinks()
     if (focus) $(`[data-action="${focus}"]`)?.focus({ preventScroll: true })
     schedule()
@@ -521,6 +577,20 @@ export async function explore(root, query, signal, share, go) {
       const action = target.dataset.action
       if (!action?.startsWith('map-')) return
       const key = action.slice(4)
+      if (key === 'tools') {
+        if (!directory.hidden) setList(false)
+        toggle.focus({ preventScroll: true })
+        tools.showModal()
+        return
+      }
+      if (tools.contains(target)) tools.close()
+      if (key === 'sheet') {
+        const actions = $('#place-actions')
+        actions.hidden = !actions.hidden
+        target.setAttribute('aria-expanded', String(!actions.hidden))
+        controller?.refreshPins()
+        return
+      }
       if (key === 'list') setList(directory.hidden, true)
       if (key === 'close-list') setList(false, true)
       if (key === 'prev' || key === 'next')
@@ -567,13 +637,13 @@ export async function explore(root, query, signal, share, go) {
         mode = (mode + 1) % 3
         controller.theme(mode)
         const [en, ta, symbol] = themes[mode]
-        target.innerHTML = icon(symbol)
-        target.title = t(en, ta)
+        target.innerHTML =
+          icon(symbol) + '<span>' + t('Change light', 'ஒளி மாற்று') + ' · ' + t(en, ta) + '</span>'
       }
       if (key === 'measure') {
         measure = !measure
         start = current
-        target.setAttribute('aria-pressed', String(measure))
+        updateMeasure()
         status.textContent = measure
           ? t('Select another pin or list item', 'வேறு இடத்தைத் தேர்ந்தெடுக்கவும்')
           : availability
@@ -591,7 +661,7 @@ export async function explore(root, query, signal, share, go) {
         else if (tour) $('.end-flight').click()
         else if (shell.classList.contains('expanded')) {
           setExpanded(false)
-          $('[data-action=map-full]').focus()
+          toggle.focus({ preventScroll: true })
         }
       }
     },
@@ -599,6 +669,7 @@ export async function explore(root, query, signal, share, go) {
   )
   document.addEventListener('visibilitychange', schedule, { signal })
   signal.addEventListener('abort', () => {
+    tools.close()
     clearTimeout(timer)
     outside.forEach((node) => (node.inert = false))
   })

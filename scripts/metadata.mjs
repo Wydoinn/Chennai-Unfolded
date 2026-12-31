@@ -26,13 +26,14 @@ export function metadata(dir, env = process.env) {
   mkdirSync(resolve(dir, 'place'), { recursive: true })
   out(
     'place/place.css',
-    'body{margin:0;background:#fcf9f1;color:#11393b;font:1.0625rem/1.65 Inter,"Noto Sans Tamil",system-ui,sans-serif}' +
+    readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8') +
+      'body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.65 Inter,"Noto Sans Tamil",system-ui,sans-serif}' +
       'main{max-width:42rem;margin:auto;padding:1.5rem;overflow-wrap:anywhere}main img{display:block;width:100%;height:auto}h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.25}' +
-      'h1{font-size:2.25rem;margin:1.5rem 0 0}a{color:#b04020}a:focus-visible{outline:3px solid;outline-offset:3px}' +
+      'h1{font-size:2.25rem;margin:1.5rem 0 0}a{color:var(--accent)}a:focus-visible{outline:3px solid;outline-offset:3px}' +
       'nav ol{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0;padding:0;font-size:.875rem}' +
-      'nav li+li::before{content:"/";margin-right:.5rem;color:#516662}.area{color:#516662;margin:.25rem 0 1.5rem}' +
-      'section{border-top:1px solid #173c382b;margin-top:2rem}' +
-      '.open{display:inline-block;background:#11393b;color:#fcf9f1;border-radius:2rem;padding:.75rem 1.25rem;text-decoration:none}',
+      'nav li+li::before{content:"/";margin-right:.5rem;color:var(--soft)}.area{color:var(--soft);margin:.25rem 0 1.5rem}' +
+      'section{border-top:1px solid var(--line);margin-top:2rem}' +
+      '.open{display:inline-block;background:var(--ink);color:var(--paper);border-radius:2rem;padding:.75rem 1.25rem;text-decoration:none}',
   )
   // Neighbourhood pages use catalog data only; station distances are straight-line.
   mkdirSync(resolve(dir, 'area'), { recursive: true })
@@ -114,7 +115,7 @@ export function metadata(dir, env = process.env) {
     }
     out(
       page,
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(heading)} - Chennai Unfolded</title><meta name="description" content="${esc(summary)}">${social(page, heading, summary, cover)}${base ? ' <link rel="canonical" href="' + esc(url(page)) + '">' : ''}<link rel="stylesheet" href="../place/place.css"><script type="application/ld+json">${JSON.stringify([schema, nav].filter(Boolean)).replaceAll('<', '\\u003c')}</script></head><body><main>
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(heading)} - Chennai Unfolded</title><meta name="description" content="${esc(summary)}">${social(page, heading, summary, cover)}${base ? ' <link rel="canonical" href="' + esc(url(page)) + '">' : ''}<script src="../appearance.js"></script><link rel="stylesheet" href="../place/place.css"><script type="application/ld+json">${JSON.stringify([schema, nav].filter(Boolean)).replaceAll('<', '\\u003c')}</script></head><body><main>
     <nav aria-label="Breadcrumb"><ol><li><a href="../">Chennai Unfolded</a></li><li><a href="../places.html">All places</a></li><li aria-current="page">${esc(title)}</li></ol></nav>
     <h1>${esc(title)}</h1><p lang="ta">${esc(tamil)}</p>${photo(cover)}
     <p>${esc(story[0])} ${ref ? '<a href="' + esc(ref) + '">Source</a>' : ''}</p><p lang="ta">${esc(story[1])}</p>
@@ -229,7 +230,7 @@ export function metadata(dir, env = process.env) {
             JSON.stringify(crumbs).replaceAll('<', '\\u003c') +
             '</script>'
           : '') +
-        '<link rel="stylesheet" href="./place.css"></head><body><main><nav aria-label="Breadcrumb"><ol><li><a href="../">Chennai Unfolded</a></li><li><a href="../places.html">All places</a></li><li aria-current="page">' +
+        '<script src="../appearance.js"></script><link rel="stylesheet" href="./place.css"></head><body><main><nav aria-label="Breadcrumb"><ol><li><a href="../">Chennai Unfolded</a></li><li><a href="../places.html">All places</a></li><li aria-current="page">' +
         esc(p.en.name) +
         '</li></ol></nav><h1>' +
         esc(p.en.name) +
@@ -303,7 +304,7 @@ export function metadata(dir, env = process.env) {
     'places.html',
     '<!doctype html><html lang="en"><head>' +
       head +
-      `<link rel="stylesheet" href="./place/place.css"><meta name="description" content="${indexSummary}">` +
+      `<script src="./appearance.js"></script><link rel="stylesheet" href="./place/place.css"><meta name="description" content="${indexSummary}">` +
       social('places.html', 'Place index', indexSummary) +
       (base ? '<link rel="canonical" href="' + esc(url('places.html')) + '">' : '') +
       '<title>Place index - Chennai Unfolded</title></head><body><main><h1>Chennai Unfolded · இடங்கள்</h1><h2>Neighbourhoods</h2><p>' +

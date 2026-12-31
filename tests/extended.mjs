@@ -1,3 +1,4 @@
+import { chooseFilter } from './discover-helpers.mjs'
 import { mockSeason } from './city-fixtures.mjs'
 import '../scripts/results.mjs'
 import assert from 'node:assert/strict'
@@ -85,12 +86,12 @@ try {
   await p.setViewportSize({ width: 1280, height: 850 })
   await p.goto(base + '?view=atlas')
   await p.waitForSelector('[data-browse=guides]')
-  await p.selectOption('#category', 'photography')
+  await chooseFilter(p, '#category', 'photography')
   assert.match(await p.textContent('#results small[role=status]'), /8 places/)
   await click('gallery')
   await p.waitForSelector('#lightbox[open]')
   await p.keyboard.press('Escape')
-  await p.selectOption('#category', '')
+  await chooseFilter(p, '#category', '')
   await p.click('[data-browse=guides]')
   await click('guide-next')
   assert.match(await p.textContent('.guide-copy h2'), /tiffin/)
@@ -103,9 +104,13 @@ try {
   await p.goto(base + '?view=plan&days=marina,central')
   await p.waitForSelector('.road-legs')
   const walk = await p.textContent('#road h2')
+  assert.equal(await p.textContent('[data-mode=walk] b'), walk)
+  await p.waitForSelector('[data-mode=drive] b:has-text("min")')
+  const drive = await p.textContent('[data-mode=drive] b')
   await p.click('button[data-mode=drive]')
   await p.waitForSelector('#road[aria-busy=false] .road-legs')
   assert.notEqual(await p.textContent('#road h2'), walk)
+  assert.equal(await p.textContent('#road h2'), drive)
   await p.selectOption('#stop-minutes', '30')
   assert.match(await p.textContent('.time-budget output'), /1 h 12 min/)
   await capture('street-plan')
@@ -119,6 +124,7 @@ try {
   await p.goto(base + '?view=plan&days=zoo,central')
   await p.waitForSelector('#road[aria-busy=false]')
   assert.match(await p.textContent('#road'), /straight-line/)
+  assert.equal(await p.textContent('[data-mode=drive] b'), 'No estimate')
   await p.route('**/routes/*.bin', (route) => route.abort())
   await p.goto(base + '?view=plan&days=marina,central')
   await p.waitForSelector('#road[aria-busy=false]')
@@ -150,7 +156,16 @@ try {
   await p.click('#modal [data-action=save]')
   await p.keyboard.press('Escape')
   await p.goto(base + '?view=saved')
+  await p.waitForSelector('.saved-page #results .card')
+  assert.ok(
+    await p.evaluate(() => {
+      const top = (selector) => document.querySelector(selector).getBoundingClientRect().top
+      return top('#results .card') < top('.suggested') && top('.suggested') < top('.backup')
+    }),
+  )
   await capture('bookmarks')
+  await p.click('[data-action=manage-saved]')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'manage-saved')
   await p.click('.suggested [data-nav=plan]')
   await p.waitForSelector('#stop-minutes')
   assert.equal(await p.inputValue('#stop-minutes'), '30')

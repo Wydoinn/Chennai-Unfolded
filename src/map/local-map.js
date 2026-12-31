@@ -1,3 +1,4 @@
+import { placeMarkers, positionLabel } from './place-markers.js'
 import { busMarkers, busOrder } from './bus-markers.js'
 import outlineUrl from './city-outline.json?url'
 import { mapFrame } from './map-frame.js'
@@ -29,7 +30,7 @@ export async function localMap({
   if (signal.aborted) return
   if (!outline) {
     message(t('Map unavailable · use the place list', 'வரைபடம் கிடைக்கவில்லை · பட்டியலைப் பாருங்கள்'))
-    canvas.parentElement.querySelector('.gpu').hidden = true
+    canvas.parentElement.classList.add('map-unavailable')
     return
   }
   const path = outline.features
@@ -62,7 +63,7 @@ export async function localMap({
       <path d="M0 6 q4 -3 8 0t8 0t8 0 M21 17 q4 -3 8 0t8 0" fill="none" stroke="#f6eed7" stroke-width=".8" opacity=".34"/>
     </pattern></defs>
     ${path}${network}<polyline points="${points(trace)}"/>${pins}<circle id="focus-halo"/><circle id="focus-place"/>
-    <g class="place-label"><rect x="-85" y="-54" width="170" height="32" rx="6"/><text text-anchor="middle" y="-33"/></g></svg>`
+    </svg>`
   const svg = canvas.querySelector('svg')
   svg.querySelectorAll('circle[data-select] title').forEach((title, i) => {
     title.textContent = list[i][lang].name
@@ -70,9 +71,6 @@ export async function localMap({
   const focus = svg.querySelector('#focus-place')
   const halo = svg.querySelector('#focus-halo')
   const sea = svg.querySelector('#sea-hatch')
-  const label = svg.querySelector('.place-label')
-  const text = label.querySelector('text')
-  const box = label.querySelector('rect')
   const projected = [...list, ...trace].map(point)
   const xs = projected.map((p) => p[0]),
     ys = projected.map((p) => p[1])
@@ -82,15 +80,13 @@ export async function localMap({
     y1 = Math.max(...ys)
   let active = current
   function showFocus(visible) {
-    for (const el of [focus, halo, label]) el.style.visibility = visible ? 'visible' : 'hidden'
+    for (const el of [focus, halo]) el.style.visibility = visible ? 'visible' : 'hidden'
   }
   showFocus(chosen && !dense)
   const order = dense ? busOrder(list) : null
-  const busLayer = document.createElement('div')
-  if (dense) {
-    busLayer.className = 'bus-markers'
-    canvas.append(busLayer)
-  }
+  const markerLayer = document.createElement('div')
+  markerLayer.className = 'local-markers'
+  canvas.append(markerLayer)
   let groups = [],
     settle
   let centerX, centerY
@@ -102,6 +98,7 @@ export async function localMap({
     }
   }
   function zoomTo(p) {
+    interrupt()
     cancelAnimationFrame(frame)
     mode = 'free'
     const [x, y] = point(p)
@@ -112,24 +109,27 @@ export async function localMap({
   function moveButtons() {
     for (const { p, button } of groups) {
       const { x, y } = screenPoint(p)
-      button.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`
+      button.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`
     }
   }
   function regroup() {
     const focus = document.activeElement?.dataset.pin
-    groups = busMarkers(
-      canvas,
-      order,
-      screenPoint,
-      chosen ? active : null,
-      camera.scale >= 95,
-      zoomTo,
-      choose,
-      select,
-    )
-    busLayer.replaceChildren(...groups.map((g) => g.button))
+    const selected = chosen ? active : null
+    const maxZoom = camera.scale >= 95
+    groups = dense
+      ? busMarkers(canvas, order, screenPoint, selected, maxZoom, zoomTo, choose, select)
+      : placeMarkers(canvas, list, screenPoint, selected, {
+          metro,
+          route: trace,
+          maxZoom,
+          zoom: zoomTo,
+          choose,
+          select,
+        })
+    markerLayer.replaceChildren(...groups.map((g) => g.button))
     moveButtons()
-    if (focus) busLayer.querySelector(`[data-pin="${focus}"]`)?.focus({ preventScroll: true })
+    positionLabel(canvas, groups)
+    if (focus) markerLayer.querySelector(`[data-pin="${focus}"]`)?.focus({ preventScroll: true })
   }
   let camera,
     frame,
@@ -143,29 +143,21 @@ export async function localMap({
     const w = canvas.clientWidth / scale,
       h = canvas.clientHeight / scale
     svg.setAttribute('viewBox', [x - w / 2, y - h / 2, w, h].join(' '))
-    svg.style.setProperty('--pin-size', Math.min(7, 3 + scale) / scale + 'px')
+    svg.style.setProperty('--pin-size', 2.5 / scale + 'px')
     focus.setAttribute('r', 10 / scale)
     sea.setAttribute('patternTransform', 'scale(' + 1 / scale + ')')
-    if (dense) {
-      clearTimeout(settle)
-      centerX = canvas.clientWidth / 2
-      centerY = canvas.clientHeight / 2
-      if (moving) {
-        moveButtons()
-        settle = setTimeout(regroup, 100)
-      } else regroup()
-      return
-    }
+    clearTimeout(settle)
+    centerX = canvas.clientWidth / 2
+    centerY = canvas.clientHeight / 2
+    if (moving) {
+      moveButtons()
+      settle = setTimeout(regroup, 100)
+    } else regroup()
+    if (dense) return
     const [px, py] = point(active)
     const location = 'translate(' + px + ' ' + py + ') scale(' + 1 / scale + ')'
     halo.setAttribute('transform', location)
     halo.setAttribute('r', 18)
-    label.setAttribute('transform', location)
-    const offset = (px - x) * scale
-    label.style.display =
-      mode === 'focus' && Math.abs(offset) + 90 < canvas.clientWidth / 2 && canvas.clientHeight >= 330
-        ? ''
-        : 'none'
   }
   function position(animate = false) {
     const w = canvas.clientWidth,
@@ -176,19 +168,6 @@ export async function localMap({
     const [cx, cy] = point(active)
     focus.setAttribute('cx', cx)
     focus.setAttribute('cy', cy)
-    text.textContent = active[lang].name
-    label.style.display = ''
-    const length = text.getComputedTextLength()
-    if (length > 158) {
-      const words = active[lang].name.split(' ')
-      while (words.length > 1 && text.getComputedTextLength() > 158) {
-        words.pop()
-        text.textContent = words.join(' ') + '…'
-      }
-    }
-    const width = text.getComputedTextLength() + 24
-    box.setAttribute('width', width)
-    box.setAttribute('x', -width / 2)
     message(
       chosen && (cy > 525 || cy < 78)
         ? t('Beyond the local coastline data · approximate pin', 'வரைவுக்கு வெளியே · தோராயமான இடம்')
@@ -322,6 +301,7 @@ export async function localMap({
   resize()
   return {
     resize,
+    refreshPins: regroup,
     select(p) {
       active = p
       chosen = true

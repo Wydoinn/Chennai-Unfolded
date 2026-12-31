@@ -29,6 +29,12 @@ async function check(engine) {
     page.on('pageerror', (err) => errors.push(engine.name() + ' ' + err.message))
     if (!gpu) await page.addInitScript(() => localStorage.setItem('scape:lite', 'true'))
     const click = (key) => page.click(controls(key))
+    const useTool = async (key) => {
+      await click('tools')
+      await page.waitForSelector('#map-options[open]')
+      assert.ok(await page.locator(controls(key)).isVisible())
+      await click(key)
+    }
     const shot = async (name) => {
       if (!gpu) return
       await page.evaluate(() => document.fonts.ready)
@@ -112,8 +118,22 @@ async function check(engine) {
       'Category icon needs its own space beside the select',
     )
     if (!gpu) await page.setViewportSize({ width: 390, height: 844 })
+    const targets = ['#map-category', '.open-directory', controls('in')]
+    if (!gpu) targets.push('#map-layer')
+    for (const selector of targets) {
+      const rect = await page.locator(selector).boundingBox()
+      assert.ok(rect && rect.width >= 44 && rect.height >= 44, engine.name() + ' ' + selector)
+    }
     await page.waitForSelector(gpu ? '.pin' : '.local')
     assert.equal(await page.locator('.pin.chosen, #focus-place:visible').count(), 0)
+    const toolButton = page.locator(controls('tools'))
+    await toolButton.focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await page.locator('.tool-list button:visible').count(), gpu ? 7 : 4)
+    assert.equal(await page.locator(controls('measure')).isEnabled(), false)
+    if (gpu) await audit('Map tools')
+    await page.keyboard.press('Escape')
+    assert.ok(await toolButton.evaluate((el) => el === document.activeElement))
     await page.click('.map-fly')
     await page.waitForSelector('.end-flight')
     await card('marina', expected)
@@ -145,6 +165,15 @@ async function check(engine) {
     await page.waitForSelector('.map-directory', { state: 'hidden' })
     assert.equal(await page.evaluate(() => document.activeElement.dataset.action), 'map-list')
     await page.waitForSelector('.map-card [data-story=kapali]')
+    const selection = page.url()
+    await click('sheet')
+    assert.equal(await page.locator('#place-actions').isVisible(), false)
+    assert.equal(page.url(), selection)
+    await click('sheet')
+    assert.ok(await page.locator('.place-sheet [data-add=kapali]').isVisible())
+    await page.click('.place-sheet .save')
+    assert.equal(await page.getAttribute('.place-sheet .save', 'aria-pressed'), 'true')
+    if (gpu) await audit('Selected place')
     await page.click('.map-fly')
     await page.waitForSelector('.end-flight')
     await card('kapali', expected)
@@ -163,7 +192,7 @@ async function check(engine) {
     await page.waitForSelector('.open-directory b:text-is("' + categoryCount + '")')
     await page.waitForSelector('.map-overview')
     assert.equal(await page.locator('.map-directory [data-select]').count(), categoryCount)
-    await click('full')
+    await useTool('full')
     await page.click('.map-fly')
     await page.waitForSelector('.expanded .end-flight')
     await card('marina', categoryCount)
@@ -196,7 +225,7 @@ async function check(engine) {
       await page.mouse.move(187, 365, { steps: 5 })
       await page.mouse.up()
       assert.notEqual(await viewBox(), zoomed)
-      await click('fit')
+      await useTool('fit')
       assert.equal(await viewBox(), before)
       record(engine.name() + ' · low-power zoom, drag and refit')
     } else {
@@ -248,6 +277,46 @@ async function check(engine) {
       await shot('map-local-tamil')
       record('Chromium · all catalog Tamil flyover cards clear the local map notice at 568 × 320')
     }
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.evaluate(() => localStorage.setItem('chennai-language', 'ta'))
+    await page.goto(base + '?view=map&place=fort')
+    await page.waitForSelector('.local-markers .pin.chosen')
+    await page.evaluate(() => document.fonts.ready)
+    const pin = await page.locator('.pin.chosen').boundingBox()
+    const sheet = await page.locator('.place-sheet').boundingBox()
+    const notice = await page.locator('.map-status').boundingBox()
+    assert.ok(
+      pin.y >= notice.y + notice.height && pin.y + pin.height <= sheet.y,
+      'Tamil local pin clears the notice and sheet',
+    )
+    assert.ok(
+      await page.locator('.map-tools').evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+      'All map tools fit',
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(base + '?view=map')
+    await page.waitForSelector('.local')
+    const cluster = page.locator('.pin.cluster:not(.zoom-in)').first()
+    await cluster.waitFor()
+    const count = Number(await cluster.getAttribute('data-count'))
+    assert.ok(count > 1)
+    await cluster.focus()
+    const spoken = await cluster.getAttribute('aria-label')
+    const visible = (await cluster.innerText()).replace(/\s+/g, ' ').trim()
+    assert.ok(spoken.includes(visible), 'Cluster name includes the visible count and action')
+    await page.keyboard.press('Enter')
+    const matches = page.locator('.map-results [data-select]')
+    assert.equal(await matches.count(), count)
+    assert.equal(
+      await page.evaluate(() => document.activeElement.matches('.map-results [data-select]')),
+      true,
+    )
+    assert.equal(new URL(page.url()).searchParams.has('place'), false)
+    const picked = await matches.last().getAttribute('data-select')
+    await matches.last().click()
+    assert.equal(new URL(page.url()).searchParams.get('place'), picked)
+    assert.ok(await page.locator('.place-sheet [data-story="' + picked + '"]').isVisible())
+    record(engine.name() + ' · low-power clusters open only matching places and preserve explicit selection')
   } finally {
     await browser.close()
   }

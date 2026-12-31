@@ -7,6 +7,18 @@ import { mtc, southern } from './fieldwork.js'
 import { zones, areaLink } from './geography.js'
 
 const rail = places.filter((p) => trait(p, 'rail'))
+export function visitFacts(p) {
+  const open = hours[p.id]
+  const fee = practical[p.id]?.adult
+  return `<div class="visit-facts">
+ ${open ? `<div>${esc(open[lang])}</div>` : ''}
+ ${fee != null ? `<strong>${t('Adult entry', 'பெரியவர் கட்டணம்')} ₹${fee}</strong>` : ''}
+ ${trait(p, 'context') ? `<p><strong>${t('Map reference only. No public entry confirmed. Stay outside restricted areas.', 'வரைபடத் தகவல் மட்டும். பொது அனுமதி உறுதியாகவில்லை. தடை செய்யப்பட்ட பகுதிகளில் நுழைய வேண்டாம்.')}</strong></p>` : ''}
+ ${schedules[p.id]?.disputed ? `<p>${t('Published hours differ. Confirm with the venue before leaving.', 'வெளியிடப்பட்ட நேரங்கள் மாறுபடுகின்றன. முன்பே உறுதிப்படுத்துங்கள்.')}</p>` : ''}
+ ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}
+ <small>${t('Approximate pin. Confirm access and hours locally.', 'தோராயமான இடம். அனுமதி மற்றும் நேரத்தை உறுதி செய்யவும்.')}</small>
+ </div>`
+}
 export function information(p) {
   const f = practical[p.id] || {}
   const station = stationDetails(p.id)
@@ -39,7 +51,6 @@ export function information(p) {
     ],
     [f.seating, t('Seating listed', 'இருக்கைகள் உள்ளன')],
     [f.parking, t('Parking listed', 'வாகன நிறுத்தம்')],
-    [f.adult != null, t('Adult entry', 'பெரியவர் கட்டணம்') + ' ₹' + f.adult],
     [trait(p, 'family'), t('Family pick · editorial', 'குடும்பத்துக்கான தேர்வு')],
     [trait(p, 'indoor'), t('Indoor focus', 'உட்புறம்')],
     [trait(p, 'outdoor'), t('Outdoor focus', 'வெளிப்புறம்')],
@@ -58,9 +69,7 @@ export function information(p) {
     t('step-free access, stroller access and sensory conditions', 'படியில்லாப் பாதை, குழந்தை வண்டி, ஒலி, ஒளி'),
   ].filter(Boolean)
   const region = zones[zoneOf(p) || p.scope]
-  return `${trait(p, 'context') ? `<p><strong>${t('Map reference only. No public entry confirmed. Stay outside restricted areas.', 'வரைபடத் தகவல் மட்டும். பொது அனுமதி உறுதியாகவில்லை. தடை செய்யப்பட்ட பகுதிகளில் நுழைய வேண்டாம்.')}</strong></p>` : ''}
- ${schedules[p.id]?.disputed ? `<p>${t('Published hours differ. Confirm with the venue before leaving.', 'வெளியிடப்பட்ட நேரங்கள் மாறுபடுகின்றன. முன்பே உறுதிப்படுத்துங்கள்.')}</p>` : ''}
- ${trait(p, 'worship') ? `<p>${t('Observe local dress and footwear rules. Ask before entering or taking photographs.', 'உடை, காலணி விதிகளைப் பின்பற்றுங்கள். உள்ளே செல்லவும் படம் எடுக்கவும் அனுமதி கேளுங்கள்.')}</p>` : ''}
+  return ` ${trait(p, 'worship') ? `<p>${t('Observe local dress and footwear rules. Ask before entering or taking photographs.', 'உடை, காலணி விதிகளைப் பின்பற்றுங்கள். உள்ளே செல்லவும் படம் எடுக்கவும் அனுமதி கேளுங்கள்.')}</p>` : ''}
  ${p.category === 'coast' ? `<p>${t('Check posted restrictions and ', 'உள்ளூர் கட்டுப்பாடுகளையும் ')}${link('https://incois.gov.in/site/services/hwa.jsp', t('INCOIS wave advisories', 'கடல் எச்சரிக்கைகளையும் பாருங்கள்'))}. ${t('No swimming access assumed.', 'நீச்சலுக்கு அனுமதி இருப்பதாகக் கருத வேண்டாம்.')}</p>` : ''}
  ${!p.line ? areaLink(p.en.area, esc(p[lang].area) + ' · ' + t(...region)) : ''}
  <details class="fold" data-buses="${p.id}"><summary>${t('Visitor details & connections', 'பயணத் தகவலும் போக்குவரத்தும்')}</summary>

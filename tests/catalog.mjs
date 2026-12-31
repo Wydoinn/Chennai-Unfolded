@@ -1,3 +1,4 @@
+import { chooseFilter, loadResults } from './discover-helpers.mjs'
 import '../scripts/results.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -43,11 +44,13 @@ try {
   await p.goto(base + '?view=atlas')
   await p.waitForSelector('#results .card')
   const destinations = places.filter((p) => p.category !== 'metro')
+  await loadResults(p, destinations.length)
   assert.equal(await p.locator('#results .card img').count(), destinations.filter((p) => p.photo).length)
   assert.equal(await p.locator('#results [data-story^=metro-]').count(), 0)
   assert.equal(await p.locator('#results .card .teaser').count(), destinations.filter((p) => p.photo).length)
   assert.equal(await p.locator('#results [data-story]').count(), destinations.length)
   await p.click('[data-browse=metro]')
+  await loadResults(p, 51)
   assert.equal(await p.locator('#results .tile img').count(), 51)
   await p.click('[data-action=gallery]')
   assert.match(await p.textContent('#caption'), /1 \/ 51/)
@@ -69,7 +72,7 @@ try {
   await p.keyboard.press('Escape')
   await p.click('.network > summary')
   assert.equal(await p.locator('.line-guide.future').count(), 3)
-  await p.selectOption('#category', 'yellow')
+  await chooseFilter(p, '#category', 'yellow')
   assert.equal(await p.locator('#results .tile').count(), 11)
   assert.equal(await p.locator('#results .tile').last().getAttribute('data-story'), 'metro-vadapalani')
   await p.click('.tile[data-story=metro-vadapalani]')
@@ -77,7 +80,7 @@ try {
   await p.click('.station-lines [data-story=metro-porur-junction]')
   assert.equal(await p.locator('#modal-title').textContent(), 'Porur Junction Metro')
   await p.keyboard.press('Escape')
-  await p.selectOption('#category', 'green')
+  await chooseFilter(p, '#category', 'green')
   assert.equal(await p.locator('#results .tile').count(), 17)
   await p.click('.tile[data-story=metro-chennai-central]')
   assert.equal(await p.locator('.station-lines > div').count(), 2)
@@ -85,7 +88,7 @@ try {
   assert.equal(await p.locator('#modal-title').textContent(), 'Egmore Metro')
   await p.keyboard.press('Escape')
   await p.click('[data-browse=places]')
-  await p.selectOption('#category', 'markets')
+  await chooseFilter(p, '#category', 'markets')
   await p.click('.tile[data-story=burma]')
   assert.match(await p.textContent('#modal .illustrated'), /illustration/)
   await p.keyboard.press('Escape')
@@ -171,6 +174,7 @@ try {
   await fresh.route('**/images/places/atlas-little-mount.webp', (r) => r.abort())
   await fresh.addInitScript(() => localStorage.setItem('chennai-language', 'ta'))
   await fresh.goto(base + '?view=atlas')
+  await loadResults(fresh, destinations.length)
   const thumb = fresh.locator('.tile[data-story=rayar] img')
   await thumb.scrollIntoViewIfNeeded()
   await fresh.waitForSelector('.tile[data-story=rayar] img[data-retried]')

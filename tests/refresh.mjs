@@ -36,7 +36,12 @@ try {
   console.log('Audio gesture, navigation, mute, bookmarks and nearby route passed')
 
   // A static-only deployment must not promote an article to a current event.
-  await p.route('**/api/updates', (r) => r.fulfill({ status: 404 }))
+  let updates = 0
+  await p.route('**/api/updates', async (r) => {
+    if (++updates === 1) return r.fulfill({ status: 404 })
+    return r.fulfill({ json: snapshot(Date.now(), [admission]) })
+  })
+  await p.route('https://*.open-meteo.com/**', (r) => r.abort())
   await p.goto(base + '?view=live')
   await p
     .locator('[data-city=calendar]')
@@ -45,6 +50,12 @@ try {
   assert.equal(await p.locator('.event-row').count(), 0)
   assert.ok(await p.locator('a[href="https://chennaimetrorail.org/time-table/"]').isVisible())
   assert.ok(await p.locator('a[href="https://musicacademymadras.in/conference-concerts/"]').count())
+
+  await p.fill('#event-search', 'museum')
+  await p.click('[data-city=calendar] [data-action=retry-updates]')
+  await p.waitForSelector('[data-city=visits] .visit')
+  assert.equal(await p.inputValue('#event-search'), 'museum')
+  assert.equal(updates, 2)
 
   const page = await browser.newPage({
     serviceWorkers: 'block',
@@ -73,7 +84,11 @@ try {
     data.items.push({ ...data.items[0], url: 'javascript:alert(1)', title: 'Unsafe' })
     return route.fulfill({ json: data })
   })
-  await page.route('https://api.open-meteo.com/**', (r) => r.abort())
+  let forecastReads = 0
+  await page.route('https://api.open-meteo.com/**', (r) => {
+    forecastReads++
+    return r.abort()
+  })
   await page.route('https://air-quality-api.open-meteo.com/**', (route) => {
     if (++airReads === 1) return route.abort()
     return route.fulfill({ json: { current: { time: '2028-05-01T23:45', us_aqi: 45, pm2_5: 8 } } })
@@ -89,9 +104,20 @@ try {
   const air = page.locator('[data-live=air]')
   await air.getByText(/unavailable/).waitFor()
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
-  await air.locator('h2').waitFor()
+  await air.locator('.live-value').waitFor()
+  assert.equal(
+    (await page.locator('.live-panels article:has([data-live=air]) > h2').innerText()).trim(),
+    'Air quality',
+  )
   assert.match(await air.innerText(), /45 US AQI/)
   assert.equal(airReads, 2)
+  const weatherRetries = forecastReads
+  const retry = page.locator('[data-live=forecast] [data-action=retry-live]')
+  await retry.click()
+  await page.waitForSelector('[data-live=forecast][aria-busy=false] button')
+  assert.equal(forecastReads, weatherRetries + 1)
+  assert.equal(airReads, 2)
+  assert.match(await air.innerText(), /45 US AQI/)
   await feed.getByText(/Stale/).first().waitFor()
   assert.match(await feed.innerText(), /Gallery opening/)
   await page.clock.fastForward(2 * 60000)

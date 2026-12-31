@@ -1,13 +1,12 @@
 import { connectionsPanel, transportLink } from '../transit/places.js'
 import { contribution } from './contribute.js'
-import { information } from './practical.js'
+import { information, visitFacts } from './practical.js'
 import { listPicker } from './personal.js'
-import { trait } from './visits.js'
 import frames from '../cinema/film-photos.json' with { type: 'json' }
 import archive from '../../data/old-lighthouse.json' with { type: 'json' }
 import { metroLines, stations } from '../planner/transit.js'
 import { updatesFor } from '../live/events.js'
-import { visits, hours } from './visits.js'
+import { visits, hours, trait } from './visits.js'
 import { byId, places, sources, gallery, scopes, checked } from './content.js'
 import { bookmark, listing, credit, visited, artwork, imageNote } from './cards.js'
 import { directions, nearest, escapeHTML as esc } from '../shared/core.js'
@@ -78,24 +77,36 @@ export function story(p, day) {
     p.coordinates,
     places.filter((other) => other.id !== p.id && !other.line),
   ).slice(0, 3)
-  return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')} · ${esc(p[lang].alt || p[lang].name)}">${pic(p, true, true)}${p.photo.artificial || p.photo.context ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
- <div class="pad"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
+  return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')} · ${esc(p[lang].alt || p[lang].name)}${imageNote(p)}">${pic(p, true, true)}${p.photo.artificial || p.photo.context ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
+ <div class="pad place-detail"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
+ ${visitFacts(p)}
+ <div class="place-actions">
+ <button class="outline" data-add="${p.id}">${icon('Plus', 18)} ${t('Add to day ' + (day + 1), 'நாள் ' + (day + 1) + '-ல் சேர்')}</button>
+ ${href('map', icon('Map', 18) + t('Map', 'வரைபடம்'), 'primary', (p.category === 'metro' ? '&amp;layer=metro' : '') + '&amp;place=' + p.id)}
+ </div>
+ <div class="place-tools">
+ ${bookmark(p, true)}
+ <button data-action="visited" aria-pressed="${visited.has(p.id)}" data-id="${p.id}">${icon('Check', 18)}${t('Visited', 'பார்த்தேன்')}</button>
+ <button data-action="share" data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''} aria-label="${t('Share place', 'பகிர்')}">${icon('Share2', 18)}${t('Share', 'பகிர்')}</button>
+ </div><div role="status" id="feedback"></div>
+ <div class="row place-links">
+ ${trait(p, 'context') ? '' : link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
+ ${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'inline', transportLink[p.id]) : ''}
+ ${visit ? link(visit, t('Check with the venue', 'நிர்வாகத்தை அணுகுக')) : ''}</div>
+ <h3>${t('About this place', 'இடத்தைப் பற்றி')}</h3>
  <p>${esc(info.story)}</p>
- ${p.category === 'food' ? `<small>${t('Directory entry · confirm menu and service directly', 'பட்டியல் பதிவு · உணவு வகைகள், நேரத்தை விசாரியுங்கள்')}</small>` : ''}
- ${open ? `<p>${esc(open[lang])}<br><small>${t('Checked', 'சரிபார்த்தது')} ${date(open.checked)}</small> ${link(open.source, t('Source', 'ஆதாரம்'))}</p>` : ''}
-
- <div class="row">${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'outline', transportLink[p.id]) : ''}${href('map', icon('Map') + t('Map', 'வரைபடம்'), 'primary', (p.category === 'metro' ? '&amp;layer=metro' : '') + '&amp;place=' + p.id)}
- <button class="outline" data-add="${p.id}">${icon('Plus', 17)} ${t('Day', 'நாள்')} ${day + 1}</button>${bookmark(p)}
- ${button('visited', t('Visited', 'பார்த்தேன்'), 'Check', 'round', `aria-pressed="${visited.has(p.id)}" data-id="${p.id}"`)}
- ${button('share', t('Share place', 'பகிர்'), 'Share2', 'round', `data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''}`)}</div><div role="status" id="feedback"></div>
- <div class="row refs">${trait(p, 'context') ? '' : link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
+ ${p.line ? updatesFor('metro') : updatesFor('story', [p.id])}
+ ${information(p)}
+ <section class="place-sources"><h3>${t('Sources & credits', 'ஆதாரங்கள்')}</h3>
+ <div class="row place-links">
  ${link(p.url, p.line ? t('Station & entrances', 'நிலையமும் நுழைவாயில்களும்') : t('Reference', 'ஆதாரம்'))}
- ${p.q ? link('https://www.wikidata.org/wiki/' + p.q, 'Wikidata') : ''}</div>
- ${visit ? link(visit, t('Check with the venue', 'நிர்வாகத்தை அணுகுக')) : ''}
- ${p.line ? `<small>${t('Network and entrances mapped', 'வழித்தடம் மற்றும் நுழைவாயில் பதிவு')} · ${date(checked)}</small>` + updatesFor('metro') : updatesFor('story', [p.id])}
- <small>${t('Approximate pin. Confirm access and hours locally.', 'தோராயமான இடம். அனுமதி மற்றும் நேரத்தை உறுதி செய்யவும்.')}</small>
- ${p.photo ? `<figcaption>${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</figcaption>` : ''}
- ${information(p)}${listPicker(p.id)}${contribution(p.id)}${connectionsPanel(p.id)}
+ ${p.q ? link('https://www.wikidata.org/wiki/' + p.q, 'Wikidata') : ''}
+ ${open ? link(open.source, t('Hours', 'நேரம்') + ' · ' + t('Checked', 'சரிபார்த்தது') + ' ' + date(open.checked)) : ''}
+ </div>
+ ${p.line ? `<small>${t('Network and entrances mapped', 'வழித்தடம் மற்றும் நுழைவாயில் பதிவு')} · ${date(checked)}</small>` : ''}
+ ${p.photo ? `<figcaption class="place-credit">${t('Image', 'படம்')} · ${p.photo.date ? date(p.photo.date) + ' · ' : ''}${credit(p)}</figcaption>` : ''}
+ </section>
+ ${listPicker(p.id)}${contribution(p.id)}${connectionsPanel(p.id)}
  ${connections(p)}
  <h3>${t('Closest places · straight line', 'அருகிலுள்ள இடங்கள் · நேர்கோட்டுத் தொலைவு')}</h3>
  ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`

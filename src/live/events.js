@@ -40,9 +40,11 @@ export function calendar() {
     <p>${t('Chennai time · Confirm access and admission with the organizer.', 'சென்னை நேரம் · அனுமதி மற்றும் கட்டணத்தை அமைப்பாளரிடம் உறுதிப்படுத்துங்கள்.')}</p>
     <div class="city-filters">
     <input type="search" id="event-search" aria-label="${t('Search events', 'நிகழ்வுகளைத் தேடு')}" placeholder="${t('Event, venue or neighbourhood', 'நிகழ்வு, இடம் அல்லது பகுதி')}">
-    <select id="event-category" aria-label="${t('Event type', 'நிகழ்வு வகை')}">${Object.entries(categories)
+    <span class="city-category"><select id="event-category" aria-label="${t('Event type', 'நிகழ்வு வகை')}">${Object.entries(
+      categories,
+    )
       .map(([id, pair]) => `<option value="${id}">${t(...pair)}</option>`)
-      .join('')}</select>
+      .join('')}</select></span>
     <input id="event-date" type="date" min="${localDate(Date.now())}" aria-label="${t('Event date', 'நிகழ்வு நாள்')}">
     <button class="inline" data-reset-events>${t('Reset', 'மீட்டமை')}</button></div>
     ${updatesFor('calendar')}
@@ -163,14 +165,20 @@ function results(node, data) {
             ].includes(p.id)
           : true,
   )
-  const empty =
-    !enabled || (publishers.every((p) => p.status === 'disabled') && publishers.length)
-      ? t('Updates disabled', 'புதுப்பிப்புகள் முடக்கப்பட்டுள்ளன')
-      : loading || relevantSources.some((p) => p.status === 'loading')
-        ? t('Checking publishers…', 'தகவல்களைச் சரிபார்க்கிறோம்…')
-        : offline || !relevantSources.some((p) => p.status === 'ok')
-          ? t('Updates unavailable. Retrying automatically.', 'தகவல் கிடைக்கவில்லை. தானாக மீண்டும் முயற்சிக்கிறோம்.')
-          : t('No verified updates to show.', 'சரிபார்க்கப்பட்ட புதிய தகவல்கள் இல்லை.')
+  const disabled = !enabled || (publishers.length && publishers.every((p) => p.status === 'disabled'))
+  const checking = loading || relevantSources.some((p) => p.status === 'loading')
+  const unavailable = offline || !relevantSources.some((p) => p.status === 'ok')
+  const empty = disabled
+    ? t('Updates disabled', 'புதுப்பிப்புகள் முடக்கப்பட்டுள்ளன')
+    : checking
+      ? t('Checking publishers…', 'தகவல்களைச் சரிபார்க்கிறோம்…')
+      : unavailable
+        ? t('Updates unavailable. Retrying automatically.', 'தகவல் கிடைக்கவில்லை. தானாக மீண்டும் முயற்சிக்கிறோம்.')
+        : t('No verified updates to show.', 'சரிபார்க்கப்பட்ட புதிய தகவல்கள் இல்லை.')
+  const retry =
+    !disabled && !checking && unavailable && node.closest('.live')
+      ? `<button class="inline retry-updates" data-action="retry-updates" aria-label="${t('Retry updates', 'மீண்டும் முயல்க · புதுப்பிப்புகள்')}">${t('Retry', 'மீண்டும் முயல்க')}</button>`
+      : ''
   if (mode === 'sources') {
     const descriptions = {
       'museum-events': t('events', 'நிகழ்வுகள்'),
@@ -202,7 +210,10 @@ function results(node, data) {
     const rows = items.filter((r) =>
       mode === 'metro' ? r.kind === 'metro' : r.kind === 'report' && !notice(r),
     )
-    return news(rows, mode === 'metro' ? 1 : 2) || `<small>${empty}</small>`
+    const fallback = retry
+      ? `<div class="row feed-error"><small>${empty}</small>${retry}</div>`
+      : `<small>${empty}</small>`
+    return news(rows, mode === 'metro' ? 1 : 2) || fallback
   }
   const all = items.filter((r) => r.kind === 'event')
   if (mode === 'calendar') {
@@ -240,7 +251,7 @@ function results(node, data) {
           `<aside class="field-intro"><small>${t('Editorial calendar', 'ஆசிரியர் தொகுப்பு')} · ${date(n.checked)}</small><h3>${t(...n.title)}</h3><p>${date(n.start)} – ${date(n.end)} · ${t(...n.venue)}</p>${link(n.url, esc(n.organizer))} · ${link(n.programme, t('Programme', 'நிகழ்ச்சி நிரல்'))}</aside>`,
       )
       .join('')
-    return `${changes}${picks}<p class="feed-check" role="status">${t('Automatic listings', 'தானியக்கப் பட்டியல்')} · ${all.length ? rows.length + ' ' + t('events', 'நிகழ்வுகள்') : empty}</p>
+    return `${changes}${picks}<p class="feed-check" role="status">${t('Automatic listings', 'தானியக்கப் பட்டியல்')} · ${all.length ? rows.length + ' ' + t('events', 'நிகழ்வுகள்') : empty}</p>${!all.length ? retry : ''}
       ${rows
         .slice(0, limit)
         .map((r) => event(r, false, mode))
@@ -297,6 +308,24 @@ export function refreshCity(reconnected = false) {
   if (!document.querySelector(mounted)) return
   paint()
   readCity(reconnected)?.then(paint)
+}
+export async function retryUpdates(button) {
+  const panel = button.closest('[data-city]')
+  if (button.getAttribute('aria-busy') === 'true') return
+  button.setAttribute('aria-busy', 'true')
+  button.textContent = t('Checking…', 'சரிபார்க்கிறோம்…')
+  await readCity(true)
+  if (!panel.isConnected) return
+  if (button === document.activeElement) {
+    panel.tabIndex = -1
+    panel.focus({ preventScroll: true })
+  }
+  paint()
+  if (button.isConnected) {
+    button.removeAttribute('aria-busy')
+    button.textContent = t('Retry', 'மீண்டும் முயல்க')
+    if (document.activeElement === panel) button.focus({ preventScroll: true })
+  }
 }
 export function filterEvents(target) {
   const node = document.querySelector('[data-city=calendar]')

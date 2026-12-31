@@ -44,6 +44,7 @@ export function walk(key) {
     <p class="text">${t(...g.story)}</p>
     <div class="row">${href('map', icon('Map', 17) + t('Trace route', 'வழித்தடம்'), 'primary', '&amp;mode=walk&amp;route=' + g.ids.join(','))}
     ${href('plan', t('Preview day', 'முன்னோட்டம்') + icon('ArrowRight', 16), 'outline', '&amp;days=' + g.ids.join(','))}</div>
+    <h2 class="sr">${t('Stops on this walk', 'இந்த நடைப்பயணத்தின் இடங்கள்')}</h2>
     <ol>${g.ids
       .map((id) => {
         const p = byId.get(id)

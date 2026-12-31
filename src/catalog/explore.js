@@ -1,33 +1,12 @@
-import { areaLink, zones } from './geography.js'
-import { places, byId } from './content.js'
+import { areaLink } from './geography.js'
+import { byId } from './content.js'
 import { areas, around } from './neighbourhoods.js'
 import { collections, photoTrails } from './guides.js'
 import { trait, hours } from './visits.js'
 import { saved, visited } from './cards.js'
-import { name, t, href, link, icon, km, pic, lang } from '../shared/ui.js'
+import { name, t, href, link, icon, km, pic } from '../shared/ui.js'
 import { distance, nearMetro, zoneOf, escapeHTML as esc } from '../shared/core.js'
 
-const traits = {
-  indoor: ['Indoor focus', 'உட்புறம்'],
-  outdoor: ['Outdoors', 'வெளிப்புறம்'],
-  family: ['Family picks', 'குடும்பத்துடன்'],
-  birds: ['Birdwatching', 'பறவை நோக்குதல்'],
-  rail: ['Suburban rail & MRTS', 'புறநகர் மற்றும் பறக்கும் ரயில்'],
-  nearMetro: ['Metro within 1 km¹', '1 கி.மீ.க்குள் மெட்ரோ¹'],
-  open: ['Within listed hours now', 'இப்போது வழக்கமான வேலை நேரம்'],
-  free: ['Free entry reported', 'இலவச அனுமதி'],
-  wheelchair: ['Wheelchair provision', 'சக்கர நாற்காலி வசதி'],
-  ramp: ['Ramp reported', 'சாய்தள வசதி'],
-  restroom: ['Dedicated restrooms reported', 'மாற்றுத்திறனாளிகளுக்குத் தனிக் கழிப்பறை'],
-  seating: ['Seating reported', 'இருக்கை வசதி'],
-  water: ['Drinking water reported', 'குடிநீர் வசதி'],
-  shade: ['Rest shelters', 'ஓய்வு நிழற்குடைகள்'],
-  lift: ['Lift reported', 'மின்தூக்கி வசதி'],
-  parking: ['Parking reported', 'வாகன நிறுத்தம்'],
-  toilets: ['Restrooms reported', 'கழிப்பறை வசதி'],
-  unseen: ['Not visited', 'பார்க்காதவை'],
-  saved: ['Bookmarked', 'சேமித்தவை'],
-}
 export function matches(p, f) {
   if (f.zone && (zoneOf(p) || p.scope) !== f.zone) return false
   const origin = byId.get(f.anchor)
@@ -42,37 +21,10 @@ export function matches(p, f) {
           : trait(p, k),
   )
 }
-export function extra(f) {
-  const options = (pairs, value) =>
-    pairs
-      .map(([key, text]) => `<option value="${key}" ${value === key ? 'selected' : ''}>${text}</option>`)
-      .join('')
-  return `<details class="fold" ${f.facets.length || f.zone || f.anchor ? 'open' : ''}><summary>${t('More filters', 'மேலும் வடிகட்டிகள்')} · ${t('Area, access & hours', 'பகுதி, வசதி, நேரம்')}</summary>
- <div class="fields"><label>${t('Region', 'பகுதி')}<select id="zone"><option value="">${t('All regions', 'அனைத்தும்')}</option>${options(
-   Object.entries(zones).map(([k, v]) => [k, t(...v)]),
-   f.zone,
- )}</select></label>
- <label>${t('Near a place', 'இடத்திற்கு அருகில்')}<select id="anchor"><option value="">${t('Anywhere', 'எங்கும்')}</option>${options(
-   places.map((p) => [p.id, name(p)]).sort((a, b) => a[1].localeCompare(b[1], lang)),
-   f.anchor,
- )}</select></label>
- <label>${t('Radius¹', 'சுற்றளவு¹')}<select id="radius">${options(
-   ['1', '2', '5', '10', '20'].map((n) => [n, km(+n)]),
-   f.radius,
- )}</select></label></div>
- <div class="checks">${Object.entries(traits)
-   .map(
-     ([k, v]) =>
-       `<label><input type="checkbox" name="facet" value="${k}" ${f.facets.includes(k) ? 'checked' : ''}>${t(...v)}</label>`,
-   )
-   .join('')}</div>
- <small>${t('¹ Straight line. Hours follow Chennai time and may change on holidays. Unknown features are excluded. Confirm the full access route before travel.', '¹ நேர்கோட்டுத் தொலைவு. சென்னை நேரம். விடுமுறையில் மாறலாம். தகவல் இல்லாத இடங்கள் வடிகட்டியில் வராது. முழுப் பாதையின் வசதிகளையும் விசாரிக்கவும்.')}</small>
- <button class="inline" data-action="clear">${t('Reset filters', 'வடிகட்டிகளை நீக்கு')}</button></details>`
-}
 export const onMap = (list) =>
   href(
     'map',
-    icon('Map', 17) + t('Map results', 'வரைபடத்தில் காண்க'),
+    icon('Map', 17) + t('Map results', 'வரைபடம்'),
     'outline',
     '&amp;overview=1&amp;pins=' + list.map((p) => p.id).join(','),
   )
@@ -102,7 +54,7 @@ export function editions() {
    )}</div><div class="row">${areas.map((a) => areaLink(a.name, esc(t(a.name, a.ta)))).join('')}</div></details>`
 }
 export function introduction(f) {
-  const a = areas.find((v) => t(v.name, v.ta) === f.area)
+  const a = areas.find((v) => v.name === f.area)
   const c = Object.hasOwn(collections, f.category) && collections[f.category]
   if (!a && !c) return ''
   const group = a || c

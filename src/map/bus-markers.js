@@ -1,4 +1,7 @@
+import { groupMarkers, markerBounds } from './clusters.js'
 import { t, icon, lang } from '../shared/ui.js'
+
+export { groupMarkers as groupStops }
 
 // Give the best connected stops first choice of screen space. The anchor
 // stays at a real stop as the user zooms and the group breaks apart.
@@ -9,61 +12,9 @@ export function busOrder(list) {
     .map(({ p }) => p)
 }
 
-export function groupStops(order, project, width, height, blocked, active) {
-  const groups = []
-  const visible = []
-  const margin = 23
-  for (const p of order) {
-    const { x, y } = project(p)
-    if (x < margin || y < margin || x > width - margin || y > height - margin) continue
-    if (
-      p !== active &&
-      blocked.some(
-        (r) => x > r.left - margin && x < r.right + margin && y > r.top - margin && y < r.bottom + margin,
-      )
-    )
-      continue
-    const point = { p, x, y }
-    if (p === active) visible.unshift(point)
-    else visible.push(point)
-  }
-  // Keep groups separated on a phone and across a wide desktop. At street
-  // scale, shrink the grouping radius so opposite kerbs separate sooner.
-  const spacing = Math.max(52, Math.min(Math.sqrt(width * height) / 5.8, 126, 52 + visible.length / 4))
-  for (const { p, x, y } of visible) {
-    let closest,
-      distance = spacing ** 2
-    for (const group of groups) {
-      const d = (x - group.x) ** 2 + (y - group.y) ** 2
-      if (d < distance) {
-        closest = group
-        distance = d
-      }
-    }
-    if (closest) {
-      closest.items.push(p)
-      closest.spread = Math.max(closest.spread, distance)
-    } else groups.push({ p, x, y, items: [p], spread: 0 })
-  }
-  return groups
-}
-
 export function busMarkers(canvas, order, project, active, maxZoom, zoom, choose, select) {
-  const rect = canvas.getBoundingClientRect()
-  const blocked = [
-    ...canvas.parentElement.querySelectorAll(
-      '.map-top,.map-tools,.map-card,.map-status:not(:empty),.attributes',
-    ),
-  ].map((el) => {
-    const r = el.getBoundingClientRect()
-    return {
-      left: r.left - rect.left,
-      right: r.right - rect.left,
-      top: r.top - rect.top,
-      bottom: r.bottom - rect.top,
-    }
-  })
-  const groups = groupStops(order, project, rect.width, rect.height, blocked, active)
+  const { rect, blocked } = markerBounds(canvas)
+  const groups = groupMarkers(order, project, rect.width, rect.height, blocked, active)
   const offline = canvas.parentElement.classList.contains('offline-map')
   const occupied = [
     ...blocked,

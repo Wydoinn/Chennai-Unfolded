@@ -2,7 +2,8 @@ import { busMarkers, busOrder } from './bus-markers.js'
 import { mapFrame } from './map-frame.js'
 import outlineUrl from './city-outline.json?url'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { t, name, icon, reduced, area } from '../shared/ui.js'
+import { placeMarkers, positionLabel } from './place-markers.js'
+import { t, reduced } from '../shared/ui.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Map as CityMap, Marker, LngLatBounds, ScaleControl, setWorkerUrl } from 'maplibre-gl'
 
@@ -218,38 +219,6 @@ const routeData = (list) => ({
           },
         ],
 })
-// Keep the selected place legible near the edge of a fitted route. The
-// photo card still identifies it when there is no room for a separate label.
-function placeLabel(label, groups, controls, rect) {
-  const { x, y } = groups[0].pt
-  const w = label.offsetWidth,
-    h = label.offsetHeight
-  const centered = Math.max(6, Math.min(x - w / 2, rect.width - w - 6))
-  const sides = [
-    [x - 30 - w, y - h / 2],
-    [x + 30, y - h / 2],
-  ]
-  const options = [[centered, y - h - 29], [centered, y + 33], ...sides]
-  let best = Infinity
-  for (const [l, t] of options) {
-    if (l < 4 || t < 4 || l + w > rect.width - 4 || t + h > rect.height - 4) continue
-    const X = l + rect.left,
-      Y = t + rect.top
-    if (controls.some((r) => X < r.right + 3 && X + w > r.left - 3 && Y < r.bottom + 3 && Y + h > r.top - 3))
-      continue
-    const hits = groups
-      .slice(1)
-      .filter(({ pt }) => pt.x > l - 22 && pt.x < l + w + 22 && pt.y > t - 22 && pt.y < t + h + 22).length
-    if (hits >= best) continue
-    best = hits
-    label.style.left = 'calc(50% + ' + (l - x) + 'px)'
-    label.style.top = 'calc(50% + ' + (t - y) + 'px)'
-    label.style.bottom = 'auto'
-    if (!hits) break
-  }
-  if (best === Infinity) label.hidden = true
-  else if (best > 0) label.classList.add('pin-name')
-}
 export function setup(
   container,
   {
@@ -357,10 +326,10 @@ export function setup(
     const pitch = document.querySelector('[data-action=map-pitch]')
     if (!pitch) return
     pitch.setAttribute('aria-pressed', String(map.getPitch() > 5))
-    pitch.textContent = map.getPitch() > 5 ? '2D' : '3D'
   }
   const fly = (p) => {
     const pitched = map.getPitch() > 5
+    const { top, bottom } = mapFrame(container)
     map.flyTo({
       center: p.coordinates,
       zoom: tour ? 16.4 : 15.6,
@@ -369,7 +338,7 @@ export function setup(
       offset: landscapePhone.matches
         ? [container.clientWidth * 0.12, 0]
         : smallScreen.matches
-          ? [-17, -40]
+          ? [-17, (top - bottom) / 2]
           : [60, -12],
       duration: duration(tour ? 2400 : 1150),
       essential: false,
@@ -386,138 +355,30 @@ export function setup(
         pitch: 0,
       },
     )
-  // Cluster in screen space so pitches, mobile layouts and changing labels share the same spacing.
   function pins() {
-    if (order) {
-      const zoom = (p) =>
-        map.easeTo({
-          center: p.coordinates,
-          zoom: Math.min(19, map.getZoom() + 2),
-          duration: duration(480),
+    const zoom = (p) => {
+      interrupt()
+      map.easeTo({ center: p.coordinates, zoom: Math.min(19, map.getZoom() + 2), duration: duration(500) })
+    }
+    const project = (p) => map.project(p.coordinates)
+    const maxZoom = map.getZoom() >= 18.95
+    const groups = order
+      ? busMarkers(container, order, project, active, maxZoom, zoom, choose, select)
+      : placeMarkers(container, list, project, active, {
+          metro,
+          route,
+          hubs: metro && map.getZoom() < 13,
+          maxZoom,
+          zoom,
+          choose,
+          select,
         })
-      const groups = busMarkers(
-        container,
-        order,
-        (p) => map.project(p.coordinates),
-        active,
-        map.getZoom() >= 18.95,
-        zoom,
-        choose,
-        select,
-      )
-      const focused = document.activeElement?.dataset.pin
-      markers.forEach((m) => m.remove())
-      markers = groups.map(({ p, button }) =>
-        new Marker({ element: button, anchor: 'center' }).setLngLat(p.coordinates).addTo(map),
-      )
-      if (focused) container.querySelector(`[data-pin="${focused}"]`)?.focus({ preventScroll: true })
-      return
-    }
-    const groups = []
-    const rect = container.getBoundingClientRect()
-    const controls = [
-      ...container.parentElement.querySelectorAll(
-        '.map-top,.map-tools,.map-card,.map-status:not(:empty),.attributes',
-      ),
-    ].map((el) => el.getBoundingClientRect())
-    for (const p of active ? [active, ...list.filter((p) => p !== active)] : list) {
-      const pt = map.project(p.coordinates)
-      const x = pt.x + rect.left,
-        y = pt.y + rect.top
-      if (
-        p !== active &&
-        controls.some((r) => x > r.left - 20 && x < r.right + 20 && y > r.top - 20 && y < r.bottom + 20)
-      )
-        continue
-      if (pt.x < -25 || pt.y < -25 || pt.x > container.clientWidth + 25 || pt.y > container.clientHeight + 25)
-        continue
-      // The station layer already draws every station at the overview scale.
-      // Limit named overview buttons to hubs so their labels leave the lines visible.
-      if (
-        metro &&
-        !p.stop &&
-        p !== active &&
-        map.getZoom() < 13 &&
-        ![3, 13, 16, 25, 28, 40, 41, 50].includes(p.order)
-      )
-        continue
-      const nearby = groups.find((g) => pt.dist(g.pt) < (metro ? 34 : 44))
-      if (nearby && map.getZoom() < 18.95) nearby.items.push(p)
-      else groups.push({ pt, items: [p] })
-    }
     const focused = document.activeElement?.dataset.pin
     markers.forEach((m) => m.remove())
-    markers = groups.map(({ items }) => {
-      const p = items[0],
-        chosen = p === active,
-        cluster = items.length > 1 && !chosen
-      const el = document.createElement('button')
-      el.className = 'pin' + (chosen ? ' chosen' : '') + (cluster ? ' cluster' : '')
-      el.dataset.pin = p.id
-      el.dataset.kind = p.category
-      el.dataset.count = items.length
-      if (chosen) el.setAttribute('aria-current', 'location')
-      const label = metro && !p.stop ? p[lang].area : p[lang].name
-      const zoomIn = t(' places. Zoom in', ' இடங்கள். பெரிதாக்கு')
-      if (cluster) el.setAttribute('aria-label', items.length + zoomIn)
-      else if (chosen && items.length > 1)
-        el.setAttribute('aria-label', label + ' +' + (items.length - 1) + zoomIn)
-      else if (metro) el.setAttribute('aria-label', label + ' · ' + p[lang].name)
-      else if (route.length && !chosen) el.setAttribute('aria-label', list.indexOf(p) + 1 + ' ' + label)
-      else el.setAttribute('aria-label', label)
-      el.title = items
-        .slice(0, 5)
-        .map((p) => p[lang].name)
-        .join(' · ')
-      el.innerHTML = chosen
-        ? icon('MapPin', 19) + `<span>${metro && !p.stop ? area(p) : name(p)}</span>`
-        : cluster
-          ? String(items.length)
-          : route.length
-            ? String(list.indexOf(p) + 1)
-            : icon(
-                {
-                  coast: 'Waves',
-                  heritage: 'Landmark',
-                  nature: 'Trees',
-                  culture: 'Feather',
-                  transit: 'TrainFront',
-                  food: 'MapPin',
-                  markets: 'ShoppingBag',
-                  metro: 'TrainFront',
-                }[p.category],
-                17,
-              )
-      if (chosen && items.length > 1) {
-        const badge = document.createElement('b')
-        badge.textContent = '+' + (items.length - 1)
-        el.append(badge)
-      } else if (!chosen && !cluster && !metro) {
-        const tip = document.createElement('span')
-        tip.textContent = p[lang].name
-        tip.className = 'pin-name'
-        el.append(tip)
-      }
-      if (metro && !p.stop && !chosen && map.getZoom() < 13 && !cluster) {
-        el.classList.add('hub')
-        const label = document.createElement('span')
-        label.textContent = p[lang].area
-        el.append(label)
-      }
-      el.addEventListener('click', () => {
-        if (items.length > 1) {
-          interrupt()
-          map.easeTo({
-            center: p.coordinates,
-            zoom: Math.min(19, map.getZoom() + 2),
-            duration: duration(500),
-          })
-        } else select(p)
-      })
-      return new Marker({ element: el, anchor: 'center' }).setLngLat(p.coordinates).addTo(map)
-    })
-    const label = container.querySelector('.pin.chosen span')
-    if (label) placeLabel(label, groups, controls, rect)
+    markers = groups.map(({ p, button }) =>
+      new Marker({ element: button, anchor: 'center' }).setLngLat(p.coordinates).addTo(map),
+    )
+    positionLabel(container, groups)
     if (focused) container.querySelector(`[data-pin="${focused}"]`)?.focus({ preventScroll: true })
   }
   function theme(which) {
@@ -626,6 +487,7 @@ export function setup(
       fly(p)
       pins()
     },
+    refreshPins: pins,
     resize() {
       map.resize()
     },

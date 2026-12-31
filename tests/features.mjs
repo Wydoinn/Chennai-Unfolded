@@ -63,6 +63,7 @@ try {
   await click('map-next')
   await p.waitForSelector('.map-card [data-story=vivekananda]')
   await p.waitForTimeout(2600)
+  await click('map-tools')
   await click('map-share')
   await p.waitForTimeout(180)
   const url = new URL(await copy())
@@ -94,8 +95,16 @@ try {
     r.fulfill({ json: { current: { time, us_aqi: 45, pm2_5: 8 } } }),
   )
   await p.goto(base + '?view=live')
-  await p.waitForSelector('[data-live=forecast] h2')
-  await p.waitForSelector('[data-live=air] h2')
+  await p.waitForSelector('.live-panels article > h2')
+  assert.deepEqual(
+    await p
+      .locator('.live-panels article > h2')
+      .allTextContents()
+      .then((titles) => titles.map((title) => title.trim())),
+    ['Weather', 'Air quality', 'Transport'],
+  )
+  await p.waitForSelector('[data-live=forecast] .live-value')
+  await p.waitForSelector('[data-live=air] .live-value')
   await p.screenshot({ path: 'test-results/live.jpg', quality: 87 })
   assert.match(await p.innerText('[data-live=forecast]'), /28°C/)
   assert.match(await p.innerText('[data-live=air]'), /45 US AQI/)
@@ -186,6 +195,7 @@ try {
   const savedPlan = () => p.evaluate(() => JSON.parse(localStorage.getItem('scape:plan')))
   await p.goto(base + '?view=atlas&story=marina')
   await p.locator('#modal [data-add=marina]').click()
+  assert.equal(await p.getAttribute('#feedback [data-nav=plan]', 'href'), '?view=plan')
   await p.keyboard.press('Escape')
   await click('ideas')
   const previews = p.locator('#modal [data-nav=plan]')

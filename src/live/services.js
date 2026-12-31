@@ -72,9 +72,9 @@ async function request(key) {
     return validate(key, await res.json())
   }
 }
-export async function weather(key, reconnected = false) {
+export async function weather(key, reconnected = false, force = false) {
   const entry = cache.get(key)
-  if (entry && entry.until > Date.now() && !(reconnected && entry.failed)) return entry.promise
+  if (!force && entry && entry.until > Date.now() && !(reconnected && entry.failed)) return entry.promise
   const next = { until: Date.now() + 600000, last: entry?.last }
   next.promise = request(key)
     .then((value) => {

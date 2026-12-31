@@ -6,7 +6,8 @@ import { writeFileSync } from 'node:fs'
 // This supplements axe's image-background checks. It does not measure a user's device.
 const base = process.env.BASE || 'http://127.0.0.1:4173/'
 const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
-const p = await b.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' })
+const colorScheme = process.argv[3] || 'light'
+const p = await b.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme })
 const scene = process.argv[2] || 'poster'
 if (scene === 'poster') await p.addInitScript(() => localStorage.setItem('scape:lite', 'true'))
 const lab = await b.newPage()
@@ -69,7 +70,10 @@ try {
   }
   console.table(summary)
   writeFileSync(
-    'test-results/contrast' + (scene === 'poster' ? '' : '-' + scene) + '.json',
+    'test-results/contrast' +
+      (colorScheme === 'dark' ? '-dark' : '') +
+      (scene === 'poster' ? '' : '-' + scene) +
+      '.json',
     JSON.stringify(summary, null, 2),
   )
 

@@ -10,7 +10,9 @@ export function track(id) {
   recent = [id, ...recent.filter((old) => old !== id)].slice(0, 8)
   return recent
 }
-export function bookmark(p) {
+export function bookmark(p, labelled = false) {
+  if (labelled)
+    return `<button class="save" data-action="save" data-id="${p.id}" aria-pressed="${saved.has(p.id)}">${icon('Bookmark', 18)}${saved.has(p.id) ? t('Saved', 'சேமித்தது') : t('Save', 'சேமி')}</button>`
   return button(
     'save',
     saved.has(p.id) ? t('Remove bookmark', 'சேமிப்பை நீக்கு') : t('Save place', 'சேமி'),
@@ -34,7 +36,7 @@ export function card(p, preview = false) {
   ${preview ? `<span class="teaser">${esc(p[lang].short || p[lang].story)}</span>` : ''}</span></button>${bookmark(p)}</article>`
 }
 export function listing(p, meta = '', attr = 'story') {
-  return `<button class="listing" data-${attr}="${p.id}">${pic(p)}<span>${name(p)}<small>${meta || (p.line ? t(...p.line) : area(p) + ' · ' + category(p))}${imageNote(p)}</small></span>${icon('ArrowUpRight', 18)}</button>`
+  return `<button class="listing" data-${attr}="${p.id}">${pic(p)}<span>${name(p)}<small>${meta || (p.line ? t(...p.line) : area(p) + ' · ' + category(p))}${imageNote(p)}</small></span>${icon(attr === 'add' ? 'Plus' : 'ArrowUpRight', 18)}</button>`
 }
 export const credit = (p) =>
   !p.photo

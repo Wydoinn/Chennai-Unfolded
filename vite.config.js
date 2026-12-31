@@ -37,9 +37,18 @@ export default defineConfig({
     },
     { name: 'city-calendar', configureServer: serveCalendar, configurePreviewServer: serveCalendar },
     {
+      // Classic script so the preference is applied before CSS paints, including static pages.
+      name: 'appearance',
+      transformIndexHtml(html, { server }) {
+        const src = server ? './src/appearance.js' : './appearance.js'
+        return html.replace('<!-- appearance -->', `<script src="${src}" data-guide></script>`)
+      },
+    },
+    {
       name: 'local-offline-guide',
       apply: 'build',
       writeBundle({ dir }) {
+        writeFileSync(join(dir, 'appearance.js'), readFileSync('src/appearance.js'))
         metadata(dir)
         // Finder and editors can recreate metadata under public/ between cleans.
         // Discard only the build copies before computing the offline manifest.
@@ -56,7 +65,7 @@ export default defineConfig({
               f.name,
           )
           .filter((file) =>
-            /^(index\.html|places\.html|place\/place\.css|mark.*|manifest.webmanifest|routes\/.+|images\/(thumbs|art)\/.+|fonts\/.+|assets\/(?!scene-|rooftops-).+)$/.test(
+            /^(index\.html|appearance\.js|places\.html|place\/place\.css|mark.*|manifest.webmanifest|routes\/.+|images\/(thumbs|art)\/.+|fonts\/.+|assets\/(?!scene-|rooftops-).+)$/.test(
               file,
             ),
           )
@@ -84,6 +93,7 @@ export default defineConfig({
         // the original URL, independent of the browser's Accept-Encoding.
         for (const path of [
           'index.html',
+          'appearance.js',
           'places.html',
           'place/place.css',
           'routes/stops.json',
