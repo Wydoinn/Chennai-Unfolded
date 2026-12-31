@@ -6,18 +6,20 @@ import { itinerary, cycleLimit } from './streets.js'
 import { metroLeg } from './transit.js'
 
 export const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+export const dayMinutes = day / 60000
 export const clockText = (n) =>
-  String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
-export const allows = (p, opts) =>
-  !p.line &&
-  p.category !== 'transit' &&
-  !trait(p, 'context') &&
+  String(Math.floor((n % dayMinutes) / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
+export const matchesPreferences = (p, opts) =>
   (!opts.area || p.en.area === opts.area) &&
   (!opts.interest || opts.interest === p.category) &&
   (!opts.setting || trait(p, opts.setting)) &&
   (!opts.family || trait(p, 'family')) &&
   (!opts.access || trait(p, 'wheelchair')) &&
   (opts.mode !== 'metro' || nearMetro(p))
+
+// Transit and context-only stops can be chosen explicitly, but never suggested.
+export const allows = (p, opts) =>
+  !p.line && p.category !== 'transit' && !trait(p, 'context') && matchesPreferences(p, opts)
 
 // Missing paths never acquire a fictitious speed. The visitor can reserve a
 // transfer allowance, which remains distinct from a computed street leg.
@@ -42,16 +44,19 @@ export async function schedule(ids, o, route = itinerary) {
     minute += (transfer?.minutes || 0) + meal
     if (o.mode === 'walk') walk += transfer?.metres || 0
     const price = practical[id]?.adult
-    cost += price || 0
+    if (price != null) cost += price
     const end = minute + Number(o.stay)
-    rows.push({ id, minute, end, transfer, meal, price, state: availability(id, o.date, minute, +o.stay) })
+    // Keep elapsed minutes intact for budget checks and calendar timestamps.
+    const visitDate = minute >= dayMinutes ? localDate(instant(o.date) + minute * 60000) : o.date
+    const state = availability(id, visitDate, minute % dayMinutes, +o.stay)
+    rows.push({ id, minute, end, transfer, meal, price, state })
     minute = end
   }
   return {
     rows,
     cost,
     walk,
-    over: minute > minutes(o.start) + Number(o.duration) || minute >= 1440,
+    over: minute > minutes(o.start) + Number(o.duration) || minute >= dayMinutes,
     overBudget: o.budget !== '' && cost > Number(o.budget),
     overWalk: o.mode === 'walk' && +o.walk > 0 && walk > +o.walk,
   }
@@ -85,7 +90,7 @@ export async function suggest(o, route = itinerary) {
         const departure = start || days[i]?.departure
         const offset = departure?.minutes || 0
         const startTime = minutes(o.start) + offset
-        if (startTime >= 1440) continue
+        if (startTime >= dayMinutes) continue
         const plan = await schedule(
           ids,
           { ...options, start: clockText(startTime), duration: +o.duration - offset },

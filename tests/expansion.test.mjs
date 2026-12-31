@@ -6,7 +6,7 @@ import { areas, around } from '../src/catalog/neighbourhoods.js'
 import { collections } from '../src/catalog/guides.js'
 import { hours, practical, availability, schedules, trait, stationDetails } from '../src/catalog/visits.js'
 import { mapScope } from '../src/map/map-scope.js'
-import { schedule, calendarFile, suggest } from '../src/planner/schedule.js'
+import { schedule, calendarFile, suggest, allows } from '../src/planner/schedule.js'
 import { instant } from '../server/dates.js'
 import { cleanLists, readBackup, search, zoneOf } from '../src/shared/core.js'
 import { proposal, sameProposal } from '../src/shared/submission.js'
@@ -127,7 +127,24 @@ test('time budget includes meal, known costs and street time, calendar preserves
   assert.ok(noRoute.rows[1].transfer.unknown)
   assert.equal(noRoute.rows[1].minute, 600)
 })
+test('calendar export preserves the actual instant across Chennai midnight', async () => {
+  const plan = await schedule(['central'], { ...o, start: '23:44', stay: 45 })
+  const ics = calendarFile(plan.rows, o.date, 'en')
+  assert.match(ics, /DTSTART:20270104T181400Z/)
+  assert.match(ics, /DTEND:20270104T185900Z/)
+  assert.equal(plan.rows[0].end, 1440 + 29)
+})
+test('after-midnight arrivals use the next Chennai date for opening hours', async () => {
+  // Sunday evening departure, arriving on the Crocodile Bank's Monday closure.
+  const plan = await schedule(
+    ['central', 'croc'],
+    { ...o, date: '2027-01-03', start: '23:44' },
+    async () => null,
+  )
+  assert.equal(plan.rows[1].state, 'closed')
+})
 test('suggestions apply evidence, time and walking limits, disjoint days', async () => {
+  assert.equal(allows(byId.get('central'), {}), false)
   const opts = { ...o, access: true, budget: '', walk: '', duration: 240 }
   const accessible = await suggest(opts, async () => null)
   assert.deepEqual(accessible.flatMap((p) => p.rows.map((r) => r.id)).sort(), ['express', 'library'])

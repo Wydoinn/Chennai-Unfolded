@@ -84,6 +84,7 @@ try {
   await p.emulateMedia({ forcedColors: 'active' })
   await snap('forced')
   await p.emulateMedia({ forcedColors: 'none' })
+  const englishSizes = new Map()
   await p.setViewportSize({ width: 320, height: 680 })
   for (const lang of ['en', 'ta']) {
     await p.evaluate((l) => localStorage.setItem('chennai-language', l), lang)
@@ -92,6 +93,12 @@ try {
       await p.waitForSelector('main h1')
       await p.evaluate(() => document.fonts.ready)
       assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 320, view + lang)
+      const titleSize = await p
+        .locator('main h1')
+        .first()
+        .evaluate((el) => getComputedStyle(el).fontSize)
+      if (lang === 'en') englishSizes.set(view, titleSize)
+      else assert.equal(titleSize, englishSizes.get(view), view + ' bilingual title size')
       assert.deepEqual(
         await p
           .locator('#routes :is(a,button):visible')

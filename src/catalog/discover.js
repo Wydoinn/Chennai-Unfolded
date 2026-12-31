@@ -64,7 +64,7 @@ export function atlas(isSaved, selected = 'places', query = new URLSearchParams(
     } else if (section !== next || filters.fromGuide !== guide) {
       Object.assign(filters, cleared, {
         query: '',
-        category: area || !guide ? '' : collection,
+        category: area?.transitOnly ? 'transit' : area || !guide ? '' : collection,
         area: area?.name || '',
         fromGuide: guide,
       })
@@ -136,15 +136,26 @@ export function filtered(isSaved, f = filters) {
       ? list.sort((a, b) => line.sequence.indexOf(a.order) - line.sequence.indexOf(b.order))
       : list
   }
-  return isSaved
-    ? [...{ saved, visited, recent }[f.section]].map((id) => byId.get(id))
-    : search(f.query).filter(
-        (p) =>
-          (p.category !== 'metro' || collections[f.category]?.ids.includes(p.id)) &&
-          matches(p, f) &&
-          (!f.area || f.area === p.en.area) &&
-          (!f.category || f.category === p.category || collections[f.category]?.ids.includes(p.id)),
+  if (isSaved) return [...{ saved, visited, recent }[f.section]].map((id) => byId.get(id))
+  const collection = collections[f.category]
+  const transport = f.category === 'transit' || f.facets.includes('rail')
+  const query = f.query.trim().toLowerCase()
+  return search(f.query).filter((p) => {
+    // An explicit collection, transport filter or station name can still find a connection.
+    if (collection) {
+      if (!collection.ids.includes(p.id)) return false
+    } else {
+      if (p.category === 'metro' || (f.category && f.category !== p.category)) return false
+      if (
+        p.category === 'transit' &&
+        !transport &&
+        query !== p.en.name.toLowerCase() &&
+        query !== p.ta.name.toLowerCase()
       )
+        return false
+    }
+    return (!f.area || f.area === p.en.area) && matches(p, f)
+  })
 }
 export function results(isSaved) {
   if (!isSaved && section === 'guides')

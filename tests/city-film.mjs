@@ -41,8 +41,11 @@ for (const engine of [chromium, webkit, firefox]) {
           }
           return cards.length
         })
-      await loadResults(p, gallery.filter((p) => !p.line).length)
-      const destinations = await decode()
+      await loadResults(p, gallery.filter((p) => !p.line && p.category !== 'transit').length)
+      const sights = await decode()
+      await chooseFilter(p, '#category', 'transit')
+      await loadResults(p, gallery.filter((p) => p.category === 'transit').length)
+      const destinations = sights + (await decode())
       assert.equal(destinations, gallery.filter((p) => !p.line).length)
       await p.click('[data-browse=metro]')
       await loadResults(p, gallery.length - destinations)

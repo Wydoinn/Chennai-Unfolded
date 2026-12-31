@@ -5,6 +5,18 @@ import { hash, read, write } from './data/sources.mjs'
 import { gallery, checked } from '../src/catalog/content.js'
 import frames from '../src/cinema/film-photos.json' with { type: 'json' }
 const records = []
+record('public/images/art/fort-coromandel.jpg', {
+  source: 'https://commons.wikimedia.org/wiki/File:Fort_St_George_on_the_Coromandel_Coast.jpg',
+  download: 'https://upload.wikimedia.org/wikipedia/commons/f/fa/Fort_St_George_on_the_Coromandel_Coast.jpg',
+  acquired: '2026-12-31',
+  author: 'Unsigned engraving printed for J. Hinton',
+  subject: 'Fort St George on the Coromandel Coast, mid-18th century',
+  license: 'Public domain',
+  licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  width: 873,
+  height: 547,
+  changes: 'None',
+})
 record('public/images/art/old-lighthouse.webp', JSON.parse(read('data/old-lighthouse.json')))
 record('public/video/marina.mp4', {
   source: 'Original project work',

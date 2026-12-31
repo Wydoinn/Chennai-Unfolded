@@ -4,7 +4,7 @@ import { name, lang, t, get, save, href, km, link } from '../shared/ui.js'
 import { escapeHTML as esc } from '../shared/core.js'
 import { localDate, day } from '../../server/dates.js'
 import { weather, modelDays } from '../live/services.js'
-import { calendarFile, schedule, suggest, clockText, allows } from './schedule.js'
+import { calendarFile, schedule, suggest, clockText, dayMinutes, matchesPreferences } from './schedule.js'
 import { trait } from '../catalog/visits.js'
 const states = {
   regular: ['Within regular hours', 'வழக்கமான நேரம்'],
@@ -12,6 +12,26 @@ const states = {
   closed: ['Scheduled closure', 'விடுமுறை'],
   outside: ['Outside hours or overlaps closing', 'நேரம் பொருந்தவில்லை'],
   confirm: ['Published hours conflict', 'நேரங்களில் முரண்பாடு'],
+}
+function visitTime(minute) {
+  const offset = Math.floor(minute / dayMinutes)
+  if (!offset) return clockText(minute)
+  const label = offset === 1 ? t('next day', 'அடுத்த நாள்') : t('+' + offset + ' days', '+' + offset + ' நாட்கள்')
+  return clockText(minute) + ' (' + label + ')'
+}
+function admission(rows, cost) {
+  const missing = rows.filter((row) => row.price == null).length
+  if (missing === rows.length) return t('Fee unknown', 'கட்டணம் தெரியவில்லை')
+  const subtotal = t('Known adult admission only', 'தெரிந்த பெரியவர் கட்டணம் மட்டும்') + ' ₹' + cost
+  if (!missing) return subtotal
+  return (
+    subtotal +
+    ' · ' +
+    t(
+      'Fee unknown for ' + missing + (missing === 1 ? ' stop' : ' stops'),
+      missing + (missing === 1 ? ' இடத்துக்குக்' : ' இடங்களுக்குக்') + ' கட்டணம் தெரியவில்லை',
+    )
+  )
 }
 function report(plan, options, check = false) {
   const { rows, cost, walk, over, overBudget, overWalk, departure } = plan
@@ -37,25 +57,31 @@ function report(plan, options, check = false) {
        meal,
        price,
      }) => `<li>${transfer ? '<small>' + travel(transfer) + (meal ? ' + ' + meal + t(' min meal', ' நிமி உணவு') : '') + '</small>' : ''}
- <b>${clockText(minute)} – ${clockText(end)}</b> · ${name(byId.get(id))}<small>${t(...states[state])} · ${price == null ? t('Fee unknown', 'கட்டணம் தெரியவில்லை') : '₹' + price}
+ <b>${visitTime(minute)} – ${visitTime(end)}</b> · ${name(byId.get(id))}<small>${t(...states[state])} · ${price == null ? t('Fee unknown', 'கட்டணம் தெரியவில்லை') : '₹' + price}
  ${trait(byId.get(id), 'context') ? t(' · Verify access before travel', ' · அனுமதியை உறுதி செய்யவும்') : ''}
- ${check && (!allows(byId.get(id), options) || (options.known && state !== 'regular')) ? t(' · Outside preferences', ' · விருப்பத்திற்குப் பொருந்தவில்லை') : ''}</small></li>`,
+ ${check && (!matchesPreferences(byId.get(id), options) || (options.known && state !== 'regular')) ? t(' · Outside preferences', ' · விருப்பத்திற்குப் பொருந்தவில்லை') : ''}</small></li>`,
    )
    .join('')}</ol>
- <p>${t('Known adult admission only', 'தெரிந்த பெரியவர் கட்டணம் மட்டும்')} ₹${cost} ${overBudget ? t(' · Over budget', ' · பட்ஜெட்டை மீறுகிறது') : ''} ${options.mode === 'walk' ? ' · ' + km((walk + (departure?.metres || 0)) / 1000) + t(' mapped walking only', ' கணித்த நடை மட்டும்') : ''} ${overWalk ? t(' · Walking limit exceeded', ' · நடை வரம்பை மீறுகிறது') : ''}</p>
+ <p>${admission(rows, cost)}${overBudget ? t(' · Over budget', ' · பட்ஜெட்டை மீறுகிறது') : ''}${options.mode === 'walk' ? ' · ' + km((walk + (departure?.metres || 0)) / 1000) + t(' mapped walking only', ' கணித்த நடை மட்டும்') : ''}${overWalk ? t(' · Walking limit exceeded', ' · நடை வரம்பை மீறுகிறது') : ''}</p>
  ${over ? '<strong>' + t('Exceeds the time available or crosses midnight.', 'நேர வரம்பை அல்லது நள்ளிரவைத் தாண்டுகிறது.') + '</strong>' : ''}`
 }
-export function setup(root, ids, index) {
-  const prefs = get('schedule-' + index, {})
+// Track a draft against its day, independent of the current tab position.
+const drafts = new WeakMap()
+export function setup(root, stops, index) {
+  const ids = stops.slice()
+  const draft = drafts.get(stops)
+  const prefs = draft?.fields || get('schedule-' + index, {})
+  const now = Date.now()
+  if (!draft && prefs.date < localDate(now)) delete prefs.date
   const select = (key, en, ta, values, initial = '') =>
     `<label>${t(en, ta)}<select name="${key}">${values.map(([v, text]) => `<option value="${esc(v)}" ${String(prefs?.[key] ?? initial) === String(v) ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`
   const input = (key, en, ta, type, value, attrs = 'required') =>
     `<label>${t(en, ta)}<input name="${key}" type="${type}" value="${esc(prefs?.[key] ?? value)}" ${attrs}></label>`
   const minutes = (values) => values.map((n) => [n, n + t(' min', ' நிமி')])
   const any = ['', t('Any', 'எதுவும்')]
-  root.innerHTML = `<form><p>${t('Check this day in order or suggest a new trip from a starting point. Times are in Chennai.', 'இன்றைய திட்டத்தைச் சரிபார்க்கலாம் அல்லது தொடக்க இடத்திலிருந்து புதிய பயணத்தைத் தேர்ந்தெடுக்கலாம். சென்னை நேரம்.')}</p>
+  root.innerHTML = `<form><p class="schedule-stale" aria-live="polite" hidden>${t('Results are out of date. Check this day or suggest a trip again.', 'முடிவுகள் பழையவை. நாளை மீண்டும் சரிபார்க்கவும் அல்லது புதிய பயணத்தைப் பரிந்துரைக்கக் கோரவும்.')}</p><p>${t('Check this day in order or suggest a new trip from a starting point. Times are in Chennai.', 'இன்றைய திட்டத்தைச் சரிபார்க்கலாம் அல்லது தொடக்க இடத்திலிருந்து புதிய பயணத்தைத் தேர்ந்தெடுக்கலாம். சென்னை நேரம்.')}</p>
  <div class="fields">
- ${input('date', 'Visit date', 'தேதி', 'date', localDate(Date.now() + index * day), 'required min="2000-01-01" max="2099-12-24"')}
+ ${input('date', 'Visit date', 'தேதி', 'date', localDate(now + index * day), 'required min="2000-01-01" max="2099-12-24"')}
  ${input('start', 'Start time', 'தொடக்க நேரம்', 'time', '09:00')}
  ${select(
    'duration',
@@ -114,10 +140,15 @@ export function setup(root, ids, index) {
  <div class="row">${ids.length ? `<button class="primary" value="check">${t('Check this day', 'நாளைச் சரிபார்')}</button>` : ''}<button class="outline" value="new">${t('Suggest a trip', 'பயணப் பரிந்துரை')}</button></div></form>
  <div role="status"></div><p class="sun-times"></p>`
   const form = root.querySelector('form'),
-    output = form.nextElementSibling
+    output = form.nextElementSibling,
+    warning = form.querySelector('.schedule-stale')
+  let checked = !!draft?.checked
+  warning.hidden = !checked
   let revision = 0
   form.oninput = () => {
     revision++
+    drafts.set(stops, { fields: Object.fromEntries(new FormData(form)), checked })
+    warning.hidden = !checked
     output.replaceChildren()
     root.lastElementChild.textContent = ''
   }
@@ -125,6 +156,9 @@ export function setup(root, ids, index) {
     event.preventDefault()
     const n = ++revision,
       o = Object.fromEntries(new FormData(form))
+    checked = true
+    warning.hidden = true
+    drafts.set(stops, { fields: o, checked })
     save('schedule-' + index, o)
     const check = ids.length && event.submitter?.value !== 'new'
     output.textContent = t('Checking stops…', 'இடங்களைச் சரிபார்க்கிறோம்…')

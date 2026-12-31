@@ -12,6 +12,15 @@ function comparison() {
  </section>`
 }
 
+function chapterImage(year, p) {
+  if (year === '1639')
+    return `<figure class="fort-print"><img src="./images/art/fort-coromandel.jpg" width="873" height="547"
+      alt="${t('Ships off the walls of Fort St. George in a later engraving', 'பிற்காலச் செதுக்கோவியத்தில் புனித ஜார்ஜ் கோட்டை மதில்களுக்கு முன் கப்பல்கள்')}">
+      <figcaption>${t('Fort St. George · Mid-18th-century engraving', 'புனித ஜார்ஜ் கோட்டை · 18ஆம் நூற்றாண்டின் நடுப்பகுதிச் செதுக்கோவியம்')} · ${link('https://commons.wikimedia.org/wiki/File:Fort_St_George_on_the_Coromandel_Coast.jpg', t('Public domain', 'பொதுக் களம்'))}</figcaption></figure>`
+  if (!p.photo) return `<div class="archive-caption"><strong>${year}</strong>${name(p)}</div>`
+  return `<figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date?.slice(0, 4) || t('Undated', 'தேதி இல்லை')} · ${credit(p)}</figcaption></figure>`
+}
+
 export function historyView(index) {
   const [year, id, source, title, story] = chapters[index],
     p = byId.get(id)
@@ -25,7 +34,7 @@ export function historyView(index) {
    .join('')}</div></div>
  <button class="round" data-later aria-label="${t('Later years', 'பிந்தைய ஆண்டுகள்')}">${icon('ChevronRight', 18)}</button>
  </div>
- <article class="chapter">${p.photo ? `<figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date?.slice(0, 4) || t('Undated', 'தேதி இல்லை')} · ${credit(p)}</figcaption></figure>` : `<div class="archive-caption"><strong>${year}</strong>${name(p)}</div>`}
+ <article class="chapter">${chapterImage(year, p)}
  <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${href('atlas', t('Related trail', 'தொடர்புடைய பயணம்'), 'inline', '&amp;collection=' + (['icf', 'royapuram', 'rail'].includes(source) ? 'railway' : source === 'avm' ? 'cinema' : source === 'acl' ? 'books' : source === 'light' ? 'maritime' : 'architecture'))}${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div></article><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
 }
 

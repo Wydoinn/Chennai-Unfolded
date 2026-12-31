@@ -33,6 +33,30 @@
 #schedule-plan summary {
   padding-block: var(--space-3);
 }
+#schedule-plan .schedule-stale,
+.plan-notice {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--wash);
+  color: var(--ink);
+  font-size: var(--text-label);
+}
+.plan-notice:has(button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+.plan-notice button {
+  flex: none;
+  min-width: 44px;
+  text-decoration: underline;
+}
+.planner :is(.stop, .plan-notice) button {
+  scroll-margin-block: calc(var(--head) + 12px) calc(var(--dock) + 12px);
+}
 .day-actions {
   justify-content: space-between;
 }
@@ -239,7 +263,7 @@
 }
 
 @media (max-width: 390px), (min-width: 881px) and (max-width: 1024px) {
-  .travel-modes button:lang(ta) {
+  .travel-modes button {
     font-size: var(--text-caption);
   }
   .travel-modes:lang(ta) {

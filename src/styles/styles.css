@@ -161,6 +161,7 @@ html:lang(ta) .brand span {
     height: 100%;
   }
   .routes a {
+    font-size: var(--text-label);
     position: relative;
     white-space: nowrap;
     height: calc(100% - 28px);
@@ -200,9 +201,6 @@ html:lang(ta) .brand span {
   }
   html:lang(ta) .routes {
     gap: 1.7vw;
-  }
-  html:lang(ta) .routes a {
-    font-size: var(--text-label);
   }
 }
 .dot {
@@ -382,9 +380,6 @@ button.primary:enabled:hover {
   max-width: 2100px;
   margin: auto;
 }
-h2 {
-  font-size: var(--text-heading);
-}
 .features {
   padding-top: clamp(30px, 2.8vw, 56px);
 }
@@ -496,7 +491,7 @@ h2 {
 .title {
   display: block;
   margin-top: 5px;
-  font-size: var(--text-heading);
+  font-size: var(--text-title);
 }
 .card:hover {
   transform: translateY(-5px);
@@ -861,9 +856,6 @@ html:lang(ta) :is(h1, h2, .title) {
   font: 550 var(--text-display)/1.45 var(--sans);
   letter-spacing: -0.02em;
 }
-html:lang(ta) h2 {
-  font-size: var(--text-heading);
-}
 html:lang(ta) .title {
   font-size: var(--text-title);
 }
@@ -871,7 +863,7 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
   letter-spacing: 0;
 }
 @media (max-width: 1080px) {
-  html:lang(ta) .brand span {
+  html[lang] .brand span {
     font-size: var(--text-body);
   }
   .brand img {
@@ -897,7 +889,6 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
   }
   .routes a {
     padding-inline: var(--space-1);
-    font-size: var(--text-label);
   }
   .divider {
     margin: 0 6px;
@@ -907,12 +898,12 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
   }
 }
 @media (min-width: 921px) and (max-width: 1140px) {
-  html:lang(ta) .routes a {
+  .routes a {
     font-size: var(--text-caption);
   }
 }
 @media (min-width: 921px) and (max-width: 980px) {
-  html:lang(ta) .brand span {
+  html[lang] .brand span {
     font-size: var(--text-label);
   }
   .language {
@@ -1021,7 +1012,7 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  html:lang(ta) .features h2 {
+  html[lang] .features h2 {
     font-size: var(--text-title);
   }
 }
@@ -1072,10 +1063,10 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
   .row {
     gap: 9px;
   }
-  html:lang(ta) .title {
+  html[lang] .title {
     font-size: var(--text-body);
   }
-  html:lang(ta) .section-line .inline {
+  html .section-line .inline {
     font-size: var(--text-caption);
   }
 }
@@ -1088,7 +1079,7 @@ html:lang(ta) :is(.routes, small, .eyebrow) {
   header {
     padding-inline: var(--space-2);
   }
-  html:lang(ta) .brand span {
+  html[lang] .brand span {
     font-size: var(--text-label);
   }
   .brand {
@@ -1322,7 +1313,6 @@ html.lite *:after {
 }
 .guide-copy h2 {
   margin-top: var(--space-3);
-  font-size: var(--text-heading);
 }
 .guide-copy .text {
   font-size: var(--text-body);
@@ -1744,7 +1734,7 @@ html.lite *:after {
   color: var(--paper);
 }
 #sheet-text h3 {
-  font: 400 var(--text-heading)/1.05 var(--display);
+  font: 400 var(--text-title)/1.05 var(--display);
 }
 html:lang(ta) #sheet-text h3 {
   font: 600 var(--text-title)/1.45 var(--sans);

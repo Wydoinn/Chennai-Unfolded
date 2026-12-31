@@ -40,7 +40,7 @@ import {
   add,
   planLink,
   ideas,
-  copyDay,
+  copyDays,
   savedDays,
   schedulePanel,
   restoreDays,
@@ -483,7 +483,8 @@ document.addEventListener('click', (event) => {
   }
   if (a === 'replace') return openSearch(true, Number(index))
   if (toAdd) {
-    const msg = add(toAdd, el.closest('#matches') ? replacing : null)
+    const replace = el.closest('#matches') ? replacing : null
+    const msg = add(toAdd, replace)
     replacing = null
     if (dialog.open && $('#feedback')) {
       $('#feedback').textContent = msg
@@ -497,7 +498,10 @@ document.addEventListener('click', (event) => {
       main.innerHTML = planner()
       refreshCity()
       void loadRoad()
-      if (!dialog.open) $(`.stop [data-story="${toAdd}"]`)?.focus()
+      if (!dialog.open) {
+        const focus = (replace !== null && $('[data-action=undo]')) || $(`.stop [data-story="${toAdd}"]`)
+        focus?.focus()
+      }
     }
     return
   }
@@ -570,17 +574,22 @@ document.addEventListener('click', (event) => {
       el.dataset.yearLink ? '?view=home&lighthouse=' + el.dataset.yearLink : '?view=atlas&story=' + placeId,
     )
   if (a === 'share-plan') share(planLink())
-  if (['up', 'down', 'remove', 'more', 'less', 'day', 'mine', 'copy-day'].includes(a)) {
-    if (a === 'copy-day') {
-      if (!copyDay()) return
-    } else change(a, Number(index))
-    if (a === 'mine' || a === 'copy-day') history.replaceState(null, '', '?view=plan')
-    main.innerHTML = planner()
+  const copying = a === 'copy-day' || a === 'copy-all'
+  if (copying || ['up', 'down', 'remove', 'undo', 'more', 'less', 'day', 'mine'].includes(a)) {
+    const result = copying && copyDays(a === 'copy-all')
+    if (copying && !result) return
+    if (!copying) change(a, Number(index))
+    if (a === 'mine' || copying) history.replaceState(null, '', '?view=plan')
+    main.innerHTML = planner(a === 'copy-all' && result)
     refreshCity()
     void loadRoad()
     const focus =
-      $(`[data-action="${a}"][data-index="${index}"]:enabled`) || $('[data-action=day][aria-pressed=true]')
-    focus?.focus({ preventScroll: a !== 'copy-day' })
+      (a === 'remove' && $('[data-action=undo]')) ||
+      (a === 'undo' && document.querySelectorAll('.stop .listing')[Number(index)]) ||
+      (a === 'copy-all' && $('.plan-notice')) ||
+      $(`[data-action="${a}"][data-index="${index}"]:enabled`) ||
+      $('[data-action=day][aria-pressed=true]')
+    focus?.focus({ preventScroll: !copying && a !== 'remove' && a !== 'undo' })
   }
   if (a === 'save') {
     toggle(saved, 'saved', placeId)

@@ -124,6 +124,7 @@ export const areas = [...new Set(places.filter((p) => !p.line).map((p) => p.en.a
     source: sources[name],
     ta: here[0].ta.area,
     here,
+    transitOnly: here.every((p) => p.category === 'transit'),
     route,
     story: notes[name] || guide?.story || [here[0].en.story, here[0].ta.story],
     featured: !!(notes[name] || guide),

@@ -142,7 +142,6 @@
 }
 .bulletins h2,
 #schedule h2 {
-  font-size: var(--text-heading);
   margin: 0 0 var(--space-3);
 }
 .city-filters {

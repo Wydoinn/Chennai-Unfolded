@@ -9,9 +9,6 @@
     margin-top: 1.24vw;
     margin-bottom: 1.86vw;
   }
-  .tagline {
-    font-size: var(--text-title);
-  }
 }
 /* Leave space between the film control and the moving kite line. */
 @media (min-width: 761px) and (max-width: 875px) {
@@ -134,7 +131,7 @@ button.inline:hover {
   .mast h1 em {
     display: block;
   }
-  [data-view='history'] .mast h1:lang(ta) {
+  [data-view='history'] .mast h1 {
     max-width: none;
     font-size: var(--text-title);
   }
@@ -166,6 +163,9 @@ button.inline:hover {
 }
 .page .chapter figure img {
   border-radius: 2px;
+}
+.page .chapter .fort-print img {
+  height: auto;
 }
 .page .chapter figure figcaption {
   margin: 10px 2px 0;
@@ -432,13 +432,10 @@ button.inline:hover {
   padding: 1.14em 0.2em;
   border-top: 1px solid #fdefcf50;
   font-weight: 500;
-  font-size: var(--text-body);
+  font-size: var(--text-label);
   transition:
     color 0.25s,
     padding 0.45s var(--ease);
-}
-.flight:lang(ta) {
-  font-size: var(--text-label);
 }
 .flight-number {
   font-size: var(--text-caption);
@@ -492,7 +489,7 @@ button.inline:hover {
   background: #02171bec;
 }
 .film-strip p {
-  font: 400 var(--text-title)/1.16 var(--display);
+  font: 400 var(--text-body)/1.16 var(--display);
   letter-spacing: -0.025em;
 }
 .film-strip p:lang(ta) {
@@ -536,7 +533,7 @@ button.inline:hover {
   text-align: center;
   color: #fff8e9;
   text-shadow: 0 2px 6px #021e24;
-  font: italic var(--text-title)/1.34 var(--display);
+  font: italic var(--text-body)/1.34 var(--display);
   padding: 12% 4% 3%;
   background: linear-gradient(transparent, #06252ac2 51%, #061c20ee);
 }

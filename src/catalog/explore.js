@@ -49,9 +49,10 @@ export function editions() {
        '&amp;collection=' + key,
      )
    })
-   .join(
-     '',
-   )}</div><div class="row">${areas.map((a) => areaLink(a.name, esc(t(a.name, a.ta)))).join('')}</div></details>`
+   .join('')}</div><div class="row">${areas
+   .filter((a) => !a.transitOnly)
+   .map((a) => areaLink(a.name, esc(t(a.name, a.ta))))
+   .join('')}</div></details>`
 }
 export function introduction(f) {
   const a = areas.find((v) => v.name === f.area)

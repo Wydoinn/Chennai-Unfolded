@@ -57,7 +57,10 @@ async function load(mode) {
   return network(await new Response(data).json(), mode)
 }
 export async function itinerary(ids, mode) {
-  if (!['walk', 'drive', 'cycle'].includes(mode)) return null
+  return (await estimateItinerary(ids, mode)).route
+}
+export async function estimateItinerary(ids, mode) {
+  if (!['walk', 'drive', 'cycle'].includes(mode)) return { route: null }
   if (!cached.has(mode))
     cached.set(
       mode,
@@ -66,7 +69,7 @@ export async function itinerary(ids, mode) {
         throw error
       }),
     )
-  return routeThrough(await cached.get(mode), ids)
+  return routeEstimate(await cached.get(mode), ids)
 }
 
 // Binary min-heap. Positive edge weights allow settling each junction once.
@@ -118,35 +121,44 @@ function leg(graph, start, finish) {
   return { line, metres, seconds: best[finish] }
 }
 export const cycleLimit = 20000
-export function routeThrough({ graph, anchors, mode }, ids) {
-  if (ids.length < 2 || ids.length > 5 || ids.some((id) => !Object.hasOwn(anchors, id))) return null
+export function routeThrough(network, ids) {
+  return routeEstimate(network, ids).route
+}
+function routeEstimate({ graph, anchors, mode }, ids) {
+  if (ids.length < 2 || ids.length > 5 || ids.some((id) => !Object.hasOwn(anchors, id)))
+    return { route: null }
   const legs = []
   const line = []
+  let longLeg = false
   for (let i = 1; i < ids.length; i++) {
     const [a] = anchors[ids[i - 1]],
       [b] = anchors[ids[i]]
-    if (!graph[a] || !graph[b]) return null
+    if (!graph[a] || !graph[b]) return { route: null }
     const path = leg(graph, a, b)
-    if (!path) return null
+    if (!path) return { route: null }
     if (mode === 'cycle') {
       // A disconnected local street can otherwise produce a cross-city detour.
       const [x, y] = graph[a].point,
         [u, v] = graph[b].point
       const direct = Math.hypot((x - u) * 108450, (y - v) * 111195)
-      if (path.metres > 12000 || path.metres > Math.max(800, 3 * direct)) return null
+      if (path.metres > Math.max(800, 3 * direct)) return { route: null }
+      if (path.metres > 12000) longLeg = true
     }
     legs.push({ metres: path.metres, seconds: path.seconds })
     line.push(...path.line.slice(i > 1 ? 1 : 0))
   }
-  if (line.length < 2 || (mode === 'cycle' && legs.reduce((s, l) => s + l.metres, 0) > cycleLimit))
-    return null
+  const metres = legs.reduce((a, v) => a + v.metres, 0)
+  if (mode === 'cycle' && metres > cycleLimit) return { route: null, reason: 'cycle-limit' }
+  if (line.length < 2 || longLeg) return { route: null }
   return {
-    mode,
-    legs,
-    line,
-    metres: legs.reduce((a, v) => a + v.metres, 0),
-    seconds: legs.reduce((a, v) => a + v.seconds, 0),
-    offset: Math.max(...ids.map((id) => anchors[id][1])),
+    route: {
+      mode,
+      legs,
+      line,
+      metres,
+      seconds: legs.reduce((a, v) => a + v.seconds, 0),
+      offset: Math.max(...ids.map((id) => anchors[id][1])),
+    },
   }
 }
 

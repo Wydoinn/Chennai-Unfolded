@@ -3,7 +3,7 @@ import './plan.css'
 import { saved, imageNote } from '../catalog/cards.js'
 import { guides } from '../catalog/walks.js'
 import { updatesFor } from '../live/events.js'
-import { itinerary, compareOrders } from './streets.js'
+import { estimateItinerary, compareOrders, cycleLimit } from './streets.js'
 import { metroLeg, timetable, stations, metroLines } from './transit.js'
 import { byId, sources, tours, places } from '../catalog/content.js'
 import { t, button, icon, link, pic, href, name, km, get, save, toast } from '../shared/ui.js'
@@ -21,6 +21,7 @@ let days = local
 export let day = 0
 let shared = false
 let localDay = 0
+const edits = new WeakMap()
 export function openPlan(value) {
   const input = fromLink(value)
   if (!shared) localDay = day
@@ -30,21 +31,45 @@ export function openPlan(value) {
   if (value && !input)
     toast(t('Invalid plan link. Your saved plan is unchanged.', 'தவறான இணைப்பு. சேமித்த திட்டம் மாறவில்லை.'))
 }
-function availableDay() {
-  if (local[localDay].length === 0) return localDay
+function availableDay(preferActive = true) {
+  if (preferActive && local[localDay].length === 0) return localDay
   const empty = local.findIndex((stops) => stops.length === 0)
   if (empty !== -1) return empty
   return local.length < 7 ? local.length : -1
 }
-export function copyDay() {
-  if (!shared || !days[day].length) return false
-  const target = availableDay()
-  if (target === -1) return false
-  local[target] = [...days[day]]
-  localDay = target
+export function copyDays(all) {
+  if (!shared) return null
+  const incoming = (all ? days : [days[day]]).filter((stops) => stops.length)
+  const targets = []
+  for (const stops of incoming) {
+    // Keep preview order when filling gaps. Single copies prefer the active day.
+    const target = availableDay(!all)
+    if (target < 0) break
+    local[target] = [...stops]
+    targets.push(target)
+  }
+  if (!targets.length) return null
+  localDay = targets[0]
   openPlan(null)
   persist()
-  return true
+  return { copied: targets.length, skipped: incoming.length - targets.length }
+}
+function copySummary({ copied, skipped }) {
+  const count = copied
+    ? t(
+        copied + (copied === 1 ? ' day copied.' : ' days copied.'),
+        copied + (copied === 1 ? ' நாள் நகலெடுக்கப்பட்டது.' : ' நாட்கள் நகலெடுக்கப்பட்டன.'),
+      )
+    : ''
+  if (!skipped) return count
+  return (
+    count +
+    ' ' +
+    t(
+      skipped + (skipped === 1 ? ' day did not fit' : ' days did not fit') + ' in the 7-day plan.',
+      '7 நாள் திட்டத்தில் ' + skipped + (skipped === 1 ? ' நாளுக்கு இடமில்லை.' : ' நாட்களுக்கு இடமில்லை.'),
+    )
+  )
 }
 export const savedDays = () => local
 export function restoreDays(incoming) {
@@ -64,6 +89,7 @@ export function add(id, replace = null) {
     return t('Close the shared preview to edit your plan.', 'உங்கள் திட்டத்தை மாற்ற பகிர்ந்த காட்சியை மூடவும்.')
   if (days[day].includes(id)) return t('Already on this day', 'இந்த நாளில் ஏற்கெனவே உள்ளது')
   if (Number.isInteger(replace) && days[day][replace]) {
+    edits.set(days[day], { index: replace, id: days[day][replace], replaced: true })
     days[day][replace] = id
     persist()
     return t('Stop replaced', 'இடம் மாற்றப்பட்டது')
@@ -73,9 +99,24 @@ export function add(id, replace = null) {
       'Five stops per day. Select another day in Plan.',
       'ஒரு நாளுக்கு ஐந்து இடங்கள். வேறு நாளைத் தேர்வு செய்யவும்.',
     )
+  edits.delete(days[day])
   days[day].push(id)
   persist()
   return t('Added to day ', 'சேர்க்கப்பட்ட நாள் ') + (day + 1)
+}
+function removeDayPreferences(index, length) {
+  // Keep the existing zero-based storage keys, including gaps between saved days.
+  try {
+    for (let i = index; i < length; i++) {
+      const next = localStorage.getItem('scape:schedule-' + (i + 1))
+      const key = 'scape:schedule-' + i
+      if (next === null) localStorage.removeItem(key)
+      else localStorage.setItem(key, next)
+    }
+    localStorage.removeItem('scape:schedule-' + length)
+  } catch {
+    toast(t('Could not update saved schedule preferences.', 'சேமித்த நேர விருப்பங்களைப் புதுப்பிக்க முடியவில்லை.'))
+  }
 }
 export function change(action, i) {
   if (action === 'day') day = i
@@ -86,11 +127,22 @@ export function change(action, i) {
     days.push([])
   } else if (action === 'less' && days.length > 1 && !days[day].length) {
     days.splice(day, 1)
+    removeDayPreferences(day, days.length)
     day = Math.max(0, day - 1)
-  } else if (action === 'remove') days[day].splice(i, 1)
-  else if (['up', 'down'].includes(action)) {
+  } else if (action === 'remove' && days[day][i]) {
+    edits.set(days[day], { index: i, id: days[day][i], replaced: false })
+    days[day].splice(i, 1)
+  } else if (action === 'undo') {
+    const edit = edits.get(days[day])
+    if (!edit) return
+    days[day].splice(edit.index, edit.replaced ? 1 : 0, edit.id)
+    edits.delete(days[day])
+  } else if (['up', 'down'].includes(action)) {
     const target = i + (action === 'up' ? -1 : 1)
-    if (days[day][target]) days[day].splice(target, 0, ...days[day].splice(i, 1))
+    if (days[day][target]) {
+      edits.delete(days[day])
+      days[day].splice(target, 0, ...days[day].splice(i, 1))
+    }
   }
   persist()
 }
@@ -110,11 +162,18 @@ export function ideas(cards = false) {
 }
 function dayActions(list) {
   if (shared) {
-    if (!list.length) return ''
     const target = availableDay()
+    const count = days.filter((stops) => stops.length).length
     if (target < 0)
-      return `<p class="text">${t('All seven days have stops. Empty a day in your plan before copying.', 'ஏழு நாட்களிலும் இடங்கள் உள்ளன. நகலெடுக்க உங்கள் திட்டத்தில் ஒரு நாளைக் காலி செய்யவும்.')}</p>`
-    return `<button class="primary" data-action="copy-day">${icon('Plus', 18)} ${t('Copy to my plan · Day', 'என் திட்டத்தில் சேர்க்க · நாள்')} ${target + 1}</button>`
+      return `<p class="text">${t('All seven days have stops. Empty a day in your plan before copying.', 'ஏழு நாட்களிலும் இடங்கள் உள்ளன. நகலெடுக்க உங்கள் திட்டத்தில் ஒரு நாளைக் காலி செய்யவும்.')} ${days.length > 1 ? copySummary({ copied: 0, skipped: count }) : ''}</p>`
+    const single = list.length
+      ? `<button class="primary" data-action="copy-day">${icon('Plus', 18)} ${t('Copy to my plan · Day', 'என் திட்டத்தில் சேர்க்க · நாள்')} ${target + 1}</button>`
+      : ''
+    const all =
+      days.length > 1
+        ? `<button class="outline" data-action="copy-all">${t('Copy all days', 'எல்லா நாட்களையும் நகலெடு')}</button>`
+        : ''
+    return single + all
   }
   if (list.length === 5) return ''
   const addStop = `<button class="primary" data-action="pick">${icon('Plus', 18)} ${t('Add a stop', 'இடம் சேர்')}</button>`
@@ -165,16 +224,29 @@ function emptyDay() {
  ${updatesFor('season')}`
 }
 export function schedulePanel(node) {
-  const ids = days[day].slice(),
+  const stops = days[day],
     index = day
   import('./assistant.js')
-    .then(({ setup }) => setup(node, ids, index))
+    .then(({ setup }) => {
+      if (!node.isConnected) return
+      setup(node, stops, index)
+      // Restoring the form can push a newly focused stop or Undo below the fold.
+      const focus = document.activeElement
+      if (focus.matches('.planner .stop button, .planner .plan-notice button'))
+        focus.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+    })
     .catch(() => {
       node.textContent = t('Planner unavailable. Reload when online.', 'இணையம் வந்ததும் மீண்டும் முயலுங்கள்.')
     })
 }
-export function planner() {
+export function planner(copyResult) {
   const list = days[day]
+  const expanded = document.querySelector('#schedule-plan')?.open
+  const edit = edits.get(list)
+  const undo = edit
+    ? `<div class="plan-notice"><span id="undo-description">${name(byId.get(edit.id))} · ${edit.replaced ? t('Replaced', 'மாற்றப்பட்டது') : t('Removed', 'நீக்கப்பட்டது')}</span>
+    <button class="inline" data-action="undo" aria-describedby="undo-description" data-index="${edit.index}">${t('Undo', 'செயல்தவிர்')}</button></div>`
+    : ''
   let total = 0
   const stop = (id, i) => {
     const p = byId.get(id),
@@ -191,12 +263,13 @@ export function planner() {
  <div class="tabs day-tabs">${days.map((stops, i) => `<button data-index="${i}" data-action="day" aria-pressed="${i === day}">${t('Day', 'நாள்')} ${i + 1} <span>${stops.length}/5</span></button>`).join('')}
  ${shared ? `<button data-action="mine">${t('My own plan', 'என் திட்டம்')}</button>` : `${days.length < 7 ? `<button data-action="more">${icon('Plus', 16)}${t('Add day', 'நாள் சேர்')}</button>` : ''}${days.length > 1 && !list.length ? button('less', t('Remove empty day', 'காலி நாளை நீக்கு'), 'Minus') : ''}`}</div>
  <h2 class="sr">${t('Day', 'நாள்')} ${day + 1}</h2>
- <details class="fold" id="schedule-plan"><summary>${t('Time, budget & access', 'நேரம், செலவு, வசதிகள்')}</summary><div></div></details>
+ ${copyResult ? `<p class="plan-notice" role="status" tabindex="-1">${copySummary(copyResult)}</p>` : ''}
+ <details class="fold" id="schedule-plan" ${expanded ? 'open' : ''}><summary>${t('Time, budget & access', 'நேரம், செலவு, வசதிகள்')}</summary><div></div></details>
  ${
    !list.length && !shared
-     ? emptyDay()
+     ? undo + emptyDay()
      : `<div class="plan"><div>
- <div class="row day-actions">${dayActions(list)}${list.length ? `<button class="inline" data-action="print">${t('Print this day', 'அச்சிடு')}</button>` : ''}</div>
+ ${undo}<div class="row day-actions">${dayActions(list)}${list.length ? `<button class="inline" data-action="print">${t('Print this day', 'அச்சிடு')}</button>` : ''}</div>
  ${stops || `<p>${t('No stops on this day', 'இந்த நாளில் இடங்கள் இல்லை')}</p>`}
  ${updatesFor('plan', list)}</div>
  ${
@@ -272,14 +345,24 @@ function budget(travelSeconds, count) {
 function travelTime(route) {
   return route.legs.reduce((sum, leg) => sum + 60 * Math.ceil(leg.seconds / 60), 0)
 }
-async function estimate(list, button) {
-  const route = await itinerary(list, button.dataset.mode).catch(() => null)
+const cycleLimitKm = cycleLimit / 1000
+async function estimate(list, button, directKm) {
+  const mode = button.dataset.mode
+  const result = await estimateItinerary(list, mode).catch(() => ({ route: null }))
+  // With an unmapped stop we can only compare the straight-line distance.
+  if (mode === 'cycle' && !result.route && !result.reason && directKm > cycleLimitKm)
+    result.reason = 'direct-limit'
+  const { route, reason } = result
   if (button.isConnected) {
     const time = button.querySelector('b')
-    time.textContent = route ? duration(travelTime(route)) : t('No estimate', 'தகவல் இல்லை')
+    time.textContent = route
+      ? duration(travelTime(route))
+      : reason === 'cycle-limit' || reason === 'direct-limit'
+        ? t('Over ' + km(cycleLimitKm), km(cycleLimitKm) + ' மேல்')
+        : t('No estimate', 'தகவல் இல்லை')
     time.classList.toggle('unavailable', !route)
   }
-  return route
+  return result
 }
 export async function loadRoad(selected) {
   const box = document.querySelector('#road')
@@ -289,7 +372,8 @@ export async function loadRoad(selected) {
     save('travel', mode)
   }
   const here = mode,
-    list = days[day].slice()
+    list = days[day].slice(),
+    directKm = Number(box.dataset.total)
   box.setAttribute('aria-busy', 'true')
   box.innerHTML = `<small>${t('Tracing streets…', 'வழித்தடம் தேடப்படுகிறது…')}</small>`
   let current
@@ -297,10 +381,10 @@ export async function loadRoad(selected) {
     const active = button.dataset.mode === here
     button.setAttribute('aria-pressed', String(active))
     // Each new plan has fresh buttons. Switching modes reuses the other estimates.
-    if (active) current = estimate(list, button)
-    else if (!selected) void estimate(list, button)
+    if (active) current = estimate(list, button, directKm)
+    else if (!selected) void estimate(list, button, directKm)
   }
-  const route = await current
+  const { route, reason } = await current
   if (!box.isConnected || mode !== here) return
   const url = '&amp;route=' + list.join(',') + (route ? '&amp;mode=' + here : '')
   const action = href(
@@ -311,6 +395,18 @@ export async function loadRoad(selected) {
   )
   const travelSeconds = route && travelTime(route)
   box.dataset.duration = route?.seconds ?? ''
+  const unavailable =
+    reason === 'cycle-limit'
+      ? t(
+          'The mapped cycling route exceeds the ' + km(cycleLimitKm) + ' estimate limit.',
+          'வரைபடத்தில் மிதிவண்டி வழித்தடம் ' + km(cycleLimitKm) + ' கணிப்பு வரம்பை மீறுகிறது.',
+        )
+      : reason === 'direct-limit'
+        ? t(
+            'Cycling estimates cover mapped routes up to ' + km(cycleLimitKm) + '.',
+            'வரைபடத்தில் உள்ள வழித்தடங்களுக்கு ' + km(cycleLimitKm) + ' வரை மட்டுமே மிதிவண்டிப் பயண நேரம் கணிக்கப்படும்.',
+          )
+        : t('Street estimate unavailable.', 'சாலை மதிப்பீடு கிடைக்கவில்லை.')
   box.innerHTML = route
     ? `<div class="row route-total"><h2>${duration(travelSeconds)}</h2><strong>${km(route.metres / 1000)}</strong></div>
  <ol class="road-legs">${route.legs.map((leg, i) => `<li><span>${name(byId.get(list[i + 1]))}</span><b>${leg.seconds ? duration(leg.seconds) : t('Same road point', 'அதே சாலைப் புள்ளி')}</b></li>`).join('')}</ol>
@@ -319,7 +415,7 @@ export async function loadRoad(selected) {
  ${action}
  <p class="route-note">${t('Between mapped road points, up to ', 'வரைபடச் சாலைப் புள்ளிகள் இடையே. இடத்திலிருந்து அதிகபட்சம் ')}${route.offset}${t(' m from a pin. Traffic, turns and entrance access can change the trip. Confirm directions before leaving.', ' மீ வரை விலகலாம். போக்குவரத்து, திருப்பங்கள், நுழைவாயில்களைச் சரிபார்க்கவும்.')}</p>
  <small class="road-credit">${link('./routes/README.txt', 'Geofabrik · 2026-12-28')} ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap · ODbL')}</small>`
-    : `<h2>${km(Number(box.dataset.total))}</h2><p>${t('Street estimate unavailable. This is the straight-line distance between stops.', 'சாலை மதிப்பீடு கிடைக்கவில்லை. இது இடங்களுக்கு இடையிலான நேர்கோட்டுத் தொலைவு.')}</p>${action}`
+    : `<h2>${km(directKm)}</h2><p>${t('This is the straight-line distance between stops.', 'இடங்களுக்கு இடையிலான நேர்கோட்டுத் தொலைவு.')} ${unavailable}</p>${action}`
   if (route)
     box.querySelector('#stop-minutes').addEventListener('change', (event) => {
       const minutes = Number(event.target.value)

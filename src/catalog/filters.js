@@ -6,6 +6,7 @@ import { lines } from './lines.js'
 import { escapeHTML as esc } from '../shared/core.js'
 import { t, lang, name, icon, km, modal, closeButton, $ } from '../shared/ui.js'
 
+const transitAreas = new Set(areas.filter((a) => a.transitOnly).map((a) => a.name))
 const traits = {
   indoor: ['Indoor focus', 'உட்புறம்'],
   outdoor: ['Outdoors', 'வெளிப்புறம்'],
@@ -146,6 +147,12 @@ export function openFilters(filters, metro, matches, apply) {
     }
     const data = new FormData(form)
     draft = { ...cleared, ...Object.fromEntries(data), facets: data.getAll('facets') }
+    if (!metro) {
+      const transport = draft.category === 'transit' || draft.facets.includes('rail')
+      for (const option of form.elements.area.options) {
+        option.hidden = !transport && !option.selected && transitAreas.has(option.value)
+      }
+    }
     const total = matches(draft).length
     submit.disabled = !total
     submit.textContent = !total

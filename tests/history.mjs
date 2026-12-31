@@ -103,6 +103,22 @@ for (const engine of [chromium, webkit, firefox]) {
     const p = await context.newPage()
     p.setDefaultTimeout(11000)
     p.on('pageerror', (e) => evidence.errors.push(e.message))
+    if (engine === chromium) {
+      await p.goto(base + '?view=history')
+      await p.waitForSelector('.year-strip button')
+      const images = new Set()
+      for (const year of await p.locator('.year-strip button').allTextContents()) {
+        await p.getByRole('button', { name: year, exact: true }).click()
+        await p.waitForFunction((y) => document.querySelector('.chapter small')?.textContent === y, year)
+        const src = await p.locator('.chapter img').evaluate(async (img) => {
+          await img.decode()
+          return img.currentSrc
+        })
+        assert.ok(!images.has(src), 'Duplicate chapter image for ' + year)
+        images.add(src)
+      }
+      assert.equal(images.size, 11)
+    }
     await p.goto(historyURL)
     await p.waitForSelector('.time-map.available')
     const slider = p.getByRole('slider', { name: '1914 map coverage' })

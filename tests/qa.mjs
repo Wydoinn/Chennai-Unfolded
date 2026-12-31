@@ -11,6 +11,7 @@ const suites = [
   'history',
   'catalog',
   'features',
+  'planner',
   'refresh',
   'edition',
   'city-film',

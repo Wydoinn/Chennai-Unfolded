@@ -53,9 +53,6 @@
   }
   .browse-tabs {
     gap: clamp(0px, 22.5vw - 83px, var(--space-3));
-    font-size: var(--text-label);
-  }
-  .browse-tabs:lang(ta) {
     font-size: var(--text-caption);
   }
   .browse-bar .outline,
@@ -306,9 +303,6 @@
   max-width: 78ch;
 }
 @media (max-width: 540px) {
-  .field-intro h2 {
-    font-size: var(--text-heading);
-  }
   .mini-cover {
     margin-left: var(--space-3);
   }
@@ -734,8 +728,6 @@
   }
   .saved-tabs button {
     padding: var(--space-2) 0;
-  }
-  .saved-tabs button:lang(ta) {
     font-size: var(--text-caption);
   }
   .saved-page .result-tools .outline {
@@ -751,7 +743,7 @@
   .saved-page .result-tools:lang(ta) {
     gap: var(--space-1);
   }
-  .saved-page .result-tools:lang(ta) :is(small, .inline, .outline) {
+  .saved-page .result-tools :is(small, .inline, .outline) {
     font-size: var(--text-caption);
   }
   .saved-page .result-tools:lang(ta) .outline {

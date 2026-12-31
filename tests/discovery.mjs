@@ -4,6 +4,7 @@ import { chromium, firefox, webkit } from 'playwright'
 import AxeBuilder from '@axe-core/playwright'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { places } from '../src/catalog/content.js'
 import { startServer } from './server.mjs'
 
 const server = process.env.BASE ? null : await startServer()
@@ -41,9 +42,15 @@ try {
       const cards = p.locator('#results .tile')
       assert.equal(await cards.count(), 24)
       const map = await p.getAttribute('.result-tools [data-nav=map]', 'href')
-      assert.equal(new URL(map, base).searchParams.get('pins').split(',').length, 143)
+      const destinations = places.filter((p) => !['metro', 'transit'].includes(p.category))
+      const pins = new URL(map, base).searchParams.get('pins').split(',')
+      assert.deepEqual(
+        pins,
+        destinations.map((p) => p.id),
+      )
+      assert.equal(pins.length, 112)
       await p.click('[data-action=gallery]')
-      assert.match(await p.textContent('#caption'), /1 \/ 143/)
+      assert.match(await p.textContent('#caption'), /1 \/ 112/)
       await p.keyboard.press('Escape')
       const more = p.locator('[data-action=show-more]')
       await more.evaluate((el) => el.scrollIntoView({ block: 'center' }))
@@ -81,7 +88,23 @@ try {
       await p.fill('#filter', '')
       assert.equal(await cards.count(), 24)
       await p.click('[data-action=list]')
-      await loadResults(p, 143)
+      await loadResults(p, destinations.length)
+      await p.fill('#filter', 'Sholinganallur')
+      assert.equal(await p.locator('#results [data-story=sholinganallur-bus]').count(), 0)
+      await p.fill('#filter', 'CMBT')
+      assert.equal(await p.locator('#results [data-story=bus]').count(), 1)
+      await p.fill('#filter', '')
+      await chooseFilter(p, '#category', 'transit')
+      await loadResults(p, 31)
+      const stations = await p
+        .locator('#results .directory .listing')
+        .evaluateAll((nodes) => nodes.map((n) => n.dataset.story))
+      assert.deepEqual(
+        stations,
+        places.filter((p) => p.category === 'transit').map((p) => p.id),
+      )
+      assert.equal(new Set([...pins, ...stations]).size, 143)
+      await p.click('[data-remove-filter=category]')
       await chooseFilter(p, '#category', 'coast')
       await p.click('[data-remove-filter=category]')
       assert.equal(await p.locator('#results .directory .listing').count(), 24)
