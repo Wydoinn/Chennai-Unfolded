@@ -81,7 +81,7 @@ function eventMetadata(row) {
   ${row.end && (row.end !== row.start || row.endTime) ? `<meta itemprop="endDate" content="${iso(row.end, row.endTime)}">` : ''}
   <link itemprop="url" href="${esc(row.url)}">
   <link itemprop="eventStatus" href="https://schema.org/${row.status === 'rescheduled' ? 'EventRescheduled' : 'EventScheduled'}">
-  <span itemprop="location" itemscope itemtype="https://schema.org/Place"><meta itemprop="name" content="${esc(row.venue)}"></span>`
+  <span hidden itemprop="location" itemscope itemtype="https://schema.org/Place"><meta itemprop="name" content="${esc(row.venue)}"></span>`
 }
 function event(row, compact, mode) {
   const structured = mode === 'calendar' && !row.stale && !!row.venue

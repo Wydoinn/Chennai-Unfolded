@@ -176,6 +176,24 @@ try {
   await p.goto(base + '?view=live')
   await p.waitForSelector('.event-row')
   assert.equal(await p.locator('.event-row').count(), 3)
+  const listing = p.locator('.event-row[data-event=dance]')
+  assert.equal(
+    await listing.locator('[itemprop=location] [itemprop=name]').getAttribute('content'),
+    'Kalakshetra',
+  )
+  const aligned = await listing.evaluate((row) => {
+    const date = row.querySelector('.event-time').parentElement
+    const details = row.querySelector('h3').parentElement
+    const actions = row.querySelector('[data-add]').parentElement
+    return (
+      date.offsetLeft === row.offsetLeft &&
+      date.offsetTop === details.offsetTop &&
+      details.offsetTop === actions.offsetTop &&
+      date.offsetLeft < details.offsetLeft &&
+      details.offsetLeft < actions.offsetLeft
+    )
+  })
+  assert.ok(aligned, 'Desktop events should show date, details and venue actions on one row')
   await capture('season', p.locator('#schedule'))
   await audit('season')
   await p.click('#schedule [data-story=dance]')
