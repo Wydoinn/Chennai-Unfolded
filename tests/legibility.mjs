@@ -35,7 +35,7 @@ async function verify(region, select, language, width, label) {
   summary.push({ language, width, label, minimum: Math.min(...Object.values(ratios)), ratios })
 }
 try {
-  for (const width of [320, 390, 768, 1024, 1440]) {
+  for (const width of [320, 390, 736, 768, 1024, 1440]) {
     await p.setViewportSize({ width, height: width === 390 ? 844 : 900 })
     for (const language of ['en', 'ta']) {
       await p.goto(process.env.BASE || 'http://127.0.0.1:4173/')
@@ -52,6 +52,13 @@ try {
       await p.keyboard.press('Escape')
       await p.locator('.journeys').scrollIntoViewIfNeeded()
       await p.locator('.park-town img[src]').evaluate((el) => el.decode())
+      const frame = await p.locator('.park-town').boundingBox()
+      const plan = await p.locator('.plan-finale').boundingBox()
+      assert.ok(frame.height > 0 && frame.y + frame.height <= plan.y + 1, 'The plan link covers the station')
+      if (width <= 760) {
+        const links = await p.locator('.departures').boundingBox()
+        assert.ok(frame.y + frame.height <= links.y + 1, 'The narrow layout covers the clock tower')
+      }
       await verify('.journeys', '.eyebrow, h2, h2 em, .flight span', language, width, 'flights')
     }
   }

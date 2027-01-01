@@ -126,3 +126,19 @@ A separate run of `scripts/profile.mjs` with 150 ms latency, a 500 kB/s download
 The 900 kB budget passes for the foreground page. Counting installation traffic makes a new visitor's total network cost higher than that budget. The offline download protects access to the guide after a disconnection or upgrade. Large build warnings concern deferred scene and map bundles. The mobile tests emulate screen size, touch and density using Chromium on the development computer. A physical mid-range phone, real sensor input and assistive technology testing with a screen reader remain unverified.
 
 The `baseline` and `8` folders under `test-results/coromandel` contain the before and after captures, measurements and playback files. The longer `8/journey-390.webm` and `8/journey-1440.webm` recordings show the complete Home sequence and transitions into the directory, place reader, planner and postcard collection. The passing logs are in `8h`. Keep these local review files separate from releases.
+
+### Follow-up · Park Town framing
+
+The image and depth canvas used the height of both the flyover list and the planning link. At 1440px that hid the bottom 210px of the scene. The panorama and its shading now share the flyover row, with the station anchored at the lower left. Up to 760px the picture occupies its own row above the links. This replaces the conflicting heading offsets that enlarged the image at 701–760px. The source print and depth effect are unchanged. The bilingual legibility test now checks that the planning link clears the artwork and that the narrow layout keeps the text underneath it.
+
+Node 26 check and all 25 QA suites passed. The revised framing passed 30 geometry checks across Chromium, Firefox and WebKit. The lowest flyover text contrast sampled was 6.67 to 1. Before and after screenshots and two motion recordings are in `test-results/clock-tower`.
+
+### Follow-up · One-click theme switching
+
+The header and menu use one button that names the action it will perform. The moon switches to dark and the sun switches to light. Keeping the same button in place preserves keyboard focus and avoids opening a dialog. On narrow screens the wordmark can wrap at the space between words so the switch remains visible with a 44px target in both languages.
+
+Light is the default before first paint, including on devices that prefer dark. An explicit choice persists in `scape:appearance` and synchronizes across tabs. Home's day and night shortcuts also select the matching theme and retain their chapter jumps. Dusk and scrolling leave the preference alone. The header switch leaves the artwork and reading position in place.
+
+Changed `src/appearance.js`, `src/main.js`, `src/shared/navigation.js`, `src/home/home.js`, `src/styles/styles.css` and `src/styles/shell.css`. Updated the appearance, browser, craft and contrast tests to cover direct activation, focus, offline restoration and both themes over the same night scene.
+
+Node 26 check and all 25 QA suites passed. In Chromium at 390px, switching twice preserved the URL and scroll position in all nine views in English and Tamil. The resting header icon contrast measured 11.91 to 1 in light mode and 14.25 to 1 in dark mode. Chromium, Firefox and WebKit passed 12 additional browser and viewport checks down to 320px. Screenshots, recordings and logs are in `test-results/theme`. These checks used emulated viewports. Physical devices and screen readers were not tested.

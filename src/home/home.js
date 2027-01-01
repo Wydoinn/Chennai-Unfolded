@@ -45,9 +45,9 @@ export function home() {
  ${button('motion', t('Pause painting', 'ஓவியத்தை நிறுத்து'), 'Pause', 'motion', 'hidden')}</div>
  <button class="downstage" data-action="morning">${icon('ArrowDown', 18)} ${t('Postcards from Chennai', 'சென்னை அஞ்சலட்டைகள்')}</button>
  <div class="light-dial" role="group" aria-label="${t('Time of day', 'நாளின் நேரம்')}" hidden>
- ${button('sun', t('Day scene', 'பகல் காட்சி'), 'Sun', 'sky', 'aria-pressed="true"')}
+ ${button('sun', t('Day scene and light mode', 'பகல் காட்சி மற்றும் வெளிர் பயன்முறை'), 'Sun', 'sky', 'aria-pressed="true" data-appearance="light"')}
  ${button('dusk', t('Dusk scene', 'மாலைக் காட்சி'), 'Sunset', 'sky', 'aria-pressed="false"')}
- ${button('moon', t('Night scene', 'இரவுக் காட்சி'), 'Moon', 'sky', 'aria-pressed="false"')}
+ ${button('moon', t('Night scene and dark mode', 'இரவுக் காட்சி மற்றும் இருள் பயன்முறை'), 'Moon', 'sky', 'aria-pressed="false" data-appearance="dark"')}
  </div></div>
  </section>
  <div class="waterline" aria-hidden="true"><svg class="daybreak" viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0 0H1440V29Q1350 4 1260 29T1080 29T900 29T720 29T540 29T360 29T180 29T0 29Z"/></svg></div>

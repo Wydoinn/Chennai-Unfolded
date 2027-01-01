@@ -10,8 +10,6 @@
     root.dataset.theme = theme
     root.style.colorScheme = theme
     if (bar) bar.content = theme === 'dark' ? '#0c2426' : '#fcf8ee'
-    const radio = document.querySelector('input[name="appearance"][value="' + theme + '"]')
-    if (radio) radio.checked = true
   }
 
   function restore() {
@@ -25,9 +23,7 @@
   addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) restore()
   })
-  document.addEventListener('change', ({ target }) => {
-    if (target.name === 'appearance') apply(target.value)
-  })
+  document.addEventListener('set-appearance', ({ detail }) => apply(detail))
 
   // Give the cover priority only when the initial route will display it.
   if (!document.currentScript.hasAttribute('data-guide')) return

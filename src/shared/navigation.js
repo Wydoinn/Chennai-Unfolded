@@ -14,6 +14,16 @@ export function titles() {
     saved: t('Saved places', 'சேமித்த இடங்கள்'),
   }
 }
+function appearanceToggle(inMenu = false) {
+  const dark = t('Switch to dark mode', 'இருள் பயன்முறைக்கு மாறு')
+  const light = t('Switch to light mode', 'வெளிர் பயன்முறைக்கு மாறு')
+  const labelClass = inMenu ? '' : 'sr'
+  return `<button class="appearance-toggle${inMenu ? '' : ' bare'}" data-action="appearance">
+    <span class="to-dark" title="${dark}">${icon('Moon')}<span class="${labelClass}">${dark}</span></span>
+    <span class="to-light" title="${light}">${icon('Sun')}<span class="${labelClass}">${light}</span></span>
+  </button>`
+}
+
 export function header(view) {
   const labels = titles()
   const active = view === 'tour' ? 'map' : view === 'walk' ? 'atlas' : view
@@ -34,7 +44,7 @@ export function header(view) {
  <div class="tools">
  ${button('search', t('Search places', 'இடங்களைத் தேடுக'), 'Search', 'bare', 'aria-keyshortcuts="Control+K Meta+K"')}
  ${href('saved', `${icon('Bookmark')}<span class="sr">${labels.saved}</span>`, `bare saved ${saved.size ? 'marked' : ''}`)}
- ${button('appearance', t('Appearance', 'தோற்றம்'), 'Moon', 'bare appearance-toggle', 'aria-haspopup="dialog"')}
+ ${appearanceToggle()}
  <span class="divider"></span>
  <button class="language" data-action="language" lang="${t('ta', 'en')}" aria-label="${t('தமிழ்', 'EN · English')}">${icon('Globe', 17)} <span lang="${t('ta', 'en')}">${t('தமிழ்', 'EN')}</span></button>
  </div>`
@@ -62,17 +72,7 @@ export function moreLinks(view, currentSection) {
         ([key, symbol, label, section]) =>
           `<a class="${section ? 'transport-link' : 'chapter-link'}" data-nav="${key}" href="?view=${key}${section ? '&amp;section=' + section : ''}" ${view === key && (!section || currentSection === section) ? 'aria-current="page"' : ''}>${icon(symbol)}${label}${icon('ArrowUpRight', 22)}</a>`,
       )
-      .join('')}</nav>${appearancePicker()}</div></div>`
-}
-
-export function appearancePicker(standalone = false) {
-  const options = [
-    ['light', t('Light', 'வெளிர்')],
-    ['dark', t('Dark', 'இருள்')],
-  ]
-  return `<fieldset class="appearance"><legend ${standalone ? 'id="modal-title"' : ''}>${t('Appearance', 'தோற்றம்')}</legend>
-    <div>${options.map(([value, label]) => `<label><input class="sr" type="radio" name="appearance" value="${value}" ${document.documentElement.dataset.theme === value ? 'checked' : ''}>${label}</label>`).join('')}</div>
-  </fieldset>`
+      .join('')}</nav>${appearanceToggle(true)}</div></div>`
 }
 
 export function footer() {

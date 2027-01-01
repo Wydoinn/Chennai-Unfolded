@@ -27,7 +27,7 @@ import {
 } from './shared/ui.js'
 import { mountDay } from './home/day.js'
 import { home, updateSoundControl } from './home/home.js'
-import { header, footer, moreLinks, appearancePicker, titles } from './shared/navigation.js'
+import { header, footer, moreLinks, titles } from './shared/navigation.js'
 import './catalog/discover.css'
 import './shared/offline.js'
 import { listing, saved, visited, recent, track, bookmark } from './catalog/cards.js'
@@ -585,10 +585,11 @@ document.addEventListener('click', (event) => {
   if (a === 'retry-updates') void retryUpdates(el)
   if (a === 'compare-order') void compareDay(el)
   if (a === 'travel') void loadRoad(el.dataset.mode)
-  if (a === 'appearance') {
-    el.focus({ preventScroll: true })
-    modal(closeButton() + `<div class="pad">${appearancePicker(true)}</div>`)
-    $('.appearance input:checked').focus({ preventScroll: true })
+  if (a === 'appearance' || el.dataset.appearance) {
+    const theme =
+      el.dataset.appearance || (document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
+    document.dispatchEvent(new CustomEvent('set-appearance', { detail: theme }))
+    return save('appearance', theme)
   }
   if (a === 'menu') {
     el.focus({ preventScroll: true })
@@ -900,7 +901,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 }
 // Import adds to what is already stored; it never removes anything.
 document.addEventListener('change', async ({ target }) => {
-  if (target.name === 'appearance') return save('appearance', target.value)
   if (target.id !== 'import-data' || !target.files[0]) return
   const data = target.files[0].size <= 500000 && readBackup(await target.files[0].text().catch(() => ''))
   if (!data) {

@@ -78,6 +78,7 @@ header .tools {
 }
 @media (max-width: 920px) {
   header .brand {
+    white-space: normal;
     font-size: 18px;
     gap: 7px;
   }
@@ -178,8 +179,13 @@ header .tools {
   font-size: var(--text-label);
   min-height: 44px;
 }
-.menu-index .appearance {
-  max-width: 310px;
+.menu-index .appearance-toggle {
+  margin-top: var(--space-4);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: 550;
 }
 .menu-index :lang(ta):is(h2, .chapter-link) {
   font: 600 clamp(22px, 3.2vh, 42px)/1.45 var(--sans);
@@ -210,9 +216,6 @@ header .tools {
   }
   .menu-index .chapter-link {
     font-size: 28px;
-  }
-  .menu-index .appearance {
-    max-width: none;
   }
   .menu-index .transport-link {
     font-size: 13px;

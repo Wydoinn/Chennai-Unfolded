@@ -214,7 +214,7 @@ async function run(engine) {
     await offline.goto(base)
     await offline.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 20000 })
     await offline.click('.menu')
-    await offline.locator('.appearance label').filter({ hasText: 'Dark' }).click()
+    await offline.locator('.menu-index').getByRole('button', { name: 'Switch to dark mode' }).click()
     await offline.context().setOffline(true)
     await offline.reload()
     await offline.waitForSelector('.hero')

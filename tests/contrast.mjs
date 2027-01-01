@@ -32,6 +32,10 @@ try {
       if (scene !== 'poster') {
         await p.click('[data-action="' + scene + '"]')
         await p.waitForSelector(scene === 'moon' ? '.hero.night' : '.hero.dusk')
+        // The night shortcut also sets dark mode. Sample that same painting in both themes.
+        if (scene === 'moon' && colorScheme === 'light') await p.click('header .appearance-toggle')
+        if ((await p.getAttribute('html', 'data-theme')) !== colorScheme)
+          throw Error('Incorrect theme after selecting scene')
       }
       const hero = p.locator('.hero')
       const info = await hero.evaluate((node) => {

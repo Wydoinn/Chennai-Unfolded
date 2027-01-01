@@ -344,11 +344,20 @@ button.inline:hover {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   background: #062a36;
   color: #fff5df;
   margin-top: 1.6vw;
 }
+/* Size the panorama to the flyovers alone. The planning link gets its own row. */
+.park-town,
+.journeys:before,
 .journeys .wrap {
+  grid-area: 1 / 1;
+}
+.journeys .wrap {
+  width: 100%;
   min-height: min(38.5vw, 650px);
   padding-block: clamp(50px, 5.4vw, 140px);
   display: flex;
@@ -356,8 +365,7 @@ button.inline:hover {
   justify-content: flex-end;
 }
 .park-town {
-  position: absolute;
-  inset: 0;
+  position: relative;
   z-index: -2;
   pointer-events: none;
 }
@@ -368,12 +376,10 @@ button.inline:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: left center;
+  object-position: left bottom;
 }
 .journeys:before {
   content: '';
-  position: absolute;
-  inset: 0;
   background: linear-gradient(90deg, transparent 28%, #052432b8 51%, #041e29ba);
   z-index: -1;
 }
@@ -427,10 +433,10 @@ button.inline:hover {
     width: 52%;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .journeys .wrap {
-    padding-top: 55vw;
-    padding-bottom: 36px;
+    grid-row: 2;
+    padding-block: 4vw 36px;
   }
   .departures {
     width: 100%;
@@ -439,11 +445,11 @@ button.inline:hover {
     margin-block: var(--space-3) var(--space-6);
   }
   .park-town {
-    height: 65vw;
+    aspect-ratio: 5 / 3;
+    width: 100%;
   }
   .journeys:before {
-    background: linear-gradient(0deg, #062a36, transparent 37%);
-    height: 65vw;
+    background: linear-gradient(0deg, var(--midnight), transparent 18%);
   }
   .flight {
     gap: 1em;
@@ -541,11 +547,6 @@ button.inline:hover {
 
 .hero .intro :is(.primary, .play) {
   transition-property: transform;
-}
-@media (max-width: 760px) {
-  .journeys .wrap {
-    padding-top: 59vw;
-  }
 }
 @media (forced-colors: active) {
   .hotspot:before,
