@@ -1,3 +1,4 @@
+import { frameFor, cancelFrame } from '../shared/frames.js'
 import { titles } from './titles.js'
 import frames from './film-photos.json' with { type: 'json' }
 import { byId } from '../catalog/content.js'
@@ -47,7 +48,7 @@ export function showCinema() {
     render
   const pause = () => {
     playing = false
-    cancelAnimationFrame(frame)
+    cancelFrame(frame)
     cue?.(3, false, true)
     play.innerHTML = icon('Play')
     play.title = t('Play', 'தொடங்கு')
@@ -157,7 +158,7 @@ export function showCinema() {
       refresh()
     }
     if (time === 24) pause()
-    else frame = requestAnimationFrame(advance)
+    else frame = frameFor(advance)
   }
   const run = () => {
     if (playing) return
@@ -167,7 +168,7 @@ export function showCinema() {
     play.innerHTML = icon('Pause')
     play.title = t('Pause', 'நிறுத்து')
     play.setAttribute('aria-label', play.title)
-    frame = requestAnimationFrame(advance)
+    frame = frameFor(advance)
   }
   dialog.addEventListener(
     'close',

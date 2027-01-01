@@ -2,6 +2,10 @@
 
 [Chennai Unfolded](../README.md) ships with finished artwork, fonts, scene data and video. A standard installation only needs Node.js and npm. The tools below are for artists and developers changing those assets.
 
+## Artwork drawn in the browser
+
+The [street and bus](../src/home/street.js), lighthouse outline, engraved solar rays, route thread, postcard cancellation and [weather print](../src/live/live.js) are original decorative drawings. They need no media build. The historical images keep their individual captions, dates and source links. The 1914 sheet and its aligned street layer are shared between Home and Time Travel. Keep the comparison labels and artwork disclosures when changing crops or spacing.
+
 ## Where files belong
 
 The project keeps editable files and browser assets separate. [media/](../media/) contains the originals read by offline scripts. [public/](../public/) contains files that are copied into `dist/`. Putting the originals under `public/` would publish the full-resolution masters alongside their optimized copies.

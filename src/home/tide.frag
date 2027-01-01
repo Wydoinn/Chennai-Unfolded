@@ -4,7 +4,7 @@ in vec2 uv;
 out vec4 pixel;
 uniform sampler2D coast, planes, boat, kites;
 uniform vec2 travel;
-uniform float phase, dark, anchor;
+uniform float phase, dark, anchor, rise;
 const vec2 paper = vec2(1816.,866.);
 const vec3 amber = vec3(1.,.69,.29);
 
@@ -99,7 +99,23 @@ void main(){
     p += surf*(vec2((4.+5.*deep)*cos(run)+8.*foam, (1.+3.1*deep)*swell+2.*foam)
       + vec2(1.8,.45)*sin(p.y*.78+p.x*.063-8.*phase));
   }
-  vec3 c = texture(coast,p/paper).rgb;
+  // Lift the printed sun in the sky plane only. Keep the silhouette pinned
+  // to the shore, and carry the same displacement into the evening grade.
+  vec2 sunCenter=vec2(1254.,359.);
+  vec2 lift=vec2(46.,118.)*rise;
+  float solarMask=sky*(1.-smoothstep(228.,315.,distance(p,sunCenter)));
+  vec2 skyPoint=p+lift*solarMask;
+  vec3 c = texture(coast,skyPoint/paper).rgb;
+  c += vec3(-.055,.018,.065)*rise*sky;
+  float radius=length(skyPoint-sunCenter);
+  if(radius>227. && radius<285. && sky>.85) {
+    vec2 axis=skyPoint-sunCenter;
+    float angle=atan(axis.y,axis.x);
+    float ticks=1.-smoothstep(.04,.28,abs(sin(angle*48.)));
+    float edge=mod(floor(angle*48./3.14159+.5),4.)==0. ? 270. : 249.;
+    float ray=ticks*smoothstep(228.,231.,radius)*(1.-smoothstep(edge-2.,edge,radius));
+    c=mix(c,vec3(.77,.29,.12),.8*ray*(1.-dark));
+  }
   if(surf>.001) {
     float glitter = sin(p.y*.78 + 8.*phase + 1.5*sin(p.x*.12))*sin(p.x*.15+p.y*.13-7.*phase);
     float reflection = falloff(vec2((p.x-1110.)*.68,0),114.);
@@ -140,7 +156,7 @@ void main(){
   vec3 evening=c;
   if(afterglow>.001){
     float glow=falloff(point-vec2(1254.,359.),520.);
-    float sun=smoothstep(.29,.56,c.r-c.g)*(1.-smoothstep(220.,235.,distance(point,vec2(1254.,359.))))*sky;
+    float sun=smoothstep(.29,.56,c.r-c.g)*(1.-smoothstep(220.,235.,distance(skyPoint,sunCenter)))*sky;
     vec3 peach=mix(vec3(.81,.41,.43),vec3(1.,.76,.43),smoothstep(.0,.76,uv.y));
     vec3 sunset=mix(c*vec3(1.,.97,.94),c*peach+vec3(.04,.01,.045),smoothstep(.13,.68,uv.x));
     sunset+=sun*vec3(.17,.33,.17)+glow*vec3(.12,.045,.0);
@@ -154,7 +170,7 @@ void main(){
     float luminance = dot(c,vec3(.27,.65,.08));
     vec3 night = mix(vec3(.015,.065,.115),vec3(.36,.65,.68),luminance*luminance);
     night+=vec3(.31,.066,.028)*max(0.,c.r-c.g);
-    float moon = (1.-smoothstep(214.,222.,distance(point,vec2(1254.,359.))))*sky;
+    float moon = (1.-smoothstep(214.,222.,distance(skyPoint,sunCenter)))*sky;
     vec3 air = mix(vec3(.026,.115,.21),vec3(.2,.415,.485),uv.y);
     vec2 street = point / vec2(5.,7.);
     float window = smoothstep(.78,.99,grain(floor(street))) * smoothstep(.43,.94,c.r)
@@ -166,7 +182,7 @@ void main(){
     night=mix(night,amber,clamp(window*1.14,0.,1.));
     float star = grain(floor(point/21.));
     vec2 seed=vec2(fract(star*81.),fract(star*197.));
-    float fleck = smoothstep(570.,780.,point.x)*step(.89,star)*falloff(mod(point,21.)-(seed*16.+2.5),1.7)*(.52+.4*cos(3.*phase+star*82.));
+    float fleck = smoothstep(805.,958.,point.x)*step(.89,star)*falloff(mod(point,21.)-(seed*16.+2.5),1.7)*(.52+.4*cos(3.*phase+star*82.));
     air+=.24*(luminance-.88)+fleck+.31*falloff(point-vec2(1254,359),430.);
     night=mix(night,air,sky);
     night=mix(night,vec3(1.,.84,.59)+.5*(luminance-.6),moon);

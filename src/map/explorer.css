@@ -1147,7 +1147,7 @@ html:has(.explorer.expanded) {
     0 4px 12px #36261944;
 }
 .pin.chosen svg {
-  animation: mark-stop 520ms var(--ease);
+  animation: mark-stop 220ms var(--ease);
 }
 @keyframes mark-stop {
   from {
@@ -1377,5 +1377,87 @@ html:has(.explorer.expanded) {
   }
   .bus-overview .map-status:not(:empty) {
     max-width: 46%;
+  }
+}
+
+/* A single lower sheet leaves the centre and the attribution strip clear. */
+.explorer {
+  --radius-panel: 3px;
+  --radius-md: 2px;
+  --radius-sheet: 3px;
+  --shadow-panel: 0 4px 14px #082e3026;
+  --shadow-control: 0 2px 8px #082e301c;
+}
+.explorer .map-layers [aria-current] {
+  box-shadow: inset 0 -3px #ef673c;
+}
+.explorer .place-sheet {
+  border: 0;
+  border-top: 4px solid var(--rust);
+}
+.explorer .place-sheet .listing img,
+.place-sheet .sheet-actions .primary {
+  border-radius: 2px;
+  box-shadow: none;
+}
+.explorer .place-sheet .listing small {
+  letter-spacing: 0;
+  color: var(--metadata);
+}
+.place-sheet .sheet-actions .save {
+  box-shadow: none;
+  border-radius: 2px;
+}
+@media (min-width: 960px) and (min-height: 710px) {
+  .explorer .place-sheet {
+    width: min(37vw, 510px);
+    min-width: 385px;
+    max-height: calc(var(--map-height) - 170px);
+    overflow: auto;
+  }
+  .explorer .place-sheet .listing {
+    padding: 0;
+    gap: 20px;
+    align-items: stretch;
+  }
+  .explorer .place-sheet #place-actions .listing {
+    padding-right: 50px;
+  }
+  .explorer .place-sheet .listing img {
+    width: 33%;
+    height: auto;
+    min-height: 144px;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .explorer .place-sheet .listing > span {
+    padding-block: 20px;
+  }
+  .explorer .place-sheet .title {
+    font-size: clamp(27px, 2.25vw, 40px);
+    letter-spacing: -0.04em;
+  }
+  .explorer .place-sheet .title:lang(ta) {
+    font-size: clamp(20px, 1.6vw, 28px);
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+  .explorer .sheet-actions {
+    padding: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .explorer .place-sheet .sheet-link {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lite) .place-sheet #place-actions {
+    animation: locate 190ms var(--ease);
+  }
+}
+@keyframes locate {
+  from {
+    transform: translateY(9px);
+    opacity: 0.76;
   }
 }

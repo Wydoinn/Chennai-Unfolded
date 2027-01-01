@@ -4,40 +4,6 @@
   color: var(--rust);
   font-weight: 400;
 }
-@media (min-width: 1101px) {
-  .intro h1 {
-    margin-top: 1.24vw;
-    margin-bottom: 1.86vw;
-  }
-}
-/* Leave space between the film control and the moving kite line. */
-@media (min-width: 761px) and (max-width: 875px) {
-  .intro {
-    left: 4.6%;
-  }
-  .actions {
-    gap: 14px;
-    font-size: var(--text-label);
-  }
-  .actions .primary {
-    padding-inline: 1.05em;
-  }
-}
-.hero .intro {
-  animation: appear 720ms var(--ease);
-}
-.hero .intro em {
-  animation: ink 970ms var(--ease);
-}
-.hero .actions {
-  animation: appear 680ms 130ms backwards var(--ease);
-}
-@keyframes ink {
-  from {
-    translate: 22px 5px;
-    opacity: 0;
-  }
-}
 .hero canvas.developing {
   animation: develop 580ms ease-out;
 }
@@ -577,18 +543,6 @@ button.inline:hover {
   transition-property: transform;
 }
 @media (max-width: 760px) {
-  .hero.dusk {
-    background: linear-gradient(#ffedd0 12%, #ffdaad 46%, #ef9878 64%, #da765c);
-  }
-  .hero.dusk picture {
-    mask-image: linear-gradient(transparent, #000 20%);
-  }
-  .hero.dusk:before {
-    opacity: 0.25;
-  }
-  .hero.dusk .eyebrow {
-    color: #872d19;
-  }
   .journeys .wrap {
     padding-top: 59vw;
   }
@@ -707,23 +661,6 @@ button.inline:hover {
   color: var(--paper);
 }
 
-/* Keep the painting's daylight controls independent of the reading theme. */
-[data-theme='dark'] .hero {
-  --glass: var(--wash);
-  --accent-text: var(--accent);
-  background: var(--paper);
-}
-[data-theme='dark'] .hero .eyebrow {
-  color: var(--metadata);
-}
-[data-theme='dark'] .hero::before {
-  opacity: 1;
-  background: linear-gradient(90deg, #092326fa, #092326e8 30%, transparent 72%);
-}
-[data-theme='dark'] .hero .primary {
-  background: var(--ink);
-  color: var(--on-ink);
-}
 [data-theme='dark'] :is(.mast, .plan-start) img {
   mix-blend-mode: normal;
   border-radius: var(--radius-card);
@@ -732,12 +669,4 @@ button.inline:hover {
   aspect-ratio: 4;
   height: auto;
   object-fit: cover;
-}
-@media (max-width: 760px) {
-  [data-theme='dark'] .hero picture {
-    mask-image: linear-gradient(transparent, #000 27%);
-  }
-  [data-theme='dark'] .hero::before {
-    background: none;
-  }
 }

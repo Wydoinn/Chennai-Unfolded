@@ -83,3 +83,18 @@
     --text-display: clamp(1.5rem, 5.8vw, 1.625rem);
   }
 }
+
+/* The painted sky follows the route through the city independently of interface theme. */
+:root {
+  --coast-ink: #092f32;
+  --coast-cream: #fff3d8;
+  --coast-vermilion: #a33317;
+  --morning: #ffebbd;
+  --noon: #e3eee6;
+  --evening: #f7ac76;
+  --midnight: #062735;
+  --moonlight: #fff2cf;
+  --folio: clamp(3rem, 6.5vw, 8.25rem);
+  --reading: 62ch;
+  --turn: 220ms;
+}

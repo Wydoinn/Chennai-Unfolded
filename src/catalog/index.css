@@ -1,0 +1,296 @@
+/* A photographic index. The large openings alternate sides across spreads. */
+.page.discover .atlas-head {
+  padding-block: clamp(14px, 1.8vw, 52px);
+  margin: 0;
+  display: block;
+}
+.page.discover .atlas-head h1 {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(48px, 8vw, 158px);
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+}
+.atlas-head h1:after {
+  content: '';
+  display: inline-block;
+  height: 0.13em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dc5023;
+  margin-left: 0.06em;
+}
+html:lang(ta) .page.discover .atlas-head h1 {
+  font-size: clamp(30px, 5.4vw, 104px);
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.discover .filters label,
+.discover .filters .outline {
+  border-radius: 2px;
+  min-height: 52px;
+}
+.discover .filters label {
+  border: 0;
+  border-bottom: 1.5px solid;
+  padding: 0;
+}
+.discover .filters input {
+  font-size: clamp(16px, 1.6vw, 26px);
+  font-weight: 400;
+}
+.discover .browse-tabs a {
+  font-size: clamp(15px, 1.2vw, 22px);
+}
+.discover .browse-tabs a[aria-current]:after {
+  background: var(--rust);
+}
+.discover .filters .outline {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+.discover .filters .outline:hover {
+  background: var(--ink-hover);
+}
+[data-view='atlas'] .discover #results > .grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4.4vw 2.5vw;
+}
+[data-view='atlas'] #results > .grid > .card {
+  grid-column: span 4;
+  align-self: start;
+}
+[data-view='atlas'] #results > .grid > .card:is(:nth-child(10n + 1), :nth-child(10n + 7)) {
+  grid-column: span 7;
+}
+[data-view='atlas'] #results > .grid > .card:is(:nth-child(10n + 2), :nth-child(10n + 6)) {
+  grid-column: span 5;
+}
+[data-view='atlas'] #results .frame {
+  border-radius: 0;
+  aspect-ratio: auto;
+  height: clamp(190px, 21vw, 465px);
+}
+[data-view='atlas']
+  #results
+  .card:is(:nth-child(10n + 1), :nth-child(10n + 2), :nth-child(10n + 6), :nth-child(10n + 7))
+  .frame {
+  height: clamp(250px, 30vw, 700px);
+}
+[data-view='atlas'] #results .title {
+  font-size: clamp(24px, 2.35vw, 54px);
+  line-height: 1.1;
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+}
+[data-view='atlas'] #results .card:is(:nth-child(10n + 1), :nth-child(10n + 7)) .title {
+  font-size: clamp(30px, 3.6vw, 72px);
+}
+html:lang(ta) [data-view='atlas'] .discover #results .card .title {
+  font-size: clamp(21px, 1.85vw, 40px);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+.discover .desc small {
+  letter-spacing: 0;
+  font-weight: 550;
+  font-size: var(--text-label);
+}
+.discover .teaser {
+  max-width: 62ch;
+  font-size: var(--text-body);
+}
+.discover .card:hover {
+  transform: none;
+}
+.discover .save {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.discover .frame img {
+  transition: transform 0.6s var(--ease);
+}
+.discover .card:focus-within .frame img {
+  transform: scale(1.035);
+}
+.discover .result-tools {
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  .page.discover .atlas-head h1 {
+    font-size: clamp(36px, 10vw, 64px);
+  }
+  .discover .browse-tabs a {
+    font-size: 14px;
+  }
+  .discover .filters label,
+  .discover .filters .outline {
+    min-height: 44px;
+  }
+  .discover .filters input {
+    font-size: 16px;
+  }
+  [data-view='atlas'] .discover #results > .grid {
+    display: block;
+  }
+  [data-view='atlas'] #results .card {
+    margin-bottom: 32px;
+  }
+  [data-view='atlas'] #results .card:nth-child(n) .frame {
+    height: clamp(190px, 62vw, 410px);
+  }
+  [data-view='atlas'] #results .card:nth-child(n) .title {
+    font-size: clamp(26px, 7.5vw, 44px);
+  }
+  .discover .teaser {
+    font-size: var(--text-label);
+  }
+  .discover .desc {
+    padding-top: 12px;
+  }
+  .discover .desc small {
+    font-size: var(--text-caption);
+  }
+}
+@media (max-width: 400px) {
+  .discover .browse-tabs a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  html[lang] .page.discover .atlas-head h1 {
+    font-size: 34px;
+  }
+}
+
+/* Personal postcards have a printed border and a cancellation in the margin. */
+.saved-page .tabs button,
+.saved-page :is(.primary, .outline) {
+  border-radius: 2px;
+  box-shadow: none;
+}
+.saved-page #results .empty {
+  grid-template-columns: 1fr 1.1fr;
+  justify-items: start;
+  gap: 22px 7vw;
+  text-align: left;
+  padding: 3vw 2vw 5vw;
+  margin: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.saved-page .empty > span {
+  align-self: end;
+  font: clamp(28px, 3vw, 58px)/1.19 var(--display);
+  letter-spacing: -0.035em;
+}
+.saved-page .empty > span:lang(ta) {
+  font: 500 clamp(20px, 2.1vw, 44px)/1.55 var(--sans);
+  letter-spacing: 0;
+}
+.saved-page .empty .primary {
+  align-self: start;
+}
+.empty-postcard {
+  grid-row: 1/3;
+  transform: rotate(-3deg);
+  border: 10px solid var(--paper);
+  box-shadow:
+    0 4px 19px #18342b24,
+    0 0 0 1px var(--line);
+  background: #fbf4e7;
+  object-fit: contain;
+  height: auto;
+}
+.saved-page #results > .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(28px, 3.3vw, 77px);
+  padding: 20px 1vw 40px;
+}
+.saved-page .card {
+  padding: clamp(11px, 1.1vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 7px 15px #132f3217;
+  transform: rotate(-1.25deg);
+  transition: transform 210ms var(--ease);
+}
+.saved-page .card:nth-child(3n + 2) {
+  transform: rotate(1.5deg);
+  margin-top: 3vw;
+}
+.saved-page .card:nth-child(3n) {
+  transform: rotate(-0.5deg);
+}
+.saved-page .card:is(:hover, :focus-within) {
+  transform: rotate(0);
+}
+.saved-page .card .frame {
+  aspect-ratio: 1.57;
+  border-radius: 0;
+}
+.saved-page .card .frame img {
+  transition-duration: 210ms;
+}
+.saved-page .card .save {
+  top: 20px;
+  right: 20px;
+  border-radius: 0;
+  outline: 1px dashed var(--ink);
+  outline-offset: -4px;
+}
+.saved-page .card .save:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.saved-page .card .title {
+  font-size: clamp(25px, 2.3vw, 52px);
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+.saved-page .card .title:lang(ta) {
+  font-size: clamp(19px, 1.65vw, 32px);
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+.saved-page .card .desc {
+  padding-top: 14px;
+}
+.saved-page .desc small {
+  color: var(--metadata);
+}
+.saved-page .card .desc:after {
+  content: '';
+  display: block;
+  width: 74px;
+  height: 16px;
+  margin: 20px 0 0 auto;
+  background: var(--metadata);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='16'%3E%3Cpath d='M0 3 Q10 0 20 3 T40 3T60 3T80 3M0 8 Q10 5 20 8T40 8T60 8T80 8M0 13Q10 10 20 13T40 13T60 13T80 13' stroke='black' fill='none'/%3E%3C/svg%3E");
+}
+@media (max-width: 1000px) {
+  .saved-page #results > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .saved-page #results > .grid,
+  .saved-page #results .empty {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .saved-page #results .empty {
+    gap: 16px;
+    padding-bottom: 34px;
+  }
+  .saved-page .empty-postcard {
+    width: 91%;
+    justify-self: center;
+    margin-bottom: 12px;
+  }
+  .saved-page .card:nth-child(3n + 2) {
+    margin: 0;
+  }
+}

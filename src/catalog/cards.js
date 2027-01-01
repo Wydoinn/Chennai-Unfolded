@@ -1,7 +1,7 @@
 import { linesAt } from './lines.js'
 import { imageLabel } from './image-labels.js'
 import { ids, escapeHTML as esc } from '../shared/core.js'
-import { get, t, button, lang, area, category, pic, name, icon, link } from '../shared/ui.js'
+import { get, t, button, lang, area, category, lite, pic, name, icon, link } from '../shared/ui.js'
 
 export const saved = new Set(ids(get('saved', [])))
 export const visited = new Set(ids(get('visited', [])))
@@ -31,7 +31,7 @@ export function card(p, preview = false) {
     : ''
   const meta = p.line ? t(...p.line) : area(p) + ' · ' + category(p)
   return `<article class="card"><button class="tile" data-story="${p.id}">
-  <span class="frame">${pic(p, false, false, !preview)}${imageLabel(p.photo) ? `<span class="illustrated">${artwork(p)}</span>` : ''}</span>
+  <span class="frame">${pic(p, false, false, !preview, preview && !lite())}${imageLabel(p.photo) ? `<span class="illustrated">${artwork(p)}</span>` : ''}</span>
   <span class="desc"><small>${dots}${meta}</small><span class="title">${name(p)}</span>
   ${preview ? `<span class="teaser">${esc(p[lang].short || p[lang].story)}</span>` : ''}</span></button>${bookmark(p)}</article>`
 }

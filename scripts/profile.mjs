@@ -102,6 +102,17 @@ try {
     })
     await page.addInitScript(() => {
       window.profile = { draws: [], cls: 0 }
+      // OffscreenCanvas submits outside the page's WebGL prototype.
+      // Its worker acknowledges each submitted frame exactly once.
+      window.Worker = class extends Worker {
+        constructor(url, options) {
+          super(url, options)
+          if (String(url).includes('tide-worker-'))
+            this.addEventListener('message', ({ data }) => {
+              if (data === 'drawn') window.profile.draws.push(performance.now())
+            })
+        }
+      }
       for (const type of ['largest-contentful-paint', 'layout-shift'])
         new PerformanceObserver((list) => {
           for (const e of list.getEntries()) {
@@ -140,6 +151,10 @@ try {
     }
     await page.click('[data-action=moon]')
     await page.waitForTimeout(2000)
+    // The dial now takes the reader to the final spread. Measure the
+    // relit canvas itself at the same position as the daytime sample.
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await page.waitForSelector('.hero.night canvas.visible')
     await measure(page, view + 'Night')
     if (!mobile) {
       await page.click('.cinema')
@@ -196,7 +211,38 @@ try {
         requests,
       }
     })
-    report.loads.push({ view, animated, ...load })
+    const scroll = await page.evaluate(async () => {
+      const tasks = []
+      const observer = new PerformanceObserver((list) => {
+        for (const { startTime, duration } of list.getEntries()) tasks.push({ startTime, duration })
+      })
+      observer.observe({ type: 'longtask' })
+      const times = []
+      const distance = document.documentElement.scrollHeight - innerHeight
+      await new Promise((resolve) => {
+        function advance(t) {
+          times.push(t)
+          const fraction = (t - times[0]) / 8500
+          scrollTo(0, distance * fraction)
+          if (fraction < 1) requestAnimationFrame(advance)
+          else resolve()
+        }
+        requestAnimationFrame(advance)
+      })
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      observer.disconnect()
+      const gaps = times
+        .slice(1)
+        .map((t, i) => t - times[i])
+        .sort((a, b) => a - b)
+      return {
+        fps: (1000 * gaps.length) / (times.at(-1) - times[0]),
+        p95ms: gaps[Math.floor(gaps.length * 0.95)],
+        tasks,
+      }
+    })
+    console.log(view, 'scroll', scroll)
+    report.loads.push({ view, animated, ...load, scroll })
     console.log(view, animated, load)
     await page.close()
   }

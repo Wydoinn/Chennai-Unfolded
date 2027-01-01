@@ -105,6 +105,7 @@ try {
   )
   await p.waitForSelector('[data-live=forecast] .live-value')
   await p.waitForSelector('[data-live=air] .live-value')
+  assert.equal(await p.locator('.weather-plate svg').count(), 1)
   await p.screenshot({ path: 'test-results/live.jpg', quality: 87 })
   assert.match(await p.innerText('[data-live=forecast]'), /28°C/)
   assert.match(await p.innerText('[data-live=air]'), /45 US AQI/)
@@ -118,6 +119,18 @@ try {
   assert.match(await p.innerText('.sun-times'), /Peak rain chance 65%/)
   pass('Weather, indoor alternatives and air panels render timestamped model responses')
   const fallback = await b.newPage({ serviceWorkers: 'block', viewport: { width: 375, height: 812 } })
+  // OffscreenCanvas has its own prototype in the worker realm. Apply the
+  // same no-WebGL fixture there and exercise the whole fallback chain.
+  await fallback.route('**/tide-worker-*.js', async (route) => {
+    const script = await route.fetch()
+    const noGL = `{
+      const get = OffscreenCanvas.prototype.getContext
+      OffscreenCanvas.prototype.getContext = function (type, ...opts) {
+        return type.startsWith('webgl') ? null : get.call(this, type, ...opts)
+      }
+    }`
+    await route.fulfill({ contentType: 'text/javascript', body: noGL + (await script.text()) })
+  })
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...opts) {

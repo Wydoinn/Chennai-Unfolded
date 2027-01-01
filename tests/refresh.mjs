@@ -29,7 +29,7 @@ try {
   await p.waitForSelector('.road-legs')
   assert.equal(await p.locator('.stop').count(), 2)
   assert.equal(await p.locator('.day-tabs span').first().textContent(), '2/5')
-  await p.click('nav [data-nav=home]')
+  await p.click('header .brand[data-nav=home]')
   await p.waitForFunction(() => window.surfContext.state === 'running')
   await p.click('[data-action=sound]')
   await p.waitForFunction(() => window.surfContext.state === 'suspended')

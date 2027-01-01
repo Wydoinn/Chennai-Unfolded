@@ -1,0 +1,128 @@
+# Chennai Unfolded · One day on the Coromandel
+
+## Audit
+
+The checkout was clean on main. There was no AGENTS.md. Read README, ARCHITECTURE, ARTWORK and REVIEW before changing the guide. Preserve the guide's data, attributions, language and storage contracts, including every existing query parameter. Keep the six postcards and the four routes, even though the brief names four neighbourhoods.
+
+The first review covered 18 states at 390 × 844 and 1440 × 900 in both languages. It included all nine views, a place, a populated collection, a shared day, transit directories, a district and a trail. Chromium recordings at both sizes show the energy disappearing when the coast scrolls out. Four uniformly sized postcards, a lighthouse selector and a second equal grid each start over. Small corner prints and repeated italic titles obscure the difference between finding a place, building a plan and reading current conditions. The map and photo credits need the space more than decoration does.
+
+### Assets and decisions
+
+- Keep the local Marina illustration, clean plate and inverse-depth master. The derived coast, planes, transparent boat and kite textures drive tide.frag. Keep the accessible poster and opt-in filmed coast on renderer failure. Keep synthetic surf, mute persistence and the existing audio gesture gate.
+- Use the illustrated postcards for street-level movement. The Burma Bazaar, postcard and vignette masters stay in media/illustrations. The market, station, train and shore strips can occupy a whole spread. Name historical sources separately from illustration.
+- Use the existing 192 × 72 Park Town relief and panorama, the aligned 1914 sheet and street vectors, the four sourced lights with separate High Court stories, and the Central then-and-now photographs. Preserve each credit and download path.
+- Leave the Three.js landmark film, fallback clips, gallery and flyover engine on demand. Static modes need every destination with no dependency on GPU support.
+- Keep Source Serif 4 for the large, upright headline, Inter for controls and Noto Sans Tamil for full Tamil words. Give Tamil a taller line box, no tracking and its own wrap points. Keep a minimum 12px label and 44px navigation targets.
+
+## Wireframes and movement
+
+| Spread | Wide composition | Narrow composition | Motion and fallback |
+| --- | --- | --- | --- |
+| Shore | Masthead over open sky · offset two-line title opposite the red sun · horizon controls | Title and actions above a close crop of the lighthouse and boat | Tide and light respond to travel. Still plate retains labels and links |
+| Street | Long illustrated frontage, deep background, walk names at street level | First walk and a glimpse of the next, swipe and arrow controls | Foreground moves faster. Keyboard and native horizontal scroll remain independent |
+| Noon | The 1914 print and aligned street layer share a frame beside district captions | Stack the comparison and controls | Direct comparison remains operable with keys |
+| Four lights | Vertical years and rising beacon across from documentary image | Shorter scale with all four dates in reach | Active story follows ascent with direct selection |
+| Park Town and flyovers | Moonlit city, departures and a single planning action | City over flight list | Depth settles at rest. Fly only on request |
+| Directory and story | Photo-led index expands into full-width plate and reading column | Search first, stacked story with resident actions | Match the selected image across the change when supported |
+| Map and history | Map to the edges, low selection sheet. Pinned strip above historical spread | Keep controls clear of bottom bar | Quick travel, direct year dragging and dissolving plates |
+| Planning, conditions, keepsakes | Route drawn through stops, weather horizon, paper prints | Tool first, compact art beside or under it | Short reordering and feedback. Weather decoration requires a current model estimate |
+
+The ink, vermilion and cream in tokens.css come from the existing coast. The morning paper warms before pale sea green at noon, apricot at sunset and deep blue at night. Scene light is independent of the reader's light or dark preference. Use native scrolling and an event-driven frame queue. No loading gate, extra animation library or new runtime dependency.
+
+## Evidence
+
+All evidence directories below are under the ignored test-results/coromandel directory. Node 26.15.0. Each full check covers ESLint, deterministic tests, asset hashes, the Vite build and production smoke. QA includes all 25 browser suites. For repeated local reviews QA_JOBS enables up to four isolated suite processes with a common failure result. The default remains serial. No assertions or browser engines were removed.
+
+The cold page probe uses Chromium with service workers blocked, default connection, 2.5 seconds to settle and an 8.5 second linear scroll. Bytes are navigation and resource transferSize. This excludes the separate offline installation, which intentionally caches routes, maps, fonts and photos. FPS counts animation callbacks and is not a hardware display measurement. Lighthouse 13.9.1 (Apache-2.0, 94 MB local tool tree in .cache, zero shipped bytes) uses the production Node server and mobile simulation. The measurements are lab samples. A physical mid-range phone and independent screen reader review remain outside this environment.
+
+| Run | Initial kB at 390 / 1440 | Scroll fps at 390 / 1440 | Tasks over 50 ms | Mobile Lighthouse performance / LCP / CLS |
+| --- | --- | --- | --- | --- |
+| Baseline | 777 / 1147 | 60.0 / 58.4 | 0 / 0 | 65 / 2.33 s / 0 |
+| Final | 570 / 761 | 59.9 / 59.7 | 0 / 0 | 95 / 2.16 s / 0.00015 |
+
+The first Lighthouse run overlapped browser QA and showed high startup blocking in the tide and entry bundles. Treat the score comparison as directional. Final measurements ran in isolation.
+
+### Audit and phase 1
+
+Baseline check passed 83 tests, 628 asset hashes and the HTTP test. The original serial QA stopped at craft.mjs on the paused dusk screenshot. The baseline, a focused retry and the first phase exposed an intermittent capture problem. A diagnostic pair (1/pre.png and 1/post.png) showed that the old locator captured the title at the viewport origin instead of the oversized canvas starting at x = −281. Four antialiased text pixels varied. A separate retry during a rebuild lost the local map chunk. A fresh server passed that test.
+
+Added this log and src/styles/tokens.css, optional concurrency in tests/qa.mjs and corrected the canvas target in tests/craft.mjs. The comparison still requires exact bytes and now asserts the visible canvas dimensions. An isolated copy attempt lacked .env.example, so the actual check ran from the checkout and passed. First QA passed 24 suites, with only the dusk capture failing. The phase 1 stills and recordings confirm the new tokens alone do not change composition (777 / 1147 kB). Ink contrasts against cream, morning, noon and evening are 13.02, 12.20, 12.05 and 7.59 to one. Moonlight against midnight is 13.97. Use ink instead of vermilion for small type over apricot (vermilion measures 3.65).
+
+The corrected capture still differed on the first retry. Five direct capture pairs and the next complete craft run passed (1/craft-3.log). Keep monitoring the exact-pixel assertion.
+
+### Phase 2 · Dawn
+
+Changed src/appearance.js, main.js, home/home.js, print.js, tide.js, tide.frag, styles/atlas.css and edition.css. Added home/day.js and shared/frames.js. The larger staggered title, wave motif and the sun's halo take their proportions from the print. The controls now sit under the water, freeing the boat on small screens. The shader offsets the sky plane with scroll. The wave moves independently as a transition into the next chapter. Prefer the 61 kB poster before the large animated desktop coast and keep the original poster in static mode.
+
+The 2a film showed tight letter spacing, the film action on distant rooftops and a broken Tamil place name. Reopened tracking, lifted the actions and set the second Tamil word independently. The 2 and 2b captures show two clean lines and an unobstructed boat. The initial 760px contrast probe also exposed a title too close to the sticky header and insufficient dusk location contrast. Shortened the tablet artwork and darkened the dusk label. Measured 607 / 803 kB. A 320px low-power pass in both languages found zero overflow and no animated canvases.
+
+Check passed. QA passed 23 suites and caught stars behind Tamil glyphs in both moon tests (2.21 at 920px). Moved the stars to the right of the type. Rebuilt with check and reran both moon suites successfully. Their minimum title contrast at 920px is now above 9.
+
+### Phase 3 · A day across Chennai
+
+Changed home/day.js, home.js, lights.js, postcards.js, tide.js, rooftops.js, main.js, history/time-map.js, cinema/cinema.js and both map renderers. Added home/street.js and journey.css and history/sheet.js. The same frame queue now drives application-owned rendering in all scenes. Kept Park Town at the end because the existing print contains a crescent moon and illuminated train windows. At noon the street drawing leads to the actual aligned maps. The etched block and passing bus are original decorative vectors. The four lights rise with vertical travel on tall wide screens. On short screens, in Tamil layouts with more text and on phones, dates remain directly selectable without trapping a long caption in a pinned viewport.
+
+The 3a recording revealed a long blank stretch under the sticky light. Replaced parent padding with a real track inside the sticky containing block. A 390px jump landed 190px short when the map arrived. Extracting the shared sheet markup now reserves the real height while fetching the 1914 image and vector data only near the viewport. A direct probe reached the header edge at 60px on mobile and 81px on desktop. Every year was selected in sequence. Initial measurement before extracting the shell was 610 / 806 kB. No physical tilt sensor tested, the cover uses pointer depth.
+
+Check passed. First QA passed 23 suites. Restored the 1977 phone preview and returned the tests/edition.mjs and tests/craft.mjs cameras to the relit artwork after the new jump, retaining all existing pixel assertions. A follow-up axe check found the shorter map labels omitted the visible number. Restored the number in both languages. Check, browser, edition and history then passed (3b).
+
+### Phase 4 · Navigation
+
+Changed shared/navigation.js, main.js, styles/styles.css and tests/refresh.mjs. Added styles/shell.css. The wordmark is the Home link, including for the sound navigation test. The four quick destinations mirror the phone bar and the full-screen menu includes eight chapters plus three transport directories. Use a native dialog with Escape, focus return, a large George Town illustration and the Chennai clock. A short rule and a 220 ms page turn preserve orientation without an intro sequence.
+
+In 4review and 4, checked 11 menu links, focused first item, Escape return and no overflow at 320, 390, 920, 921, 980, 1080 and 1440 in both languages. Removed the initial italic font request. Transfer was 562 / 759 kB. The first video showed a brief empty page during a route import. Keep the outgoing view inert for up to 320 ms before showing the existing loading status, cancelling on navigation.
+
+Check and all 25 QA suites passed. A follow-up check and the 4/turns recordings show navigation through the menu, directory, place and tools after retaining the outgoing sheet.
+
+### Phase 5 · The photographic index
+
+Changed catalog/discover.js, catalog/story.js, shared/ui.js and main.js. Added catalog/index.css and story.css. Give the most prominent plates seven columns in a twelve-column spread. Collapse to a single column without changing the order of search results. Pair the chosen image with the full-width story in a View Transition. Keep native dialog behaviour, an immediate fallback, a visitor details jump and sticky actions. Short landscape screens release the sticky actions to protect reading space. Give the narrative a small scroll-linked movement where supported.
+
+Checked 5review at 320, 390 and 1440 in English and Tamil and both 5/turns videos. The initial narrow titles had different computed sizes so both now use 34px there. Reduced-motion checks found zero horizontal overflow on the index and on a shared place URL. Check and all 25 QA suites passed, including decoding all 194 gallery pairs, alternate images on network failure and the catalogue of bilingual stories.
+
+### Phase 6 · Map and Time Travel
+
+Changed map/explorer.css, map/map.js, map/local-map.js, history/history.js, main.js and tests/history.mjs. Added history/history.css. Protect the pin and attribution by keeping the place sheet on the lower left on wide screens and in its own bottom row on phones. Enlarge the photo, keep the collapse control, set ordinary map flights to at most 260 ms and use the longer shots only inside the guided flyover. The historic scale pins inside the eras section, leaving space for the map and captions afterwards. The strip moves under a finger on narrow screens. Wide screens use direct scrubbing over the dates. Decode each new plate beneath the old plate, then dissolve it. Leave the archival comparison and its controls mounted across selections.
+
+Reviewed both 6/eras recordings and 390 and 1440 screenshots in both languages. The desktop drag landed on 2015 and the phone drag on 1977. A separate 320px touch test in English and Tamil reached 1955 with a 60px header, 60px timeline offset, 320px document width and the comparison still set to 100%. Added a drag, selected date and URL assertion alongside all eleven existing image checks. Initial home transfer was 563 / 760 kB.
+
+Check and all 25 QA suites passed.
+
+### Phase 7 · Personal guide
+
+Changed planner/plan.js and plan.css, live/live.js and live.css, catalog/discover.js and index.css, main.js, tests/browser.mjs and features.mjs. The route thread joins numbered stops in itinerary order. The drawn line is schematic, with distance and travel modes still labelled separately. Before moving a stop, measure by place ID and translate the reordered rows from their previous positions for 230 ms. Leave shared previews and printing intact. Use the original train strip beside the empty plan. Saved, Visited and Recent use individual postal borders and vector cancellation lines, even after list mode in Discover.
+
+Live uses the existing validated Open-Meteo model only. The sky's warmth comes from temperature, stroke opacity from humidity and solar position from the estimate's local time and sunrise/sunset pair. Do not infer current precipitation from daily probability. A stale estimate keeps its timestamp and loses the sky. Missing data shows the service status and retry option. The two weather assertions cover both a controlled fixture and a missing service. No new data source.
+
+Reviewed 7 screenshots, both guide videos and the controlled weather fixture. Measured 564 / 760 kB initial Home transfer. The plan changed to Central, Fort, Marina in each recording. 320px low-power checks found no overflow in either language for the planner, shared plan, Live or Saved. A tight crop on the drawn boat in the weather test was flagged for the final pass.
+
+Check and all 25 QA suites passed. Sixteen additional axe scans in dark Tamil at 320px and light English at 1440px found no violations. Contrast sampling on Home and Time Travel needs manual follow-up where backgrounds are partially covered.
+
+### Phase 8 · Performance, accessibility and polish
+
+Changed home/day.js, print.js, tide.js, main.js, catalog/cards.js, shared/ui.js, live/live.css, tests/edition.mjs, tests/features.mjs, scripts/profile.mjs and scripts/walkthrough.mjs. Added home/plates.js, offscreen.js and tide-worker.js. Updated the README, architecture, artwork and review guides. Directory plates now choose responsive renditions. Low-power previews retain smaller assets. The Live illustration uses the full boat framing. Static mode also fixes the bus at a single position.
+
+The first isolated pass (8a) scored 65, with LCP of 2.91 s and total blocking time of 1,655 ms. The two largest tasks belonged to the tide bundle. Move context setup, compilation and texture uploads to a dedicated worker on compact screens with OffscreenCanvas. The worker adds about 5 kB transferred on supported phones. It has no animation clock. The shared queue sends the newest frame and drops superseded positions. The worker terminates with the view. Keep the original canvas on desktop and for unsupported or failed worker initialization. The first worker pass (8b) reached 92 but still took 3.05 s to paint the largest element. Giving the decoded poster two frames before the low-priority textures brought LCP to 2.44 s (8c). Repeated isolated mobile simulations (8d, 8e, 8f) scored 96, 96 and 95. Each scored 100 for automated accessibility. LCP ranged from 2,435 to 2,436 ms, CLS was 0.00015, and blocking time ranged from 133 to 138 ms.
+
+The first phase 8 check passed. QA passed 22 suites and exposed two testing assumptions and one installation regression. Removing the MapLibre bundle and worker from offline installation saved about 373 kB but broke the first visit to a map in a tab opened before an upgrade. Restored full installation. The offline renderer and foreground lazy imports remain unchanged. Tested real WebGL context loss on the transferred surface and again on the direct canvas. Both recovered via the video fallback. A Chromium flag blocked WebGL only on the main thread, so the existing no-WebGL fixture now covers the worker's OffscreenCanvas prototype too. Kept the checks for no unsolicited clip transfer, playback, pause and all three film clips.
+
+The final review includes 72 bilingual viewport images, the full scroll and transition videos, and 36 route checks at 320px with low power and reduced motion enabled. None overflowed the document. The worker, direct renderer and forced worker startup failure all released the worker on navigation. Manual review and paired screenshots sampled text over the nine Home areas in English and Tamil, including image and pseudo-element backgrounds. The lowest sampled ratio was 4.90 to 1 in the archive heading. The historical comparison has its own label and divider checks. These samples supplement the axe and keyboard checks. They do not establish an independent WCAG certification.
+
+## Final report
+
+All eight phases are complete in the working tree. No new application dependency, third-party artwork, external data provider or generated photograph was introduced. All checks used Node 26.15.0. No commit or deployment was made.
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | Passed lint, 83 deterministic tests, 628 asset checksums, Vite production build and HTTP smoke test |
+| `QA_JOBS=4 npm run qa` | All 25 suites passed, including the strengthened context-loss, unavailable-service and drag checks |
+| Mobile Lighthouse | 95 performance, 100 automated accessibility, LCP 2.16 s, CLS 0.00015, total blocking time 219 ms |
+| 390 × 844 and 1440 × 900 | 570,020 and 761,025 foreground bytes. The first-install probe recorded 355 service worker requests and 12,800,275 bytes including response headers |
+| Scroll | 59.9 and 59.7 fps, 95th percentile frame gaps of 16.7 and 16.8 ms, zero observed tasks over 50 ms during the 8.5 second scroll |
+| Layout | 18 states per language and size. Zero document overflow in 72 normal captures and 36 additional 320px low-power checks |
+
+A separate run of `scripts/profile.mjs` with 150 ms latency, a 500 kB/s download cap and the HTTP cache disabled produced 59.9 fps at both sizes, again without scroll long tasks. The mobile poster painted in 956 ms and the moving artwork appeared in 2,272 ms under this network-only profile. The shader conserves power at rest with 30 draws per second. The desktop pointer sample reached 57.5 WebGL submissions and 59.0 compositor presentations per second. These measurements use different timing and CPU settings from Lighthouse.
+
+The 900 kB budget passes for the foreground page. Counting installation traffic makes a new visitor's total network cost higher than that budget. The offline download protects access to the guide after a disconnection or upgrade. Large build warnings concern deferred scene and map bundles. The mobile tests emulate screen size, touch and density using Chromium on the development computer. A physical mid-range phone, real sensor input and assistive technology testing with a screen reader remain unverified.
+
+The `baseline` and `8` folders under `test-results/coromandel` contain the before and after captures, measurements and playback files. The longer `8/journey-390.webm` and `8/journey-1440.webm` recordings show the complete Home sequence and transitions into the directory, place reader, planner and postcard collection. The passing logs are in `8h`. Keep these local review files separate from releases.

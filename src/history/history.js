@@ -1,3 +1,4 @@
+import './history.css'
 import { byId, chapters, sources } from '../catalog/content.js'
 import { credit } from '../catalog/cards.js'
 import { t, icon, reduced, link, pic, name, href } from '../shared/ui.js'
@@ -21,10 +22,17 @@ function chapterImage(year, p) {
   return `<figure>${pic(p, true, true)}<figcaption>${name(p)} · ${p.photo.date?.slice(0, 4) || t('Undated', 'தேதி இல்லை')} · ${credit(p)}</figcaption></figure>`
 }
 
-export function historyView(index) {
+function story(index) {
   const [year, id, source, title, story] = chapters[index],
     p = byId.get(id)
-  return `<section class="wrap page"><div class="section-line mast"><h1>${t('Madras <em>to Chennai</em>', 'மதராசிலிருந்து சென்னை வரை')}</h1><img alt="" src="./images/art/prints/central.webp"></div>
+  return `${chapterImage(year, p)}
+ <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${href('atlas', t('Related trail', 'தொடர்புடைய பயணம்'), 'inline', '&amp;collection=' + (['icf', 'royapuram', 'rail'].includes(source) ? 'railway' : source === 'avm' ? 'cinema' : source === 'acl' ? 'books' : source === 'light' ? 'maritime' : 'architecture'))}${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div>`
+}
+
+export function historyView(index) {
+  return `<section class="wrap page archive">
+  <h1>${t('Madras to Chennai', 'மதராசிலிருந்து சென்னை வரை')}</h1>
+  <div class="eras">
  <div class="timeline" role="group" aria-label="${t('Timeline', 'காலவரிசை')}">
  <button class="round" data-earlier aria-label="${t('Earlier years', 'முந்தைய ஆண்டுகள்')}">${icon('ChevronLeft', 18)}</button>
  <div class="years"><div class="year-strip">${chapters
@@ -34,8 +42,7 @@ export function historyView(index) {
    .join('')}</div></div>
  <button class="round" data-later aria-label="${t('Later years', 'பிந்தைய ஆண்டுகள்')}">${icon('ChevronRight', 18)}</button>
  </div>
- <article class="chapter">${chapterImage(year, p)}
- <div><small>${year}</small><h2>${t(...title)}</h2><p>${t(...story)}</p><div class="row"><button data-story="${id}" class="primary">${name(p)} ${icon('ArrowUpRight')}</button>${href('atlas', t('Related trail', 'தொடர்புடைய பயணம்'), 'inline', '&amp;collection=' + (['icf', 'royapuram', 'rail'].includes(source) ? 'railway' : source === 'avm' ? 'cinema' : source === 'acl' ? 'books' : source === 'light' ? 'maritime' : 'architecture'))}${link(sources[source], t('Source', 'ஆதாரம்'))}</div></div></article><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
+ <article class="chapter" aria-live="polite" aria-atomic="true">${story(index)}</article></div><section class="time-map"><p role="status">${t('Preparing the 1914 map…', '1914 வரைபடம் தயாராகிறது…')}</p></section>${comparison()}</section>`
 }
 
 export function mountTimeline(signal) {
@@ -43,7 +50,7 @@ export function mountTimeline(signal) {
   const earlier = document.querySelector('[data-earlier]')
   const later = document.querySelector('[data-later]')
   const years = [...strip.querySelectorAll('button')]
-  const active = strip.querySelector('[aria-pressed=true]')
+  let active = strip.querySelector('[aria-pressed=true]')
   function update() {
     earlier.disabled = strip.scrollLeft < 1
     later.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
@@ -66,6 +73,85 @@ export function mountTimeline(signal) {
     if (!Number.isInteger(target)) return
     event.preventDefault()
     years[target]?.focus()
+  }
+  const chapter = document.querySelector('.chapter')
+  function select(button) {
+    if (button === active) return
+    const index = Number(button.dataset.year)
+    const url = new URL(location.href)
+    url.searchParams.set('year', index)
+    history.pushState(null, '', url)
+    active.setAttribute('aria-pressed', 'false')
+    active = button
+    active.setAttribute('aria-pressed', 'true')
+    active.focus({ preventScroll: true })
+    reveal(active)
+
+    // Keep the comparison and its current divider in the document. Only the
+    // article changes. The old plate stays visible until the new one decodes.
+    const previous = chapter.querySelector('img')?.currentSrc
+    chapter.innerHTML = story(index)
+    if (!reduced() && chapter.animate) {
+      const next = chapter.querySelector('img')
+      chapter.lastElementChild.animate([{ opacity: 0.35 }, { opacity: 1 }], 300)
+      if (previous && next) {
+        const plate = document.createElement('span')
+        plate.className = 'old-plate'
+        plate.style.backgroundImage = `url("${previous}")`
+        next.after(plate)
+        const dissolve = () => {
+          if (signal.aborted || !plate.isConnected) return
+          const fade = plate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 430, easing: 'ease-out' })
+          fade.onfinish = () => plate.remove()
+        }
+        next.decode().then(dissolve, dissolve)
+      }
+    }
+    if (chapter.getBoundingClientRect().top < strip.getBoundingClientRect().bottom - 12)
+      strip.closest('.eras').scrollIntoView({ block: 'start' })
+  }
+  let drag,
+    ignoreClick = false
+  strip.onpointerdown = (event) => {
+    if (!event.isPrimary || event.button !== 0) return
+    ignoreClick = false
+    drag = { x: event.clientX, start: strip.scrollLeft, id: event.pointerId }
+  }
+  strip.onpointermove = (event) => {
+    if (drag?.id !== event.pointerId) return
+    const dx = event.clientX - drag.x
+    if (!drag.moved && Math.abs(dx) < 6) return
+    if (!drag.moved) {
+      strip.setPointerCapture(event.pointerId)
+      strip.classList.add('scrubbing')
+      drag.moved = true
+    }
+    // A short strip acts as a ruler. On a phone the ruler moves under the finger.
+    const scrolls = strip.scrollWidth > strip.clientWidth + 1
+    if (scrolls) strip.scrollLeft = drag.start - dx
+    const x = (scrolls ? drag.x : event.clientX) - strip.getBoundingClientRect().left + strip.scrollLeft
+    const index = Math.max(0, Math.min(years.length - 1, Math.floor(x / years[0].offsetWidth)))
+    drag.target?.classList.remove('preview-year')
+    drag.target = years[index]
+    drag.target.classList.add('preview-year')
+  }
+  function endDrag(event) {
+    // Touch browsers implicitly capture on the individual year first.
+    if (event.type === 'lostpointercapture' && event.target !== strip) return
+    if (drag?.id !== event.pointerId) return
+    const target = drag.target
+    drag = null
+    strip.classList.remove('scrubbing')
+    if (!target) return
+    target.classList.remove('preview-year')
+    ignoreClick = true
+    if (event.type === 'pointerup') select(target)
+  }
+  strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = endDrag
+  strip.onclick = (event) => {
+    if (ignoreClick && event.detail) return
+    const button = event.target.closest('[data-year]')
+    if (button) select(button)
   }
   const resize = new ResizeObserver(() => reveal(strip.querySelector('button:focus') || active))
   resize.observe(strip)

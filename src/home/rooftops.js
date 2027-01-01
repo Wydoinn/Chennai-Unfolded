@@ -1,3 +1,4 @@
+import { frameFor, cancelFrame } from '../shared/frames.js'
 // Render the closing print only in response to motion. The depth grid is in
 // painter's coordinates, independent of the portrait/landscape crop.
 const vertex = `#version 300 es
@@ -64,7 +65,7 @@ export async function rooftops(art, signal) {
   signal.addEventListener(
     'abort',
     () => {
-      cancelAnimationFrame(frame)
+      cancelFrame(frame)
       watch.disconnect()
       gl.deleteTexture(texture)
       gl.deleteBuffer(depth)
@@ -125,7 +126,7 @@ export async function rooftops(art, signal) {
     if (Math.abs(x - ax) + Math.abs(y - ay) > 0.003) request()
   }
   function request() {
-    if (!frame && visible && !gl.isContextLost()) frame = requestAnimationFrame(paint)
+    if (!frame && visible && !gl.isContextLost()) frame = frameFor(paint)
   }
   function scroll() {
     if (!visible) return
@@ -153,6 +154,7 @@ export async function rooftops(art, signal) {
   host.addEventListener(
     'focusin',
     (e) => {
+      if (!e.target.href) return
       ax = Number(new URL(e.target.href).searchParams.get('trip')) / 1.5 - 1
       request()
     },

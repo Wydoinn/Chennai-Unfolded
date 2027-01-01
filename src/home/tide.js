@@ -1,5 +1,8 @@
+import { frameFor, cancelFrame } from '../shared/frames.js'
 import { t, icon, get, save } from '../shared/ui.js'
 import { createPrint } from './print.js'
+import { loadPlates } from './plates.js'
+import { paintOffscreen } from './offscreen.js'
 
 // The poster is always present. Animation can fail, be paused, or be retired on
 // navigation without affecting the links or the first paint.
@@ -27,7 +30,8 @@ export async function mountTide(host, signal) {
     starting = false,
     boatX = 655,
     scroll = 0
-  const view = document.createElement('canvas')
+  let view = document.createElement('canvas')
+  let offscreen
   view.setAttribute('aria-hidden', 'true')
   const opts = { signal }
   const ready = () => {
@@ -42,10 +46,10 @@ export async function mountTide(host, signal) {
   function paint(now) {
     frame = 0
     if (!active() || !draw) return
-    if (!paused) frame = requestAnimationFrame(paint)
+    if (!paused) frame = frameFor(paint)
     const elapsed = last ? Math.min(100, now - last) : 0
     // Spend the extra frames on following the pointer and changing light.
-    const moving = Math.abs(ax - x) + Math.abs(ay - y) > 0.4 || Math.abs(light - goal) > 0.012
+    const moving = dirty || Math.abs(ax - x) + Math.abs(ay - y) > 0.4 || Math.abs(light - goal) > 0.012
     if (!dirty && last && elapsed < (moving ? 15 : 32)) return
     last = now
     if (!paused) {
@@ -58,7 +62,10 @@ export async function mountTide(host, signal) {
     host.classList.toggle('night', light >= 0.74)
     host.classList.toggle('dusk', light > 0.24 && light < 0.74)
     dirty = false
-    draw(time, x, y - scroll, light, boatX)
+    draw(time, x, y - scroll, light, boatX, scroll / 4)
+    if (!offscreen) reveal()
+  }
+  function reveal() {
     if (!view.classList.contains('visible')) {
       view.classList.add('visible')
       if (!paused) {
@@ -71,7 +78,7 @@ export async function mountTide(host, signal) {
   }
   function update() {
     ready()
-    cancelAnimationFrame(frame)
+    cancelFrame(frame)
     frame = 0
     last = 0
     dirty = true
@@ -88,22 +95,30 @@ export async function mountTide(host, signal) {
           }
         })
       else video.pause()
-    } else if (active() && draw) frame = requestAnimationFrame(paint)
+    } else if (active() && draw) frame = frameFor(paint)
   }
   function fit() {
     const ratio = art.clientWidth / host.clientWidth
     boatX = ratio > 1.1 ? 1816 - (1816 / ratio) * 0.46 : 655
     const scale = Math.min(devicePixelRatio, 1.55, 1920 / art.clientWidth)
-    view.width = Math.round(art.clientWidth * scale)
-    view.height = Math.round(art.clientHeight * scale)
+    const width = Math.round(art.clientWidth * scale)
+    const height = Math.round(art.clientHeight * scale)
+    if (offscreen) {
+      offscreen.size(width, height)
+      update()
+      return
+    }
+    if (view.width === width && view.height === height) return
+    view.width = width
+    view.height = height
     update()
   }
   function film(contextLost) {
     if (signal.aborted || video) return
     draw = null
+    offscreen?.stop()
     resize?.disconnect()
     view.remove()
-    dial.hidden = true
     host.classList.remove('night', 'dusk')
     // On machines without WebGL, keep the poster until the visitor opts into
     // the larger download. Continue an active scene if its context was lost.
@@ -137,8 +152,25 @@ export async function mountTide(host, signal) {
     if (starting) return
     starting = true
     try {
-      view.addEventListener('webglcontextlost', film, opts)
-      draw = await createPrint(view, innerWidth <= 760, signal, art.querySelector('img'))
+      const compact = innerWidth <= 760
+      const layers = await loadPlates(compact, signal, art.querySelector('img'))
+      // Keep one frame clock. Move the expensive context setup and texture
+      // uploads off the UI thread on compact layouts where supported.
+      if (compact && view.transferControlToOffscreen && window.createImageBitmap && window.Worker) {
+        try {
+          offscreen = await paintOffscreen(view, layers, signal, reveal, () => film(true))
+          draw = offscreen.draw
+        } catch {
+          signal.throwIfAborted()
+          // A transferred element cannot be reused by the direct renderer.
+          view = document.createElement('canvas')
+          view.setAttribute('aria-hidden', 'true')
+        }
+      }
+      if (!draw) {
+        view.addEventListener('webglcontextlost', film, opts)
+        draw = createPrint(view, layers, signal)
+      }
       if (video || signal.aborted) return
       art.append(view)
       dial.hidden = false
@@ -204,7 +236,10 @@ export async function mountTide(host, signal) {
   window.addEventListener(
     'scroll',
     () => {
-      if (visible && !paused) scroll = 4 * Math.min(1, scrollY / host.clientHeight)
+      if (visible && !paused) {
+        scroll = 4 * Math.min(1, scrollY / host.clientHeight)
+        dirty = true
+      }
     },
     { passive: true, signal },
   )
@@ -221,7 +256,7 @@ export async function mountTide(host, signal) {
   signal.addEventListener(
     'abort',
     () => {
-      cancelAnimationFrame(frame)
+      cancelFrame(frame)
       overlays.disconnect()
       watch.disconnect()
       resize?.disconnect()
@@ -237,6 +272,6 @@ export async function mountTide(host, signal) {
   else {
     // A still can be relit without starting the animation.
     ready()
-    dial.hidden = !('WebGL2RenderingContext' in window)
+    dial.hidden = false
   }
 }

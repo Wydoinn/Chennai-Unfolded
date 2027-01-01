@@ -41,6 +41,10 @@ for (const engine of [chromium, webkit, firefox]) {
       await p.waitForTimeout(1500)
       await capture(p, 'night')
       await audit(p, 'night')
+      // The sky dial also travels to the flight list. Return to the painting
+      // before testing its pixels, with the original night grade still active.
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      await p.waitForSelector('.hero.night canvas.visible')
       await click(p, 'motion')
       await p.waitForTimeout(200)
       const paused = await canvas.screenshot()
@@ -155,8 +159,34 @@ for (const engine of [chromium, webkit, firefox]) {
     await p.waitForSelector('.motion')
     assert.equal(await p.locator('.hero canvas,.hero video').count(), 0)
     if (engine === chromium) {
+      // Retain a reference to the real transferred surface in the test
+      // worker. Both renderers must recover from actual WebGL context loss.
+      await p.route('**/tide-worker-*.js', async (route) => {
+        const script = await route.fetch()
+        const observe =
+          "self.addEventListener('message', e => { self.testCanvas = e.data.surface }, {once:true});"
+        await route.fulfill({ contentType: 'text/javascript', body: observe + (await script.text()) })
+      })
       await p.emulateMedia({ reducedMotion: 'no-preference' })
-      await p.waitForSelector('.hero canvas')
+      await p.waitForSelector('.hero canvas.visible')
+      const worker = p.workers().find((w) => w.url().includes('tide-worker-'))
+      assert.ok(worker)
+      await worker.evaluate(() =>
+        self.testCanvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(),
+      )
+      async function checkFallback() {
+        await p.waitForSelector('.hero video.visible')
+        await p.waitForFunction(() => document.querySelector('.hero video').currentTime > 0.15)
+        await click(p, 'motion')
+        assert.ok(await p.locator('.hero video').evaluate((v) => v.paused))
+      }
+      await checkFallback()
+      await p.addInitScript(() => {
+        HTMLCanvasElement.prototype.transferControlToOffscreen = undefined
+      })
+      await p.reload()
+      await click(p, 'motion')
+      await p.waitForSelector('.hero canvas.visible')
       await p.evaluate(() =>
         document
           .querySelector('.hero canvas')
@@ -164,10 +194,7 @@ for (const engine of [chromium, webkit, firefox]) {
           .getExtension('WEBGL_lose_context')
           .loseContext(),
       )
-      await p.waitForSelector('.hero video.visible')
-      await p.waitForFunction(() => document.querySelector('.hero video').currentTime > 0.15)
-      await click(p, 'motion')
-      assert.ok(await p.locator('.hero video').evaluate((v) => v.paused))
+      await checkFallback()
       await p.evaluate(() => localStorage.setItem('scape:lite', 'true'))
       await p.reload()
       await p.waitForSelector('.hero')

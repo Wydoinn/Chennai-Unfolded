@@ -1,0 +1,202 @@
+/* Keep the native dialog for Escape, focus return and gallery nesting. */
+#modal:has(.story-layout) {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  scroll-padding-top: 76px;
+  animation: none;
+}
+#modal:has(.story-layout) > .close {
+  top: max(14px, env(safe-area-inset-top));
+  box-shadow: 0 1px 8px #092f3244;
+}
+#modal .story-image {
+  height: clamp(280px, 53svh, 850px);
+  border-radius: 0;
+}
+#modal .story-image svg {
+  background: var(--midnight);
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+  border-radius: 50%;
+  right: var(--edge);
+  filter: none;
+}
+.story-layout {
+  max-width: 1580px;
+  padding: clamp(24px, 3.3vw, 72px) var(--edge) 10vh;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(325px, 30%);
+  gap: 0 6vw;
+  align-items: start;
+}
+.story-deck {
+  grid-column: 1;
+}
+.story-deck small {
+  color: var(--metadata);
+  letter-spacing: 0;
+  font-size: var(--text-label);
+  overflow-wrap: anywhere;
+}
+.story-deck h2 {
+  font-size: clamp(46px, 5.8vw, 108px);
+  line-height: 1.02;
+  letter-spacing: -0.06em;
+  margin: 0.15em 0 0.25em;
+}
+.story-deck h2:lang(ta) {
+  font-size: clamp(27px, 3.4vw, 75px);
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.story-aside {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: sticky;
+  top: 76px;
+  background: var(--paper);
+  z-index: 2;
+  border-top: 2px solid;
+  padding-top: 18px;
+}
+.story-aside .place-actions > * {
+  border-radius: 3px;
+  box-shadow: none;
+}
+.story-aside .fact-jump {
+  font-size: var(--text-label);
+  justify-content: space-between;
+  min-height: 44px;
+  width: 100%;
+}
+.story-aside .place-tools {
+  padding-block: 5px;
+}
+.story-layout .place-detail {
+  grid-column: 1;
+  padding: 0;
+}
+.story-layout .place-detail > .narrative {
+  font: clamp(23px, 2.1vw, 42px)/1.42 var(--display);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 1.5em;
+  max-width: 52ch;
+}
+.story-layout .place-detail > .narrative:lang(ta) {
+  font: clamp(18px, 1.45vw, 30px)/1.8 var(--sans);
+  letter-spacing: 0;
+}
+.story-layout .place-detail > h3 {
+  margin-top: 2rem;
+}
+.story-layout .place-detail > .place-links {
+  margin-bottom: 1rem;
+}
+.story-layout .visit-facts {
+  margin: 0;
+  line-height: 1.65;
+}
+.story-layout .place-sources {
+  margin: 28px 0;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.story-layout #visit-note {
+  scroll-margin-block: 160px 50px;
+}
+.story-layout .place-detail :is(a, button, summary) {
+  scroll-margin-top: 120px;
+}
+#modal:has(.story-layout) .place-detail summary {
+  padding-block: 12px;
+}
+@media (max-width: 860px), (max-height: 480px) {
+  #modal .story-image {
+    height: clamp(220px, 40svh, 460px);
+  }
+  .story-layout {
+    display: block;
+    padding-top: 22px;
+  }
+  .story-deck h2 {
+    font-size: clamp(38px, 9vw, 66px);
+    margin-bottom: 18px;
+  }
+  .story-aside {
+    top: -1px;
+    padding: 10px 0 0;
+    margin: 0 0 18px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .story-aside .place-actions {
+    padding-right: 54px;
+  }
+  .story-aside .fact-jump {
+    min-height: 36px;
+  }
+  .story-aside .place-actions > * {
+    font-size: var(--text-label);
+    padding-inline: 5px;
+  }
+  .story-aside .place-tools button {
+    flex-direction: row;
+    font-size: var(--text-caption);
+  }
+  .story-aside .place-tools {
+    padding: 0;
+  }
+}
+@media (max-width: 380px) {
+  .story-aside .place-actions > * {
+    font-size: var(--text-caption);
+  }
+  .story-aside .place-tools svg {
+    width: 15px;
+  }
+}
+@media (max-height: 480px) {
+  .story-aside {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not(.lite) .story-layout .narrative {
+      animation: read-story linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+@keyframes read-story {
+  from {
+    transform: translateY(28px);
+    opacity: 0.76;
+  }
+}
+::view-transition-group(selected-place) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease);
+  overflow: clip;
+}
+::view-transition-image-pair(selected-place) {
+  isolation: auto;
+}
+::view-transition-old(selected-place),
+::view-transition-new(selected-place) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+::view-transition-group(root) {
+  animation-duration: 180ms;
+}

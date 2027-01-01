@@ -1,0 +1,228 @@
+/* The reading surface stays still while the page changes. */
+header .brand {
+  letter-spacing: -0.05em;
+  font-size: clamp(18px, 1.7vw, 30px);
+}
+header .brand img {
+  width: 36px;
+}
+header .turn-rule {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--rust);
+  transform-origin: left;
+  pointer-events: none;
+}
+header:has(+ [data-view='home']) {
+  background: var(--coast-cream);
+  color: var(--coast-ink);
+}
+[data-theme='dark'] header:has(+ [data-view='home']) {
+  background: var(--paper);
+  color: var(--ink);
+}
+header .menu svg {
+  display: block;
+}
+header .menu {
+  display: inline-flex;
+}
+header .tools {
+  gap: 0;
+}
+@media (min-width: 921px) {
+  header .routes {
+    order: 2;
+    gap: 1.6vw;
+  }
+  header .routes a,
+  header .routes a[aria-current] {
+    padding: 0 4px;
+    background: none;
+  }
+  header .routes a[aria-current]::after {
+    left: 4px;
+    right: 4px;
+    width: auto;
+    bottom: 2px;
+  }
+  header .routes a:not([aria-current])::after {
+    bottom: 2px;
+  }
+  header .tools {
+    margin-left: auto;
+    margin-right: 2vw;
+  }
+  header .menu {
+    border-left: 1px solid var(--line);
+    min-height: 44px;
+    padding-left: 1.7vw;
+    font-size: var(--text-label);
+    flex-direction: row-reverse;
+  }
+  header .menu svg {
+    transition: transform var(--turn);
+  }
+  header .menu:hover svg {
+    transform: rotate(180deg);
+  }
+}
+@media (max-width: 1080px) and (min-width: 921px) {
+  header .routes {
+    gap: 1.1vw;
+  }
+  header .tools {
+    margin-right: 1vw;
+  }
+}
+@media (max-width: 920px) {
+  header .brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+  header .routes {
+    box-shadow: none;
+  }
+  header .routes [aria-current]::before {
+    height: 2px;
+    width: 55%;
+  }
+}
+@media (max-width: 385px) {
+  header .brand img {
+    width: 28px;
+  }
+}
+#modal:has(.more-panel) {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  padding: 0;
+  background: var(--paper);
+  animation: open-index var(--turn) var(--ease);
+}
+@keyframes open-index {
+  from {
+    transform: translateY(-18px);
+    opacity: 0;
+  }
+}
+.more-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  min-height: 100%;
+}
+.menu-index {
+  padding: clamp(32px, 4.5vw, 88px) var(--edge);
+}
+.menu-index h2 {
+  font: var(--text-title) var(--display);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4vh;
+  letter-spacing: -0.04em;
+}
+.menu-index h2 img {
+  width: 38px;
+}
+.menu-cover {
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+.menu-cover p {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 18px 32px;
+  background: var(--midnight);
+  color: var(--moonlight);
+  font-size: var(--text-label);
+}
+.menu-cover img {
+  object-position: 50% center;
+  animation: unfold 580ms var(--ease);
+}
+@keyframes unfold {
+  from {
+    transform: scale(1.04);
+  }
+}
+.more-links .chapter-link {
+  font: clamp(28px, 4.8vh, 72px)/1.08 var(--display);
+  letter-spacing: -0.045em;
+  gap: 1em;
+  padding-block: 0.15em;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.more-links .chapter-link svg:first-child {
+  display: none;
+}
+.more-links a {
+  justify-content: start;
+  transition:
+    color 180ms,
+    transform var(--turn) var(--ease);
+}
+.more-links .chapter-link:hover {
+  transform: translateX(6px);
+}
+.more-links .transport-link {
+  font-size: var(--text-label);
+  min-height: 44px;
+}
+.menu-index .appearance {
+  max-width: 310px;
+}
+.menu-index :lang(ta):is(h2, .chapter-link) {
+  font: 600 clamp(22px, 3.2vh, 42px)/1.45 var(--sans);
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .more-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-cover {
+    position: relative;
+    height: 22svh;
+    min-height: 128px;
+  }
+  .menu-cover img {
+    object-position: 50% 64%;
+  }
+  .menu-cover p {
+    padding: 8px 15px;
+    font-size: var(--text-caption);
+  }
+  .menu-index {
+    padding-block: 22px calc(32px + env(safe-area-inset-bottom));
+  }
+  .menu-index h2 {
+    margin-bottom: 18px;
+  }
+  .menu-index .chapter-link {
+    font-size: 28px;
+  }
+  .menu-index .appearance {
+    max-width: none;
+  }
+  .menu-index .transport-link {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .menu-index :lang(ta):is(h2, .chapter-link) {
+    font-size: 18px;
+  }
+}
+main[data-view] {
+  overflow-x: clip;
+}

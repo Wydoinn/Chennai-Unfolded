@@ -51,10 +51,22 @@ try {
   assert.ok(await active('.menu'))
   await click('dusk')
   await p.waitForSelector('.hero.dusk canvas.visible')
+  await p.locator('.hero').evaluate((el) => el.scrollIntoView({ block: 'start' }))
   const canvas = p.locator('.hero canvas')
-  const still = await canvas.screenshot()
+  // The phone canvas extends left of the viewport. Chromium can capture the
+  // title at (0,0) for a negative locator clip. Compare all visible water
+  // pixels, including the moving boat, with the same exact-byte assertion.
+  const bounds = await canvas.boundingBox()
+  const clip = {
+    x: Math.max(0, bounds.x),
+    y: Math.max(0, bounds.y),
+    width: Math.min(390, bounds.x + bounds.width) - Math.max(0, bounds.x),
+    height: Math.min(844, bounds.y + bounds.height) - Math.max(0, bounds.y),
+  }
+  assert.ok(clip.width >= 389 && clip.height > 200)
+  const still = await p.screenshot({ clip })
   await p.waitForTimeout(240)
-  assert.ok(still.equals(await canvas.screenshot()))
+  assert.ok(still.equals(await p.screenshot({ clip })))
   await check('dusk')
   await snap('dusk')
   await click('moon')

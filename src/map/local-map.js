@@ -1,3 +1,4 @@
+import { frameFor, cancelFrame } from '../shared/frames.js'
 import { placeMarkers, positionLabel } from './place-markers.js'
 import { busMarkers, busOrder } from './bus-markers.js'
 import outlineUrl from './city-outline.json?url'
@@ -99,7 +100,7 @@ export async function localMap({
   }
   function zoomTo(p) {
     interrupt()
-    cancelAnimationFrame(frame)
+    cancelFrame(frame)
     mode = 'free'
     const [x, y] = point(p)
     const { left, right, top, bottom } = mapFrame(canvas)
@@ -163,7 +164,7 @@ export async function localMap({
     const w = canvas.clientWidth,
       h = canvas.clientHeight
     if (!w || !h) return
-    cancelAnimationFrame(frame)
+    cancelFrame(frame)
     if (mode === 'free') return paint(camera)
     const [cx, cy] = point(active)
     focus.setAttribute('cx', cx)
@@ -191,7 +192,7 @@ export async function localMap({
     // Pull out in proportion to the flight distance so long jumps stay legible.
     const travel = Math.hypot(target.x - from.x, target.y - from.y)
     const span = Math.min(w, h)
-    const duration = tour ? 1450 : 620
+    const duration = tour ? 1450 : 260
     function move(now) {
       const time = Math.min(1, Math.max(0, (now - start) / duration))
       if (time === 1 || document.hidden || reduced()) return paint(target)
@@ -201,13 +202,13 @@ export async function localMap({
         { x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k, scale: 1 / depth },
         true,
       )
-      frame = requestAnimationFrame(move)
+      frame = frameFor(move)
     }
-    frame = requestAnimationFrame(move)
+    frame = frameFor(move)
   }
   // Keep the same geographic point under the mouse or the pinch midpoint.
   function transform(from, anchor, to, factor) {
-    cancelAnimationFrame(frame)
+    cancelFrame(frame)
     mode = 'free'
     const box = svg.getBoundingClientRect()
     const cx = box.left + box.width / 2,
@@ -294,7 +295,7 @@ export async function localMap({
     () => {
       clearTimeout(settle)
       observer.disconnect()
-      cancelAnimationFrame(frame)
+      cancelFrame(frame)
     },
     { once: true },
   )

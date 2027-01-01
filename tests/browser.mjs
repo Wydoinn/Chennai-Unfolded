@@ -207,6 +207,7 @@ async function run(engine) {
         [...document.querySelectorAll('[data-live]')].filter((n) => n.textContent.includes('unavailable'))
           .length === 2,
     )
+    assert.equal(await p.locator('.weather-plate svg').count(), 0)
     await audit(p, 'live-failure')
     record('chromium', 'WebGL, theme, measurement, fullscreen, failed tile and weather requests')
     const offline = await pageFor(b, 390, 844, { serviceWorkers: 'allow' })

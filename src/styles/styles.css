@@ -13,7 +13,7 @@ figure {
 }
 body {
   color: var(--ink);
-  background: radial-gradient(circle at 92% 8%, rgb(176 64 32 / 3%), transparent 22rem), var(--paper);
+  background: var(--paper);
   font: 400 var(--text-body)/1.55 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -54,7 +54,7 @@ button {
   transition:
     color 0.22s,
     background 0.25s,
-    transform 0.35s var(--ease),
+    transform var(--turn) var(--ease),
     border-color 0.2s;
   -webkit-tap-highlight-color: transparent;
 }
@@ -124,8 +124,7 @@ header {
   height: var(--head);
   padding-inline: var(--edge);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  backdrop-filter: blur(18px);
+  background: var(--paper);
 }
 .brand {
   min-height: 44px;
@@ -333,8 +332,7 @@ small {
   letter-spacing: 0.07em;
 }
 .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0;
   color: var(--accent);
 }
 .eyebrow span {
@@ -622,7 +620,7 @@ dialog::backdrop {
 }
 dialog[open],
 .chapter {
-  animation: appear 0.55s var(--ease);
+  animation: appear var(--turn) var(--ease);
 }
 @keyframes appear {
   from {

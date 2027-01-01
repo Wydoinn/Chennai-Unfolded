@@ -50,15 +50,21 @@ Plans store up to seven days with five stops per day. A shared URL opens a previ
 
 ## Media and accessibility
 
-Home requests synthesized surf as soon as it knows the view and saved sound preference. A 55 ms volume ramp softens the onset. If the browser blocks autoplay, the control shows **Play sound** until playback starts on an eligible interaction. Leaving Home or hiding the tab suspends audio.
+[The day controller](../src/home/day.js) reads native scroll geometry in the [shared animation queue](../src/shared/frames.js). Each callback requests another frame only while it has work to do. The queue sleeps in a hidden tab. The view abort signal disconnects the observers and releases scene resources. The morning rail keeps its own native scrolling. The 1914 comparison reserves space on Home and requests the two layers as it approaches the viewport. Time Travel reuses that comparison and replaces only its article when the visitor scrubs the timeline.
+
+The directory shares the selected plate with the story through a View Transition when supported. Direct links and reduced motion open the same native dialog immediately. Stop reordering measures each place before and after the change and animates the difference for 230 ms. Read [the design log](DESIGN_DECISIONS.md) for the rationale and lab results.
+
+Home checks its saved sound preference and schedules the synthesized surf after starting the cover. A 55 ms volume ramp softens the onset. If the browser blocks autoplay, the control shows **Play sound** until playback starts on an eligible interaction. Leaving Home or hiding the tab suspends audio.
 
 The illustrated cover has a static poster, a real-time scene and a video fallback. The city film can show photographs when 3D rendering is unavailable. Test the low-power and reduced-motion paths after changing visuals. See the [media workflow](ARTWORK.md).
 
-The waterfront shader targets 30 draws per second at rest and up to 60 during pointer or light changes. It stops drawing when hidden or covered by a dialog. Keyboard focus starts loading a postcard even when an intersection observer has yet to see it. Park Town loads its depth renderer near the viewport and redraws as the camera settles.
+After the poster paints, [the tide renderer](../src/home/tide.js) decodes four local textures. Compact displays with OffscreenCanvas can compile the shader and upload textures in a worker. The same page clock sends each frame and coalesces changes while a frame is in flight. If the worker is unsupported or fails to start, the ordinary canvas renderer takes over. The waterfront shader targets 30 draws per second at rest and up to 60 during scrolling, pointer or light changes. It stops drawing when hidden or covered by a dialog. Keyboard focus starts loading a postcard even when an intersection observer has yet to see it. Park Town loads its depth renderer near the viewport and redraws as the camera settles.
 
 The film loads its Three.js scene on demand. [Caption and fade timing](../src/cinema/titles.js) is derived directly from the scrubber position. Pausing or enabling reduced motion leaves the caption visible. Standard screens use resized local photographs and matching masks. The original plates remain available for higher resolution.
 
 ## Live data
+
+The Live illustration uses only the validated forecast model and its timestamp. Disabled, missing and stale models do not draw a sky. Failed requests keep the retry controls. Air quality and the events feed are independent.
 
 The [city information system](CITY_UPDATES.md) supplies the Live calendar, visitor notes, seasonal guides, neighbourhood walks, landmark stories, Metro releases and planner. The Node server checks the fixed publisher registry in the background. It keeps a separate last-good snapshot and retry deadline for each resource. Clients independently enforce Chennai deadlines even while disconnected.
 
@@ -82,7 +88,7 @@ The client libraries are compiled into the browser bundles during the build. The
 
 [Vite’s build plugin](../vite.config.js) hashes the offline file list into the [service worker](../src/sw.js). The first successful installation caches the app shell, thumbnails, fonts, artwork and routing data. A full-size photograph can fall back to its thumbnail. Videos, large 3D assets and live feeds require separate requests.
 
-The worker registers after page load and requests its installation files at low priority. Offline maps include the map code. The film scene and rooftop renderer stay outside this cache. The Node server negotiates Brotli and gzip variants generated after hashing. A different host needs equivalent compression to reproduce the transfer measurements. Leave the route binaries unchanged.
+The worker registers after page load and requests its installation files at low priority. Offline maps use the local renderer. Installation also retains MapLibre and its worker for the first map visit in an open tab after an upgrade removes the previous hashed scripts. The foreground page loads them only on map entry. The film scene and rooftop renderer stay outside this cache. The Node server negotiates Brotli and gzip variants generated after hashing. A different host needs equivalent compression to reproduce the transfer measurements. Leave the route binaries unchanged.
 
 Revalidate the HTML and service worker. Use immutable caching only for hashed assets. Preserve the [response headers](../scripts/headers.mjs), MIME types and byte-range support for video. Serve `routes/*.bin` with their embedded gzip bytes intact. After changing paths or caching, run `npm run check` and `npm run qa` to exercise subdirectory hosting and worker replacement.
 

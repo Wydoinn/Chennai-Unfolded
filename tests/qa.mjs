@@ -31,8 +31,13 @@ const suites = [
   'inbox',
 ]
 const server = await startServer()
-try {
-  for (const suite of suites) {
+// Optional bounded concurrency for local review. Each suite retains its own
+// browser process, clocks and reports. Collect every failure before shutdown.
+const jobs = Math.max(1, Math.min(4, Number.parseInt(process.env.QA_JOBS, 10) || 1))
+const failures = []
+async function worker() {
+  while (suites.length) {
+    const suite = suites.shift()
     const [file, ...args] = suite.split(' ')
     console.log('\nRunning ' + suite)
     const child = spawn(process.execPath, ['tests/' + file + '.mjs', ...args], {
@@ -40,8 +45,13 @@ try {
       stdio: 'inherit',
     })
     const [code, signal] = await once(child, 'exit')
-    if (code !== 0) throw Error(suite + ' failed (' + (signal || code) + ')')
+    if (code !== 0) failures.push(suite + ' failed (' + (signal || code) + ')')
+    else console.log('Passed ' + suite)
   }
+}
+try {
+  await Promise.all(Array.from({ length: jobs }, worker))
+  if (failures.length) throw Error(failures.join('\n'))
 } finally {
   await server.stop()
 }

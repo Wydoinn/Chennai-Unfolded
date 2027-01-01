@@ -1,3 +1,4 @@
+import './story.css'
 import { connectionsPanel, transportLink } from '../transit/places.js'
 import { contribution } from './contribute.js'
 import { information, visitFacts } from './practical.js'
@@ -78,8 +79,8 @@ export function story(p, day) {
     places.filter((other) => other.id !== p.id && !other.line),
   ).slice(0, 3)
   return `${closeButton()}${p.photo ? `<button class="story-image" ${p.lightIndex !== undefined ? `data-light-photo="${p.lightIndex}"` : ''} data-gallery="${p.id}" aria-label="${t('Enlarge image', 'படத்தைப் பெரிதாக்கு')} · ${esc(p[lang].alt || p[lang].name)}${imageNote(p)}">${pic(p, true, true)}${p.photo.artificial || p.photo.context ? `<span class="illustrated">${artwork(p)}</span>` : ''}${icon('Maximize')}</button>` : ''}
- <div class="pad place-detail"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2>
- ${visitFacts(p)}
+ <div class="story-layout"><div class="story-deck"><small>${category(p)} · ${area(p)} · ${t(...scopes[p.scope])}</small><h2 id="modal-title">${name(p)}</h2></div>
+ <aside class="story-aside">
  <div class="place-actions">
  <button class="outline" data-add="${p.id}">${icon('Plus', 18)} ${t('Add to day ' + (day + 1), 'நாள் ' + (day + 1) + '-ல் சேர்')}</button>
  ${href('map', icon('Map', 18) + t('Map', 'வரைபடம்'), 'primary', (p.category === 'metro' ? '&amp;layer=metro' : '') + '&amp;place=' + p.id)}
@@ -89,12 +90,16 @@ export function story(p, day) {
  <button data-action="visited" aria-pressed="${visited.has(p.id)}" data-id="${p.id}">${icon('Check', 18)}${t('Visited', 'பார்த்தேன்')}</button>
  <button data-action="share" data-id="${p.id}" ${p.lightYear ? `data-year-link="${p.lightYear}"` : ''} aria-label="${t('Share place', 'பகிர்')}">${icon('Share2', 18)}${t('Share', 'பகிர்')}</button>
  </div><div role="status" id="feedback"></div>
+ <button class="fact-jump" data-action="facts">${t('Visitor details', 'பயண விவரங்கள்')}${icon('ArrowDown', 16)}</button>
+ </aside>
+ <div class="pad place-detail">
+ <div id="visit-note" tabindex="-1">${visitFacts(p)}</div>
  <div class="row place-links">
  ${trait(p, 'context') ? '' : link(directions([p.id]), t('Directions', 'வழித்தடம்'))}
  ${transportLink[p.id] ? href('atlas', t('Stops & routes', 'நிறுத்தங்களும் தடங்களும்'), 'inline', transportLink[p.id]) : ''}
  ${visit ? link(visit, t('Check with the venue', 'நிர்வாகத்தை அணுகுக')) : ''}</div>
  <h3>${t('About this place', 'இடத்தைப் பற்றி')}</h3>
- <p>${esc(info.story)}</p>
+ <p class="narrative">${esc(info.story)}</p>
  ${p.line ? updatesFor('metro') : updatesFor('story', [p.id])}
  ${information(p)}
  <section class="place-sources"><h3>${t('Sources & credits', 'ஆதாரங்கள்')}</h3>
@@ -109,7 +114,7 @@ export function story(p, day) {
  ${listPicker(p.id)}${contribution(p.id)}${connectionsPanel(p.id)}
  ${connections(p)}
  <h3>${t('Closest places · straight line', 'அருகிலுள்ள இடங்கள் · நேர்கோட்டுத் தொலைவு')}</h3>
- ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div>`
+ ${near.map(({ p, km: d }) => listing(p, km(d))).join('')}</div></div>`
 }
 export function photoView(p, index, total) {
   const caption = `${index + 1} / ${total} · ${name(p)}`

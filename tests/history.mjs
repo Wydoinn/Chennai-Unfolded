@@ -118,6 +118,16 @@ for (const engine of [chromium, webkit, firefox]) {
         images.add(src)
       }
       assert.equal(images.size, 11)
+      const strip = p.locator('.year-strip')
+      const bounds = await strip.boundingBox()
+      const y = bounds.y + bounds.height / 2
+      await p.mouse.move(bounds.x + bounds.width * 0.95, y)
+      await p.mouse.down()
+      await p.mouse.move(bounds.x + bounds.width * 0.05, y, { steps: 12 })
+      await p.mouse.up()
+      assert.equal(await p.textContent('.chapter small'), '1639')
+      assert.equal(await strip.locator('[aria-pressed=true]').textContent(), '1639')
+      assert.equal(new URL(p.url()).searchParams.get('year'), '0')
     }
     await p.goto(historyURL)
     await p.waitForSelector('.time-map.available')

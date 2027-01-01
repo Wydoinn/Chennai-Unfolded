@@ -9,7 +9,7 @@ void main(){
   uv=vec2(corner.x,1.-corner.y);
 }`
 
-export async function createPrint(canvas, compact, signal, poster) {
+export function createPrint(canvas, layers, signal) {
   const gl = canvas.getContext('webgl2', {
     powerPreference: 'low-power',
     antialias: false,
@@ -40,31 +40,6 @@ export async function createPrint(canvas, compact, signal, poster) {
     gl.deleteShader(shader)
   }
   gl.linkProgram(program)
-  const layers = await Promise.all(
-    [compact ? 'coast-compact' : 'coast', 'planes', 'boat', 'kites'].map(async (name) => {
-      // Let the desktop poster finish before requesting a second full-width sky.
-      // The other layers and shader can load in parallel. A missing or stalled
-      // poster must not prevent the live painting from taking over.
-      if (name === 'coast' && poster && !poster.complete) {
-        let timeout
-        try {
-          await Promise.race([
-            poster.decode().catch(() => {}),
-            new Promise((resolve) => {
-              timeout = setTimeout(resolve, 1500)
-            }),
-          ])
-        } finally {
-          clearTimeout(timeout)
-        }
-        signal.throwIfAborted()
-      }
-      const img = new Image()
-      img.src = './scenes/tide/' + name + '.webp'
-      await img.decode()
-      return img
-    }),
-  )
   signal.throwIfAborted()
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
   const uniform = (key) => gl.getUniformLocation(program, key)
@@ -81,12 +56,14 @@ export async function createPrint(canvas, compact, signal, poster) {
     gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
     gl.uniform1i(uniform(['coast', 'planes', 'boat', 'kites'][i]), i)
   })
+  const rise = uniform('rise')
   const [phase, travel, dark, anchor] = ['phase', 'travel', 'dark', 'anchor'].map(uniform)
-  return (t, x = 0, y = 0, light = 0, boatX = 655) => {
+  return (t, x = 0, y = 0, light = 0, boatX = 655, progress = 0) => {
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.uniform1f(phase, ((t % 16) * Math.PI) / 8)
     gl.uniform2f(travel, x, y)
     gl.uniform1f(dark, light)
+    gl.uniform1f(rise, progress)
     gl.uniform1f(anchor, boatX)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }

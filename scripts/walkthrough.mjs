@@ -50,7 +50,7 @@ try {
   await pause(1250)
   await p.keyboard.press('Escape')
   await pause(600)
-  await p.evaluate(() => window.scrollTo({ top: 755, behavior: 'smooth' }))
+  await p.evaluate(() => document.querySelector('.editions').scrollIntoView({ behavior: 'smooth' }))
   await snap('prints', 1350)
   await p.mouse.move(225, 270, { steps: 15 })
   await snap('stamp', 950)

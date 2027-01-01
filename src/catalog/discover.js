@@ -1,3 +1,4 @@
+import './index.css'
 import { offlineControls } from '../shared/offline.js'
 import { contribution } from './contribute.js'
 import { personal } from './personal.js'
@@ -73,10 +74,10 @@ export function atlas(isSaved, selected = 'places', query = new URLSearchParams(
     section = next
   }
   if (!isSaved && (section === 'rail' || section === 'bus'))
-    return `<section class="wrap page discover transit-atlas"><div class="section-line atlas-head mast"><h1>${section === 'rail' ? t('Suburban <em>rail & MRTS</em>', 'புறநகர் & பறக்கும் ரயில்') : t('Chennai <em>buses</em>', 'மாநகரப் பேருந்துகள்')}</h1>${section === 'rail' ? '<img alt="" src="./images/art/prints/central.webp">' : ''}</div>${tabs()}<div id="transport"><p role="status">${t('Loading routes…', 'தடங்கள் ஏற்றப்படுகின்றன…')}</p></div></section>`
+    return `<section class="wrap page discover transit-atlas"><div class="section-line atlas-head mast"><h1>${section === 'rail' ? t('Suburban rail & MRTS', 'புறநகர் & பறக்கும் ரயில்') : t('Chennai buses', 'மாநகரப் பேருந்துகள்')}</h1></div>${tabs()}<div id="transport"><p role="status">${t('Loading routes…', 'தடங்கள் ஏற்றப்படுகின்றன…')}</p></div></section>`
   const metro = section === 'metro'
-  return `<section class="wrap page discover${!isSaved && metro ? ' transit-atlas metro-atlas' : ''}"><div class="section-line atlas-head mast"><h1>${isSaved ? t('Saved <em>places</em>', 'சேமித்த இடங்கள்') : metro ? t('Chennai <em>Metro</em>', 'சென்னை மெட்ரோ') : t('Discover <em>Chennai</em>', 'சென்னை இடங்கள்')}</h1>
-<img alt="" src="./images/art/prints/${isSaved ? 'shore' : metro ? 'metro' : section === 'guides' ? 'central' : 'market'}.webp"></div>
+  return `<section class="wrap page discover${!isSaved && metro ? ' transit-atlas metro-atlas' : ''}"><div class="section-line atlas-head mast"><h1>${isSaved ? t('Saved places', 'சேமித்த இடங்கள்') : metro ? t('Chennai Metro', 'சென்னை மெட்ரோ') : t('Discover Chennai', 'சென்னை இடங்கள்')}</h1>
+</div>
  ${isSaved ? savedContent() : discoverContent(metro)}</section>`
 }
 function discoverContent(metro) {
@@ -165,7 +166,7 @@ export function results(isSaved) {
   const list = filtered(isSaved)
   if (!isSaved) selection = list
   if (!list.length)
-    return `<div class="empty" role="status">${isSaved ? t('Open a place to save it or mark it visited.', 'சேமிக்க அல்லது பார்த்ததாகக் குறிக்க ஓர் இடத்தைத் திறக்கவும்.') : t('No places match the available information. Try fewer filters.', 'இடங்கள் இல்லை. வேறு பகுதியைத் தேடுங்கள்.')}<button class="primary" data-action="clear">${isSaved ? t('Browse all', 'அனைத்தும்') : t('Clear filters', 'வடிகட்டிகளை நீக்கு')}</button></div>`
+    return `<div class="empty" role="status">${isSaved ? '<img class="empty-postcard" src="./images/art/prints/shore.webp" alt="">' : ''}<span>${isSaved ? t('Open a place to save it or mark it visited.', 'சேமிக்க அல்லது பார்த்ததாகக் குறிக்க ஓர் இடத்தைத் திறக்கவும்.') : t('No places match the available information. Try fewer filters.', 'இடங்கள் இல்லை. வேறு பகுதியைத் தேடுங்கள்.')}</span><button class="primary" data-action="clear">${isSaved ? t('Browse all', 'அனைத்தும்') : t('Clear filters', 'வடிகட்டிகளை நீக்கு')}</button></div>`
   const metro = !isSaved && section === 'metro'
   const mapAction =
     metro && !filters.facility && !filters.query
@@ -180,7 +181,7 @@ export function results(isSaved) {
   const trail = !isSaved && collections[filters.category]
   if (trail && !/\bnear\b/i.test(filters.query))
     list.sort((a, b) => trail.ids.indexOf(a.id) - trail.ids.indexOf(b.id))
-  const grid = filters.layout === 'grid' && !/\bnear\b/i.test(filters.query)
+  const grid = isSaved || (filters.layout === 'grid' && !/\bnear\b/i.test(filters.query))
   const shown = isSaved ? list : list.slice(0, limit)
   const preview = suggestion.length
     ? `<div class="suggested"><div><p class="eyebrow">${t('A day from your bookmarks', 'சேமித்த இடங்களுடன் ஒரு நாள்')}</p>

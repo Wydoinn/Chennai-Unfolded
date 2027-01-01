@@ -1,3 +1,4 @@
+import { frameFor, cancelFrame } from '../shared/frames.js'
 import { busMarkers, busOrder } from './bus-markers.js'
 import { mapFrame } from './map-frame.js'
 import outlineUrl from './city-outline.json?url'
@@ -317,7 +318,7 @@ export function setup(
   map.on('movestart', (e) => {
     if (e.originalEvent) interrupt()
   })
-  const duration = (ms) => (reduced() ? 0 : ms)
+  const duration = (ms) => (reduced() ? 0 : tour ? ms : Math.min(ms, 260))
   let active = chosen ? current : null,
     markers = [],
     loaded = false,
@@ -404,7 +405,7 @@ export function setup(
     let step = -1
     function draw(now) {
       if (signal.aborted) return
-      const progress = Math.max(0, Math.floor((now - start) / 40))
+      const progress = Math.max(0, Math.floor((now - start) / 6))
       if (progress >= 42 || reduced() || document.hidden) {
         map.setPaintProperty('route', 'line-gradient', null)
         return
@@ -419,9 +420,9 @@ export function setup(
         ])
         step = progress
       }
-      frame = requestAnimationFrame(draw)
+      frame = frameFor(draw)
     }
-    frame = requestAnimationFrame(draw)
+    frame = frameFor(draw)
   }
   map.on('style.load', () => {
     loaded = true
@@ -435,7 +436,7 @@ export function setup(
       } else if (tour || selected) fly(active)
       else if (metro) fit()
       else if (!reduced())
-        map.easeTo({ pitch: 50, bearing: -9, zoom: settings().zoom + 0.24, duration: 1500 })
+        map.easeTo({ pitch: 50, bearing: -9, zoom: settings().zoom + 0.24, duration: duration(260) })
     }
   })
   map.on('idle', () => {
@@ -475,7 +476,7 @@ export function setup(
     'abort',
     () => {
       clearTimeout(timeout)
-      cancelAnimationFrame(frame)
+      cancelFrame(frame)
       map.remove()
       markers = []
     },
@@ -499,7 +500,7 @@ export function setup(
     },
     route(points) {
       if (loaded) {
-        cancelAnimationFrame(frame)
+        cancelFrame(frame)
         map.setPaintProperty('route', 'line-gradient', null)
         map.getSource('plan').setData(routeData(points))
       }

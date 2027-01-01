@@ -10,14 +10,14 @@ const folio = (i) => String(i + 1).padStart(2, '0')
 const route = (g) => '&amp;guide=' + g.image
 const stamp = `<svg class="flower" viewBox="-20 -20 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">${Array.from({ length: 8 }, (_, i) => `<path transform="rotate(${i * 45})" d="M0-3C-8-10-4-14 0-18C4-14 8-10 0-3Z"/><circle transform="rotate(${i * 45 + 22.5})" cy="-16" r=".55"/>`).join('')}<circle r="2.5"/></svg>`
 export function postcards() {
-  return `<div class="section-line editions"><h2>${stamp}<span>${t('Postcards from <em>Chennai</em>', 'சென்னை அஞ்சலட்டைகள்')}</span></h2>
+  return `<div class="section-line editions"><h2>${stamp}<span>${t('Postcards from Chennai', 'சென்னை அஞ்சலட்டைகள்')}</span></h2>
   <div class="row">${button('prev', t('Previous postcards', 'முந்தைய அட்டைகள்'), 'ArrowLeft')}${button('next', t('Next postcards', 'அடுத்த அட்டைகள்'), 'ArrowRight')}</div></div>
   <div class="rail prints">${guides
-    .map((g, i) =>
+    .map((g) =>
       href(
         'walk',
         `<span class="print-image"><img alt="" decoding="async" data-preview="${src(g)}" width="488" height="488"><span class="postmark"><strong>${g.ids.length}</strong> ${t('stops', 'இடங்கள்')}<svg viewBox="0 0 38 10" width="30" height="8" fill="none" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" d="M1 3q5-3 9 0t9 0t9 0t9 0M1 7q5-3 9 0t9 0t9 0t9 0"/></svg></span><span class="round">${icon('ArrowUpRight')}</span></span>
-    <span class="print-legend"><small>${folio(i)}</small><span class="title">${area(g)}</span></span>
+    <span class="print-legend"><span class="title">${area(g)}</span></span>
     <span class="print-sub">${t(...g.title)}</span>`,
         'print',
         route(g),

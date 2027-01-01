@@ -35,12 +35,17 @@ Open the [home page](http://127.0.0.1:4173/) or [Live](http://127.0.0.1:4173/?vi
 
 ## Using the guide
 
+Scroll from Marina through the neighbourhood postcards and the 1914 street map to the four lighthouses and Park Town at night. The light controls jump to the shore, sunset and night chapters. Open Menu for all views and the transport directories. The wordmark returns to Home.
+
+Read the [design decisions and verification report](docs/DESIGN_DECISIONS.md) for the day’s sequence, design system, motion fallbacks and measurements.
+
 | View | Features |
 | --- | --- |
 | Home | Animated waterfront, landmark film, neighbourhood postcards and guided flyovers |
 | Discover and map | Bilingual search, landmark stories, station information and a low-power local map |
-| Time Travel | Archival photographs and an interactive historic street comparison |
-| Plan | Seven days of five stops each, walking and driving estimates, Metro connections and shareable previews |
+| Time Travel | Draggable years, archival photographs and the 1914 street comparison |
+| Plan | Seven days of five stops each, walking, cycling and driving estimates, Metro connections and shareable previews |
+| Saved | A postcard collection of saved, visited and recent places, personal lists and offline tools |
 | Live | Chennai time, weather, air quality, transport news, access notices and events filtered by date, type or venue |
 
 The [city update service](docs/CITY_UPDATES.md) uses Asia/Kolkata dates, displays source links and marks older information during outages. Event titles retain their original language when a translation is unavailable. Check with the organizer before travelling.

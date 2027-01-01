@@ -1,0 +1,434 @@
+/* Morning streets */
+.hero,
+.sunset,
+.journeys {
+  scroll-margin-top: var(--head);
+}
+.waterline,
+.morning {
+  background: var(--morning);
+}
+.morning {
+  isolation: isolate;
+  overflow: clip;
+  color: var(--coast-ink);
+  position: relative;
+}
+.morning .features {
+  position: relative;
+  padding-bottom: 0;
+}
+.sun-track {
+  position: absolute;
+  right: 18%;
+  top: 10vw;
+  z-index: -1;
+}
+.sun-track i,
+.ascent:before {
+  display: block;
+  width: clamp(140px, 20vw, 380px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f17338;
+}
+.morning .features .editions h2,
+.highlights h2,
+.noon h2 {
+  font-size: clamp(38px, 5.65vw, 126px);
+  letter-spacing: -0.056em;
+  line-height: 1;
+}
+.morning .flower {
+  display: none;
+}
+.editions {
+  margin-bottom: clamp(24px, 3.8vw, 68px);
+}
+.editions .round {
+  border-color: currentColor;
+  background: var(--morning);
+}
+.editions .round:hover {
+  background: var(--coast-ink);
+  color: var(--moonlight);
+}
+.prints {
+  grid-auto-columns: 28%;
+  gap: clamp(20px, 3vw, 55px);
+  align-items: start;
+  margin-right: calc(-1 * var(--edge));
+  padding-right: var(--edge);
+}
+.prints .print {
+  padding-block: 5px;
+}
+.prints .print:nth-child(even) {
+  margin-top: 4.5vw;
+}
+.print-image {
+  aspect-ratio: 1.1;
+  border-radius: 0;
+  box-shadow: none;
+}
+.print:nth-child(odd) .print-image {
+  aspect-ratio: 0.94;
+}
+.print-image img {
+  height: 112%;
+  translate: 0 calc(-5% + var(--drift, 0%));
+}
+.print-legend .title {
+  font-size: clamp(25px, 2.75vw, 56px);
+}
+.print-sub {
+  font-size: var(--text-body);
+}
+.morning .home-trails {
+  margin-bottom: 0;
+}
+.street svg {
+  display: block;
+  width: 100%;
+  height: clamp(112px, 12vw, 300px);
+}
+.street {
+  color: #7c3928;
+  overflow: clip;
+  margin-top: 3vw;
+}
+[data-theme='dark'] .morning {
+  --morning: #243c3c;
+  --coast-ink: #fff3d8;
+}
+[data-theme='dark'] .waterline {
+  background: #243c3c;
+}
+[data-theme='dark'] .street {
+  color: #ffc894;
+}
+[data-theme='dark'] .sun-track {
+  opacity: 0.32;
+}
+/* The archive */
+.noon {
+  background: var(--noon);
+}
+[data-theme='dark'] .noon {
+  background: var(--wash);
+}
+.noon .time-map {
+  min-height: clamp(610px, 55vw, 930px);
+  border: 0;
+}
+.noon .time-map[inert] .sheet-layout {
+  visibility: hidden;
+}
+.noon .sheet-layout {
+  border-radius: 0;
+}
+.noon .sheet-aside {
+  background: var(--paper);
+}
+.noon .sheet-heading {
+  align-items: center;
+}
+.noon .sheet-heading h2 {
+  margin-top: 6px;
+}
+.highlights .grid {
+  grid-template-columns: 1.45fr 1fr 1fr 1.2fr;
+}
+.highlights .frame {
+  border-radius: 0;
+  aspect-ratio: 1.17;
+}
+.highlights .card:nth-child(even) {
+  margin-top: 3vw;
+}
+/* A fixed reading position inside the height of the tower. */
+.sunset {
+  position: relative;
+  background: var(--evening);
+  color: var(--coast-ink);
+  --accent: #6f210e;
+}
+.ascent {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.ascent:before {
+  content: '';
+  position: absolute;
+  right: -5vw;
+  bottom: -15vw;
+  width: 56vw;
+  background: #da5527;
+  z-index: -1;
+}
+.ascent .field {
+  grid-template-columns: 1fr 1.05fr;
+  border: none;
+  max-width: 1800px;
+  margin: 0 auto;
+  gap: 5vw;
+  padding: clamp(42px, 5vw, 94px) var(--edge) clamp(42px, 5vw, 94px) 12vw;
+}
+.tower {
+  position: absolute;
+  left: 1%;
+  width: 9%;
+  height: auto;
+  bottom: 0;
+  color: #9d331a;
+  z-index: -1;
+}
+.ascent .field h2 {
+  font-size: clamp(38px, 5vw, 110px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.ascent .field :is(.eyebrow, .passage p) {
+  color: inherit;
+}
+.field-copy .tabs {
+  display: flex;
+  gap: 0;
+  max-width: 100%;
+  border-block: 1px solid #092f3270;
+}
+.field-copy .tabs button {
+  border: 0;
+  border-radius: 0;
+  min-height: 48px;
+  font: clamp(18px, 2vw, 36px) var(--display);
+}
+.ascent .field .tabs button[aria-pressed='true'],
+.ascent .field .tabs button:hover {
+  color: var(--moonlight);
+  background: var(--coast-ink);
+}
+.ascent .field figure {
+  padding: 1vw;
+  background: var(--paper);
+  color: var(--ink);
+}
+.ascent .field .study-photo {
+  border-radius: 0;
+  aspect-ratio: 1.15;
+}
+.ascent .field figcaption {
+  color: var(--ink);
+  margin-top: 10px;
+}
+.ascent .field .passage {
+  min-height: 15em;
+}
+.ascent .field .passage:lang(ta) {
+  min-height: 21em;
+}
+.ascent .field .passage p {
+  margin: 16px 0;
+}
+.ascent .field .field-copy .inline {
+  justify-self: start;
+}
+.ascent .field figure .inline {
+  color: inherit;
+}
+.ascent .inline:hover {
+  color: #632107;
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 780px) {
+  html:not(.lite) .hero:not(.quiet) ~ .sunset::after {
+    content: '';
+    display: block;
+    height: 125svh;
+  }
+  .ascent .field {
+    min-height: calc(100svh - var(--head));
+    padding-block: 3vw;
+  }
+  .sunset .ascent {
+    position: sticky;
+    top: var(--head);
+  }
+}
+@media (min-width: 960px) {
+  .field-copy {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.6vw;
+    align-content: center;
+  }
+  .field-copy > :not(.passage, .tabs) {
+    grid-column: 1/-1;
+  }
+  .ascent .field-copy .tabs {
+    flex-direction: column;
+    border: 0;
+    margin-top: 20px;
+    overflow: visible;
+    align-self: start;
+  }
+  .ascent .field-copy .tabs button {
+    border-left: 1px solid;
+    padding-inline: 0.6em;
+  }
+}
+@media (max-width: 959px) {
+  .ascent .field {
+    grid-template-columns: 1fr;
+    padding: 44px var(--edge);
+  }
+  .ascent .field .passage,
+  .ascent .field .passage:lang(ta) {
+    min-height: 0;
+  }
+  .ascent .field .tabs {
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .ascent .field .tabs button {
+    flex: 1;
+    padding-inline: 7px;
+  }
+  .ascent .field figure {
+    padding: 12px;
+    margin-left: 12%;
+  }
+  .tower {
+    width: 12%;
+  }
+}
+.journeys {
+  margin: 0;
+  background: var(--midnight);
+}
+.journeys .wrap {
+  min-height: min(48vw, 860px);
+}
+.journeys h2 {
+  font-size: clamp(42px, 6vw, 120px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.journeys h2 em {
+  display: block;
+  font-style: normal;
+}
+.flight-number {
+  letter-spacing: 0;
+  min-width: 6em;
+}
+.journeys .flight {
+  font-size: clamp(16px, 1.35vw, 25px);
+}
+.plan-finale {
+  border-top: 1px solid #fff5df66;
+  display: flex;
+  justify-content: space-between;
+  padding: clamp(25px, 4vw, 80px) var(--edge);
+  background: var(--midnight);
+  font: var(--folio)/1 var(--display);
+  color: var(--moonlight);
+  letter-spacing: -0.05em;
+}
+.plan-finale svg {
+  width: 1em;
+  height: 1em;
+}
+.plan-finale:hover {
+  color: #ffb886;
+}
+html:lang(ta)
+  :is(.features .editions h2, .highlights h2, .noon h2, .ascent .field h2, .journeys h2, .plan-finale) {
+  font: 600 clamp(26px, 3.7vw, 72px)/1.4 var(--sans);
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .morning .features .editions {
+    align-items: end;
+  }
+  html:lang(ta) .morning .features .editions h2 {
+    font-size: clamp(20px, 5.9vw, 32px);
+    overflow-wrap: normal;
+  }
+  .morning .features .editions h2 {
+    font-size: clamp(30px, 8.5vw, 46px);
+  }
+  .print-sub {
+    font-size: 14px;
+  }
+  .prints {
+    grid-auto-columns: 73%;
+  }
+  .prints .print:nth-child(even) {
+    margin-top: 10vw;
+  }
+  .print-image {
+    aspect-ratio: 1;
+  }
+  .print-legend .title {
+    font-size: 26px;
+  }
+  .sun-track {
+    top: 25vw;
+  }
+  .street svg {
+    width: 180%;
+    margin-left: -35%;
+    height: auto;
+  }
+  .noon .time-map {
+    min-height: 0;
+  }
+  .highlights .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .highlights h2 {
+    font-size: 32px;
+  }
+  .highlights .section-line .inline {
+    flex: none;
+  }
+  .journeys .flight {
+    font-size: 14px;
+  }
+  .journeys .wrap {
+    padding-top: 60vw;
+  }
+  .plan-finale {
+    font-size: 36px;
+  }
+}
+@media (forced-colors: active) {
+  .tower,
+  .sun-track,
+  .street {
+    display: none;
+  }
+}
+
+.morning .home-trails .inline:hover {
+  color: var(--coast-ink);
+  text-decoration: underline;
+}
+.morning .prints .print:focus-visible {
+  outline-offset: -3px;
+}
+.morning .print-sub {
+  color: var(--coast-ink);
+}
+.coast-strip :focus-visible {
+  outline-color: var(--moonlight);
+}
+.sunset:focus,
+.journeys:focus,
+.hero:focus,
+.editions:focus {
+  outline: 0;
+}

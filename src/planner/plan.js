@@ -253,13 +253,20 @@ export function planner(copyResult) {
       d = i ? distance(p.coordinates, byId.get(list[i - 1]).coordinates) : 0
     total += d
     const attrs = `data-index="${i}"`
-    return `<div class="stop"><button class="listing" data-story="${id}"><span class="stop-index">${i + 1}</span>${pic(p)}<span>${name(p)}<small>${i ? km(d) + ' · ' + t('direct', 'நேர்கோடு') : t('Start', 'தொடக்கம்')}${imageNote(p)}</small></span></button>
+    return `<div class="stop">
+ ${
+   i === list.length - 1
+     ? ''
+     : `<svg class="route-thread" viewBox="0 0 32 100" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M16 0 C16 20 3 25 6 42 S31 70 16 100" vector-effect="non-scaling-stroke"/></svg>`
+ }
+ <button class="listing" data-story="${id}"><span class="stop-index">${i + 1}</span>${pic(p)}<span>${name(p)}<small>${i ? km(d) + ' · ' + t('direct', 'நேர்கோடு') : t('Start', 'தொடக்கம்')}${imageNote(p)}</small></span></button>
  ${shared ? '' : `<div>${button('replace', t('Replace stop', 'இடத்தை மாற்று'), 'Search', 'bare', attrs)}${button('up', t('Move up', 'மேலே'), 'ArrowUp', 'bare', attrs + (i ? '' : ' disabled'))}${button('down', t('Move down', 'கீழே'), 'ArrowDown', 'bare', attrs + (i === list.length - 1 ? ' disabled' : ''))}${button('remove', t('Remove', 'நீக்கு'), 'Trash2', 'bare', attrs)}</div>`}</div>`
   }
   const stops = list.map(stop).join('')
   const idea =
     shared && days.length === 1 && [...tours, ...guides].find(({ ids }) => ids.join(',') === list.join(','))
-  return `<section class="wrap page planner"><div class="section-line"><h1>${idea ? t(...idea.title) : shared ? t('Shared itinerary', 'பகிரப்பட்ட பயணம்') : t('Plan <em>your trip</em>', 'பயணத் திட்டம்')}</h1>${days.flat().length ? `<button class="outline share-plan" data-action="share-plan" aria-label="${t('Share itinerary', 'திட்டத்தைப் பகிர்')}">${icon('Share2', 18)}${t('Share', 'பகிர்')}</button>` : ''}</div>
+  return `<section class="wrap page planner"><div class="section-line"><h1>${idea ? t(...idea.title) : shared ? t('Shared itinerary', 'பகிரப்பட்ட பயணம்') : t('Plan your trip', 'பயணத் திட்டம்')}</h1>${days.flat().length ? `<button class="outline share-plan" data-action="share-plan" aria-label="${t('Share itinerary', 'திட்டத்தைப் பகிர்')}">${icon('Share2', 18)}${t('Share', 'பகிர்')}</button>` : ''}</div>
  <div class="tabs day-tabs">${days.map((stops, i) => `<button data-index="${i}" data-action="day" aria-pressed="${i === day}">${t('Day', 'நாள்')} ${i + 1} <span>${stops.length}/5</span></button>`).join('')}
  ${shared ? `<button data-action="mine">${t('My own plan', 'என் திட்டம்')}</button>` : `${days.length < 7 ? `<button data-action="more">${icon('Plus', 16)}${t('Add day', 'நாள் சேர்')}</button>` : ''}${days.length > 1 && !list.length ? button('less', t('Remove empty day', 'காலி நாளை நீக்கு'), 'Minus') : ''}`}</div>
  <h2 class="sr">${t('Day', 'நாள்')} ${day + 1}</h2>

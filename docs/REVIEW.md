@@ -22,6 +22,8 @@ Use the default browser settings for this suite. The Live tests expect weather a
 
 The [browser runner](../tests/qa.mjs) starts the production server on a loopback port and stops it on completion. The tests use controlled publisher responses and clocks for schedule changes and expiry. The tests do not run a production publisher schedule. Browser views may request external map tiles or environmental data. Screenshots and reports go under `test-results/`. Review any incomplete accessibility checks manually.
 
+For local review on a machine with enough memory, `QA_JOBS=4 npm run qa` runs up to four separate browser suites at once. The default runs them serially. Keep the production build unchanged while the suites run. Run performance measurements separately.
+
 For a focused test, start the default production build with `npm start` in another terminal and run one of the following commands. Set `BASE` to the application URL with its trailing slash for a different port.
 
 | Command | Coverage |
@@ -43,6 +45,14 @@ For a focused test, start the default production build with `npm start` in anoth
 3. View a landmark, save it and copy a trip link into a second browser profile. Confirm that opening a preview preserves personal plans.
 4. Open Live. Check source links, verification times and the publication dates of civic reports. Compare a current event with the organizer’s page. Disconnect and reconnect, then inspect stale labels and recovery.
 5. Reopen the guide offline after installation. Check the local map and a saved day. Verify that a reconnect retrieves the latest guide without losing stored choices.
+
+### Journey review
+
+- At 390 and 1440 pixels, check both languages and the light, dark and static modes. Check the same links at 320 pixels, including a shared story and a populated plan. Watch for a clipped street, title or button.
+- Check the coast, street, historical divider and Park Town in a recording. Use the light controls, then interrupt a jump with manual input. With motion enabled on a tall desktop, scroll through the four lights. With motion reduced, use every year directly.
+- In Time Travel, use a pointer, arrow keys and a touch swipe to change eras. Check the URL, Back, map divider and source links. Open the menu and a story with the keyboard and check focus return with Escape.
+- Reorder stops. Check the saved itinerary after reloading. Verify the dated model in Live with the controlled fixture, then block the weather requests and check the status and retry control.
+- Report a cold foreground page and the separate service worker installation. Include the observer window, screen emulation, long tasks and whether a physical device was tested. See the [redesign measurements](DESIGN_DECISIONS.md).
 
 ## Optional performance and media work
 

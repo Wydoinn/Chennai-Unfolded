@@ -33,12 +33,20 @@
   if (!document.currentScript.hasAttribute('data-guide')) return
   const route = new URLSearchParams(location.search)
   if (route.has('place') || (route.get('view') || 'home') !== 'home') return
+  let staticCover = navigator.connection?.saveData === true
+  try {
+    staticCover = JSON.parse(localStorage.getItem('scape:lite')) ?? staticCover
+  } catch {
+    // Storage may be disabled.
+  }
   const cover = document.createElement('link')
   cover.rel = 'preload'
   cover.as = 'image'
   cover.href = matchMedia('(max-width: 760px)').matches
     ? './images/art/marina-phone.webp'
-    : './images/art/marina.webp'
+    : matchMedia('(prefers-reduced-motion: reduce)').matches || staticCover
+      ? './images/art/marina.webp'
+      : './images/art/marina-small.webp'
   cover.fetchPriority = 'high'
   document.head.append(cover)
 })()

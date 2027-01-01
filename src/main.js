@@ -5,6 +5,7 @@ import { refreshCity, filterEvents, keepCalendarState, retryUpdates } from './li
 import './styles/styles.css'
 import './styles/edition.css'
 import './styles/atlas.css'
+import './styles/shell.css'
 import { byId, gallery, chapters } from './catalog/content.js'
 import { search, nearest, ids, readBackup } from './shared/core.js'
 import {
@@ -24,6 +25,7 @@ import {
   reduced,
   km,
 } from './shared/ui.js'
+import { mountDay } from './home/day.js'
 import { home, updateSoundControl } from './home/home.js'
 import { header, footer, moreLinks, appearancePicker, titles } from './shared/navigation.js'
 import './catalog/discover.css'
@@ -92,6 +94,22 @@ document.addEventListener(
 const power = get('lite', navigator.connection?.saveData === true)
 document.documentElement.classList.toggle('lite', power === true)
 const updateFoot = () => ($('footer').innerHTML = footer())
+function loadComparison(root, signal) {
+  const print = new Image()
+  print.alt = ''
+  print.draggable = false
+  print.src = './images/art/madras-1914.webp'
+  Promise.all([import('./history/time-map.js'), print.decode()])
+    .then(([{ mountTimeMap }]) => mountTimeMap(root, signal, print))
+    .catch(() => {
+      if (signal.aborted) return
+      root.inert = false
+      const source = print.naturalWidth
+        ? './images/art/madras-1914.webp'
+        : 'https://commons.wikimedia.org/wiki/File:Madras_1914.jpg'
+      root.innerHTML = `<p class="text">${t('Interactive comparison unavailable.', 'வரைபட ஒப்பீடு கிடைக்கவில்லை.')} ${link(source, t('View the 1914 map', '1914 வரைபடத்தைப் பார்') + ' · Wagner &amp; Debes')}</p>`
+    })
+}
 const updateHead = () => ($('header').innerHTML = header(view))
 function render(navigated = false, restore) {
   const query = params()
@@ -99,8 +117,11 @@ function render(navigated = false, restore) {
   view = Object.hasOwn(titles(), requested) ? requested : byId.has(query.get('place')) ? 'map' : 'home'
   const changed = main.dataset.view !== view
   const restoreCalendar = !changed && view === 'live' ? keepCalendarState() : null
+  const firstVisit = !main.dataset.view
   main.dataset.view = view
-  syncSound()
+  // Let the cover and fonts start before opening an audio device.
+  if (firstVisit && view === 'home') setTimeout(syncSound, 0)
+  else syncSound()
   viewSession?.abort()
   viewSession = null
   dialog.close()
@@ -119,14 +140,32 @@ function render(navigated = false, restore) {
     const session = new AbortController()
     viewSession = session
     delete main.dataset.view
-    main.innerHTML = `<section class="wrap" role="status">${t('Loading…', 'ஏற்றுகிறது…')}</section>`
+    const loading = () => {
+      main.inert = false
+      main.innerHTML = `<section class="wrap" role="status">${t('Loading…', 'ஏற்றுகிறது…')}</section>`
+    }
+    // Retain the outgoing sheet during a warm route import. The header stays
+    // live so another navigation can always supersede this one.
+    if (navigated) {
+      main.inert = true
+      const delay = setTimeout(loading, 320)
+      session.signal.addEventListener(
+        'abort',
+        () => {
+          clearTimeout(delay)
+          main.inert = false
+        },
+        { once: true },
+      )
+    } else loading()
     pending.then(
       () => {
         if (!session.signal.aborted) render(navigated, restore)
       },
       () => {
-        if (!session.signal.aborted)
-          main.innerHTML = `<section class="wrap" role="alert">${t('Unable to load this page.', 'பக்கத்தை ஏற்ற முடியவில்லை.')} <a href="">${t('Reload', 'மீண்டும் ஏற்று')}</a></section>`
+        if (session.signal.aborted) return
+        session.abort()
+        main.innerHTML = `<section class="wrap" role="alert">${t('Unable to load this page.', 'பக்கத்தை ஏற்ற முடியவில்லை.')} <a href="">${t('Reload', 'மீண்டும் ஏற்று')}</a></section>`
       },
     )
     return
@@ -170,6 +209,7 @@ function render(navigated = false, restore) {
     soundControls()
     viewSession = new AbortController()
     const { signal } = viewSession
+    mountDay(main, signal, loadComparison)
     function loadPreview(target) {
       if (!target?.dataset.preview || signal.aborted) return
       previews.unobserve(target)
@@ -215,20 +255,7 @@ function render(navigated = false, restore) {
       session = new AbortController()
     viewSession = session
     historyPage.mountTimeline(session.signal)
-    const print = new Image()
-    print.alt = ''
-    print.draggable = false
-    print.src = './images/art/madras-1914.webp'
-    Promise.all([import('./history/time-map.js'), print.decode()])
-      .then(([{ mountTimeMap }]) => mountTimeMap(root, session.signal, print))
-      .catch(() => {
-        if (session.signal.aborted) return
-        session.abort()
-        const source = print.naturalWidth
-          ? './images/art/madras-1914.webp'
-          : 'https://commons.wikimedia.org/wiki/File:Madras_1914.jpg'
-        root.innerHTML = `<p class="text">${t('Interactive comparison unavailable.', 'வரைபட ஒப்பீடு கிடைக்கவில்லை.')} ${link(source, t('View the 1914 map', '1914 வரைபடத்தைப் பார்') + ' · Wagner &amp; Debes')}</p>`
-      })
+    void loadComparison(root, session.signal)
   }
   if (view === 'plan') void loadRoad()
   if (view === 'live') {
@@ -236,13 +263,31 @@ function render(navigated = false, restore) {
     city?.refresh()
   }
   refreshCity()
-  if (navigated && changed && !reduced()) {
-    main
-      .querySelector('.page')
-      ?.animate([{ transform: 'translateY(12px)' }, { transform: 'translateY(0)' }], {
-        duration: 400,
-        easing: 'cubic-bezier(.22,1,.36,1)',
+  if (navigated && changed && !reduced() && main.animate) {
+    // Move the printed page inside the stationary masthead. The thin rule
+    // crosses the seam even when the next view is the interactive map.
+    const sheet = main.firstElementChild
+    if (sheet && !sheet.matches('[role=status]'))
+      sheet.animate(
+        [
+          { opacity: 0.6, transform: 'translateX(16px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 220, easing: 'cubic-bezier(.2,.72,.3,1)' },
+      )
+    const rule = document.createElement('i')
+    rule.className = 'turn-rule'
+    rule.setAttribute('aria-hidden', 'true')
+    document.querySelector('header').append(rule)
+    rule
+      .animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)', offset: 0.78 }, { opacity: 0 }], {
+        duration: 250,
+        easing: 'ease-out',
       })
+      .finished.then(
+        () => rule.remove(),
+        () => rule.remove(),
+      )
   }
   if (navigated) {
     window.scrollTo(0, restore?.scroll || 0)
@@ -269,6 +314,42 @@ function go(url) {
   history.pushState(null, '', url)
   openPlan(params().get('days'))
   render(true)
+}
+// Measure both orders by place, including wrapped titles and action rows.
+function captureStops() {
+  const rows = () => [...main.querySelectorAll('.stop [data-story]')]
+  const before = new Map(
+    rows().map((row) => [row.dataset.story, row.parentElement.getBoundingClientRect().top]),
+  )
+  return () => {
+    for (const row of rows()) {
+      const stop = row.parentElement
+      const delta = before.get(row.dataset.story) - stop.getBoundingClientRect().top
+      if (delta)
+        stop.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
+          duration: 230,
+          easing: 'cubic-bezier(.22,1,.36,1)',
+        })
+    }
+  }
+}
+function openTile(el, id) {
+  const picture = el.querySelector('.frame img')
+  if (!picture || reduced() || !document.startViewTransition) return showStory(id)
+  // Pair only the selected plate, even when a second copy appears in a guide.
+  picture.style.viewTransitionName = 'selected-place'
+  let incoming
+  const turn = document.startViewTransition(() => {
+    picture.style.viewTransitionName = ''
+    if (!el.isConnected || dialog.open) return
+    showStory(id)
+    incoming = dialog.querySelector('.story-image img')
+    if (incoming) incoming.style.viewTransitionName = 'selected-place'
+  })
+  turn.finished.finally(() => {
+    picture.style.viewTransitionName = ''
+    if (incoming) incoming.style.viewTransitionName = ''
+  })
 }
 function showStory(id, lightIndex) {
   box.close()
@@ -444,28 +525,11 @@ addEventListener('pageshow', syncSound)
 function soundControls() {
   updateSoundControl(sound, surfPlaying())
 }
-matchMedia('(max-width: 920px)').addEventListener('change', ({ matches }) => {
-  if (!matches && dialog.open && $('.more-links')) {
-    dialog.close()
-    const target = $('#routes a[aria-current]') || $('#routes a')
-    target.focus({ preventScroll: true })
-  }
-})
 document.addEventListener('click', (event) => {
   const el = event.target.closest('a,button')
   if (!el) return
   if (el.matches('[data-more-events],[data-reset-events]')) return filterEvents(el)
-  const {
-    nav,
-    story: id,
-    action: a,
-    section,
-    year,
-    add: toAdd,
-    gallery: photo,
-    id: placeId,
-    index,
-  } = el.dataset
+  const { nav, story: id, action: a, section, add: toAdd, gallery: photo, id: placeId, index } = el.dataset
   if (nav) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
@@ -473,14 +537,15 @@ document.addEventListener('click', (event) => {
     return
   }
   if (el.dataset.light !== undefined) return selectLight(el.closest('.field'), Number(el.dataset.light))
-  if (id) return showStory(id, el.dataset.lightStory)
-  if (photo) return showGallery(photo, el.dataset.lightPhoto)
-  if (year !== undefined) {
-    go('?view=history&year=' + year)
-    $(`[data-year="${year}"]`).focus({ preventScroll: true })
-    $(`[data-year="${year}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  if (a === 'facts') {
+    const note = dialog.querySelector('#visit-note')
+    note.focus({ preventScroll: true })
+    note.scrollIntoView({ block: 'center', behavior: reduced() ? 'instant' : 'smooth' })
     return
   }
+  if (id && view === 'atlas' && el.matches('.discover .tile')) return openTile(el, id)
+  if (id) return showStory(id, el.dataset.lightStory)
+  if (photo) return showGallery(photo, el.dataset.lightPhoto)
   if (a === 'replace') return openSearch(true, Number(index))
   if (toAdd) {
     const replace = el.closest('#matches') ? replacing : null
@@ -578,9 +643,11 @@ document.addEventListener('click', (event) => {
   if (copying || ['up', 'down', 'remove', 'undo', 'more', 'less', 'day', 'mine'].includes(a)) {
     const result = copying && copyDays(a === 'copy-all')
     if (copying && !result) return
+    const reorder = (a === 'up' || a === 'down') && main.animate && !reduced() ? captureStops() : null
     if (!copying) change(a, Number(index))
     if (a === 'mine' || copying) history.replaceState(null, '', '?view=plan')
     main.innerHTML = planner(a === 'copy-all' && result)
+    reorder?.()
     refreshCity()
     void loadRoad()
     const focus =
@@ -758,6 +825,7 @@ box.addEventListener('touchend', (e) => {
   if (Math.abs(dx) > 65) stepPhoto(Math.sign(dx))
 })
 dialog.addEventListener('close', () => {
+  if (!dialog.open && dialog.querySelector('.more-panel')) dialog.replaceChildren()
   if (!dialog.open && view === 'saved' && directory?.filters.section === 'recent') updateResults()
   if (!dialog.open && params().has('story')) {
     const url = new URL(location.href)
