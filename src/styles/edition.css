@@ -21,6 +21,7 @@
   --sky: #092735;
 }
 .hero picture,
+.hero::before,
 .landmarks {
   position: absolute;
   inset: 0 0 var(--strip);
@@ -39,8 +40,21 @@
 .hero :is(video, canvas):not(.visible) {
   opacity: 0;
 }
-[data-theme='dark'] .hero:not(.night) picture {
-  mask-image: linear-gradient(90deg, transparent 5%, #0002 39%, black 63%);
+/* Paint the shade above the artwork. Safari can defer a new mask on a live
+   WebGL canvas until the page scrolls, leaving light text on the day sky. */
+.hero::before {
+  content: '';
+  z-index: -1;
+}
+@media (width > 760px) {
+  [data-theme='dark'] .hero:not(.night)::before {
+    background: linear-gradient(
+      90deg,
+      var(--sky) 5%,
+      color-mix(in srgb, var(--sky) 87%, transparent) 39%,
+      transparent 63%
+    );
+  }
 }
 .intro {
   position: absolute;
@@ -251,14 +265,14 @@ html:lang(ta) .intro em {
     height: calc(var(--strip) + var(--art) + var(--text));
   }
   .hero picture,
+  .hero::before,
   .landmarks {
     width: min(174vw, 808px);
     height: var(--art);
     inset: auto 0 var(--strip) auto;
   }
-  .hero picture,
-  [data-theme='dark'] .hero:not(.night) picture {
-    mask-image: linear-gradient(transparent, black 18%);
+  .hero::before {
+    background: linear-gradient(var(--sky), transparent 18%);
   }
   .intro {
     left: 6%;

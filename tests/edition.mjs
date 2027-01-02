@@ -9,6 +9,36 @@ const record = [],
   errors = []
 const capture = async (p, name) => p.screenshot({ path: 'test-results/' + name + '.jpg', quality: 91 })
 const click = (p, action) => p.click('[data-action="' + action + '"]')
+async function checkCoverSwitch(p) {
+  // Reproduce Safari retaining the unmasked canvas until the first scroll.
+  // Check the painted pixels without changing the text or scrolling it into view.
+  await p.addStyleTag({ content: '.hero picture { mask-image: none !important }' })
+  await p.evaluate(() => document.fonts.ready)
+  const clip = await p.locator('.intro h1').boundingBox()
+  for (const theme of ['dark', 'light']) {
+    await p.click('header .appearance-toggle')
+    const image = await p.screenshot({ clip })
+    assert.equal(await p.evaluate(() => scrollY), 0)
+    assert.equal(await p.getAttribute('html', 'data-theme'), theme)
+    const darkShare = await p.evaluate(async (png) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + png
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0)
+      const { data } = ctx.getImageData(0, 0, img.width, img.height)
+      let dark = 0
+      for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] < 3 * 128) dark++
+      return dark / (img.width * img.height)
+    }, image.toString('base64'))
+    // Both inks must be visible, with the background covering most of the title box.
+    const background = theme === 'dark' ? darkShare : 1 - darkShare
+    assert.ok(background > 0.65 && background < 0.98, theme + ' title background fraction ' + background)
+  }
+}
 const audit = async (p, key) => {
   const a = await new AxeBuilder({ page: p })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -27,6 +57,9 @@ for (const engine of [chromium, webkit, firefox]) {
       if (/webgl|glsl|shader/i.test(m.text()) && m.type() === 'error') errors.push(m.text())
     })
     await p.goto(base)
+    await p.waitForSelector('.hero canvas.visible,.hero video.visible')
+    await checkCoverSwitch(p)
+    await p.reload()
     await p.waitForSelector('.hero canvas,.hero video.visible')
     const render = await p.locator('.hero canvas').count()
     record.push([engine.name(), b.version(), render ? 'shader' : 'fallback'])
