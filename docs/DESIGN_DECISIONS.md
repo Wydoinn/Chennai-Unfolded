@@ -200,3 +200,37 @@ The foreground profile used cold pages with service workers blocked. The 8.5-sec
 - The local comparison viewer `test-results/coromandel/round2-review.html` pairs all eight Home videos and 64 guide screenshots. The `round2-before` and `round2-after` directories hold recordings, frame sheets, check and QA logs, Lighthouse reports and scroll traces. Additional motion, layout and legibility measurements are in `round2-after/seam.json`, `round2-polish3/narrow.json`, `round2-polish3/ink.json` and `round2-polish2/axe.json`. The recordings and reports are local review outputs, outside the app bundle.
 
 Final Node 26.15.0 verification passed `npm run check` (83 tests and the build check), all 25 `npm run qa` suites and `git diff --check`. The viewer played all four pairs and decoded every paired screenshot locally.
+
+## Home parallax follow-up
+
+### What moved incorrectly
+
+Reviewing the scroll recordings from `b7255d8` frame by frame showed that the boat and skyline travelled together, the market barely shifted while it was visible, and the prints could slide far enough to uncover their backing. The measured gap reached 12px at 390 × 844 and 17px at 1440 × 900. A fallback video waiting for playback could stop the entire journey. A 1366 × 768 laptop missed the lighthouse ascent. In Tamil at 1024 × 820, selecting 1844 grew the panel from 784px to 837px, moving the next chapter while scrolling.
+
+### Changes and visual review
+
+- In `src/home/day.js`, `tide.js` and `tide.frag`, the moving shore carries its lighting and landmark targets. The heading, boat and sun move at distinct rates. The tide updates its scroll position on re-entry and resize. Video playback permission is independent of scroll motion. Explicit pause, reduced motion and low power keep their static behaviour.
+- In `src/home/journey.css` and `day.js`, the postcard photos fill 120% of their crops and travel at most 7.5% either side of centre. The six market layers pan fastest while the auto is visible. Each highlight travels with its save button. The map still accepts direct input and a swipe over the caption no longer stops the reveal.
+- In `src/home/lights.js` and `journey.css`, the desktop readings reserve the height of the longest story while only the selected one is interactive. The first revision let the tower float and the palms touch the map link. Anchoring the tower to the waterline and moving the boat strip independently solved both. A second review at 960 × 660 found the Tamil link below the viewport during the pinned sequence. A wider reading column, a two-line Tamil title and a height limit on the tower kept the link and the lantern in view. Phones keep all four years available manually so longer text can scroll freely.
+- `tests/craft.mjs` now checks landmark alignment, crop coverage and lighthouse position, year order and link visibility in both scroll directions. `tests/features.mjs` checks three distinct market speeds with WebGL unavailable, before opting into video. No new dependencies or media were added to the app.
+
+### Verification
+
+Both rounds of `npm run check` (83 tests and the production build check) and `npm run qa` (25 suites) passed on Node 26.15.0. Final visual checks covered the following.
+
+- At 390 × 844, a 170px scroll moved Central 6.1px, the pedestrians 30.7px and the auto 76.2px in Chromium and WebKit. Before this follow-up those distances were 3.7, 18 and 47.8px. Firefox also showed three distinct speeds. All 30 samples entering and returning from night across the three engines in English light and Tamil dark were free of black rows. The comparison stopped moving after a manual adjustment in all six runs.
+- The postcard gap measured 0px across ten viewport and language combinations from 320 to 1920px. The pinned panel height at 1024 × 820 in Tamil stayed at 748px for all four years. At 1366 × 768 in English it stayed at 691px. Each year was reachable in reverse.
+- Separate 320px checks in both languages showed zero scroll-driven displacement after images decoded and zero horizontal overflow under reduced motion, low power and a saved pause. In 44 Home regions, the minimum sampled contrast across 290 text samples was 5.34 to 1.
+
+| Production Chromium, final build | Result |
+| --- | ---: |
+| Mobile Lighthouse performance / accessibility | 94 / 100 |
+| Mobile LCP / CLS | 2.364 s / 0.00020 |
+| Initial foreground transfer, 390 / 1440 | 573 / 764 kB |
+| Average frame rate, 390 / 1440 | 60.0 / 59.9 fps |
+| 95th percentile frame interval, 390 / 1440 | 16.8 / 16.7 ms |
+| Scroll tasks over 50 ms | 0 |
+
+The 8.5-second scroll profiles started after the hero settled. The initial request lists excluded map, 3D film and video. The foreground measurements exclude the separate offline installation, which last measured 12.80 MB in the Round 2 audit. A fresh installation including that cache exceeds the 900 kB target. The tests used browser emulation. Physical phone performance, tilt and screen reader use remain unverified.
+
+Open `test-results/parallax/review.html` locally to compare full scrolls at 390 × 844 and 1440 × 900 in both languages. The `before` videos come from the last Round 2 production build. The `final` directory holds the new videos, frame sheets, test logs, contrast and motion reports. The additional viewport captures and geometry measurements are in `final-layout`. These outputs stay outside the published guide.

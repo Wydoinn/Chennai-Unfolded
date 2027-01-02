@@ -102,7 +102,7 @@ void main(){
   // Lift the printed sun in the sky plane only. Keep the silhouette pinned
   // to the shore, and carry the same displacement into the evening grade.
   vec2 sunCenter=vec2(1254.,359.);
-  vec2 lift=vec2(46.,118.)*rise;
+  vec2 lift=vec2(36.,90.)*rise;
   float solarMask=sky*(1.-smoothstep(228.,315.,distance(p,sunCenter)));
   vec2 skyPoint=p+lift*solarMask;
   vec3 c = texture(coast,skyPoint/paper).rgb;
@@ -122,9 +122,11 @@ void main(){
     c += surf*(.038*swell + vec3(1.,.88,.48)*smoothstep(.56,1.,glitter)*(.16+.52*reflection));
   }
   if(point.x>645. && point.x<1050. && point.y<545. && dark<.78) c=mix(kite(c,point,sky),c,smoothstep(.57,.78,dark));
-  if(point.y>530. && abs(point.x-anchor)<270.) {
+  if(point.y>530.-76.*rise && abs(point.x-anchor)<270.) {
     // Hinge the flag at the mast, roll about the waterline, then reflect the hull.
-    vec2 b=(point-vec2(anchor,776.)+travel*(1.05-mask.r)) / (anchor>900.?.66:1.);
+    // The boat sits nearer than the skyline. Keep it on the water as
+    // the distant shore recedes behind the controls.
+    vec2 b=(point-vec2(anchor,776.-76.*rise)+travel*(1.05-mask.r)) / (anchor>900.?.66:1.);
     b -= vec2(13.*sin(phase)+3.*cos(4.*phase), 4.3*sin(4.*phase)+1.9*sin(7.*phase+.5));
     float roll=.021*sin(4.*phase+.85)+.009*sin(7.*phase);
     b=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*b;

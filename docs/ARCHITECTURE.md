@@ -50,7 +50,11 @@ Plans store up to seven days with five stops per day. A shared URL opens a previ
 
 ## Media and accessibility
 
-[The day controller](../src/home/day.js) reads native scroll geometry in the [shared animation queue](../src/shared/frames.js). Each callback requests another frame only while it has work to do. The queue sleeps in a hidden tab. The view abort signal disconnects the observers and releases scene resources. The morning rail keeps its own native scrolling. The 1914 comparison reserves space on Home and requests the two layers as it approaches the viewport. The Home margin reuses the decoded historical sheet. Scrolling adjusts the divider until a pointer, focus or input event hands it to the reader. Time Travel keeps manual control of that comparison and replaces only its article when the visitor scrubs the timeline.
+[The day controller](../src/home/day.js) reads native scroll geometry in the [shared animation queue](../src/shared/frames.js). Each callback requests another frame only while it has work to do. The queue sleeps in a hidden tab. The view abort signal disconnects the observers and releases scene resources. Page restoration and changes to the size of the guide also request a frame.
+
+The painted skyline, shade and landmark targets move together. The tide shader positions the nearer boat separately. A fallback video waiting for playback leaves the scroll effects active. Saving a pause, choosing low power or requesting reduced motion stops them. The morning rail keeps its native horizontal scrolling. The lighthouse uses the actual distance travelled by its sticky panel. The four readings share a grid cell on desktop so changing years cannot change that distance. Phones keep the year buttons and animate the shore as it enters the viewport.
+
+The 1914 comparison reserves space on Home and requests the two layers as it approaches the viewport. The Home margin reuses the decoded historical sheet. Scrolling adjusts the divider until the reader uses or focuses a comparison control. A swipe starting on the caption leaves the divider automatic. Time Travel keeps manual control of that comparison and replaces only its article when the visitor scrubs the timeline.
 
 An observer with a 520px margin starts the street, lighthouse and Park Town prints ahead of the viewport. The night renderer has a transparent drawing buffer with a full-size decoded print underneath it. WebGL context loss removes the canvas. A separate gradient spans the join even while the image is loading. The postcard rail still defers offscreen prints.
 

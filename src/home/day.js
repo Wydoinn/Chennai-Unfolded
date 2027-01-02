@@ -1,10 +1,12 @@
 import { frameFor, cancelFrame } from '../shared/frames.js'
-import { reduced, lite } from '../shared/ui.js'
+import { reduced, lite, get } from '../shared/ui.js'
 import { selectLight } from './lights.js'
 
 const clamp = (n) => Math.min(1, Math.max(0, n))
 export function mountDay(main, signal, loadComparison) {
   const hero = main.querySelector('.hero')
+  // The cover renderer is optional. Honour an explicit pause even while it loads.
+  hero.classList.toggle('quiet', get('paused', false) === true)
   const intro = hero.querySelector('.intro')
   const seam = main.querySelector('.daybreak')
   const morning = main.querySelector('.morning')
@@ -12,16 +14,16 @@ export function mountDay(main, signal, loadComparison) {
   const sun = main.querySelector('.sun-track i')
   const street = main.querySelector('.street')
   const layers = [
-    ['.street-sun', -14, 18],
-    ['.station-print', -5, 1],
-    ['.arcade', -12, 0],
-    ['.market-goers', -17, 0],
-    ['.auto-print', -67, 0],
-    ['.flowers', -21, 1],
+    ['.street-sun', -41, 42],
+    ['.station-print', -5, 10],
+    ['.arcade', -12, -3],
+    ['.market-goers', -17, -4],
+    ['.auto-print', -65, -2],
+    ['.flowers', -22, -7],
   ].map(([selector, x, y]) => [street.querySelector(selector), x, y])
   const passages = [...main.querySelectorAll('.wayside')].map((path) => ({
     region: path.parentElement,
-    frames: [...path.querySelectorAll('.frame img')],
+    frames: [...path.querySelectorAll('.frame img')].map((img) => ({ img, card: img.closest('.card') })),
     thread: path.querySelector('svg'),
   }))
   const sunset = main.querySelector('.sunset')
@@ -29,6 +31,7 @@ export function mountDay(main, signal, loadComparison) {
   const tower = field.querySelector('.tower')
   const boats = field.querySelector('.fishing-boats')
   const globe = field.querySelector('.setting-sun')
+  const photo = field.querySelector('.light-photo')
   const opts = { signal, passive: true }
   const quiet = matchMedia('(prefers-reduced-motion: reduce)')
   const still = () => reduced() || hero.classList.contains('quiet')
@@ -45,8 +48,9 @@ export function mountDay(main, signal, loadComparison) {
   for (const type of ['pointerdown', 'focusin', 'input'])
     map.addEventListener(
       type,
-      () => {
-        reading = true
+      (event) => {
+        // Starting a touch scroll over a caption must not take over the divider.
+        if (event.target.closest('input, button')) reading = true
       },
       opts,
     )
@@ -74,10 +78,11 @@ export function mountDay(main, signal, loadComparison) {
     if (frozen && staticPainted) return
     staticPainted = frozen
     const cover = hero.getBoundingClientRect()
-    const block = morning.getBoundingClientRect()
     const dusk = sunset.getBoundingClientRect()
-    const track = dusk.height - field.parentNode.offsetHeight
-    const strip = prints.getBoundingClientRect()
+    const ascent = field.parentNode.getBoundingClientRect()
+    const track = dusk.height - ascent.height
+    const pinned = track > 1 && !frozen
+    const phase = pinned ? clamp((ascent.top - dusk.top) / track) : 0
     // Each depth plane crosses the viewport once. Read all geometry before drawing.
     function crossing(node, bleed = 0) {
       if (frozen) return 0
@@ -87,45 +92,59 @@ export function mountDay(main, signal, loadComparison) {
         ? null
         : clamp((innerHeight - rect.top) / (innerHeight + rect.height)) - 0.5
     }
+    const sunrise = crossing(morning)
+    const rail = crossing(prints)
     const market = crossing(street)
     const paths = passages.map(({ region }) => crossing(region))
     const chart = crossing(map, 0.5)
-    const evening = crossing(sunset)
+    // On portrait screens the art enters well after the reading. Follow the
+    // visible shore at the foot of the article, independent of text length.
+    const shoreHeight = Math.min(innerHeight * 0.55, dusk.height)
+    const shoreline = clamp(1 - dusk.bottom / (innerHeight + shoreHeight))
     const archive = revealMap && !reading ? crossing(sheet) : null
     const progress = frozen ? 0 : clamp(scrollY / cover.height)
     if (cover.bottom > -100 || frozen) {
-      intro.style.transform = 'translate3d(0,' + progress * -64 + 'px,0)'
+      // The sky shade and the interactive pins must travel with the skyline.
+      hero.style.setProperty('--shore-drift', progress * 12 + '%')
+      intro.style.transform = `translate3d(0,${progress * -86}px,0)`
       seam.style.transform = 'translate3d(' + (progress - 0.5) * 9 + '%,0,0)'
     }
-    if ((block.bottom > 0 && block.top < innerHeight) || frozen) {
-      const position = frozen ? 0.5 : clamp((innerHeight - block.top) / (innerHeight + block.height))
-      sun.style.transform =
-        'translate3d(' + (position - 0.5) * -42 + 'vw,' + -Math.sin(position * Math.PI) * 7 + 'vw,0)'
-      const offset = frozen ? 0 : clamp((innerHeight - strip.top) / (innerHeight + strip.height)) - 0.5
-      prints.style.setProperty('--drift', offset * 18 + '%')
+    if (sunrise !== null) {
+      sun.style.transform = `translate3d(${sunrise * -42}vw,${-Math.cos(sunrise * Math.PI) * 7}vw,0)`
+    }
+    if (rail !== null) {
+      prints.style.setProperty('--drift', rail * 15 + '%')
+      prints.style.setProperty('--stagger', rail * 2.8 + 'vw')
     }
     if (chart !== null) paper.style.transform = `translate3d(0,${chart * -22}%,0)`
     if (archive !== null) revealMap(Math.round(clamp(0.48 - archive * 1.15) * 100))
     if (market !== null) {
-      for (const [el, x, y] of layers) el.style.transform = `translate3d(${market * x}%,${market * y}%,0)`
+      // Pan most quickly while the vehicle is fully on screen.
+      const pan = Math.sin(market * Math.PI) / 2
+      for (const [el, x, y] of layers) el.style.transform = `translate3d(${pan * x}%,${market * y}%,0)`
     }
     passages.forEach(({ frames, thread }, i) => {
       const offset = paths[i]
       if (offset === null) return
       thread.style.transform = `translate3d(${offset * 22}%,0,0)`
-      frames.forEach((img, j) => {
-        img.parentElement.style.transform = `translate3d(0,${offset * (j ? -10 : 9)}%,0)`
+      frames.forEach(({ img, card }, j) => {
+        // The first arch starts on the cut edge of the street print.
+        card.style.translate = `0 ${j ? -9 * offset : 5 * (offset + 0.5)}%`
         img.style.translate = `0 ${-9 + offset * (j ? 15 : -14)}%`
       })
     })
-    if (evening !== null) {
-      const height = track > 1 && !frozen ? clamp((cover.top + scrollY - dusk.top) / track) - 0.5 : evening
-      tower.style.transform = `translate3d(0,${-height * 12}%,0)`
-      boats.style.transform = `translate3d(${height * 19}%,0,0)`
-      globe.style.transform = `translate3d(${height * 39}%,${height * 66}%,0)`
+    if (frozen || (dusk.top < innerHeight + 80 && dusk.bottom > -80)) {
+      // Anchor the masonry to its base. Only the sun travels below the horizon.
+      const offset = frozen ? 0 : (pinned ? phase : shoreline) - 0.5
+      tower.style.transform = `scale(${1 + offset * 0.23})`
+      boats.style.transform = `translate3d(${offset * 6}%,0,0)`
+      globe.style.transform = `translate3d(${offset * 20}%,${offset * 102}%,0)`
+      photo.style.translate = `0 ${offset * -8}%`
     }
-    if (!frozen && track > 1 && dusk.top < innerHeight && dusk.bottom > 0) {
-      const phase = clamp((cover.top + scrollY - dusk.top) / track)
+    if (!pinned || dusk.top >= innerHeight || dusk.bottom <= 0) {
+      lastStep = -1
+      manual = false
+    } else {
       const step = Math.round(phase * 3)
       if (step !== lastStep) {
         lastStep = step
@@ -196,11 +215,17 @@ export function mountDay(main, signal, loadComparison) {
   const update = () => frameFor(travel)
   addEventListener('scroll', update, opts)
   addEventListener('resize', update, opts)
+  // Text, image decoding or a restored scroll position can change the scene
+  // geometry even when the reader hasn't touched the scroll wheel.
+  const size = new ResizeObserver(update)
+  size.observe(main)
+  addEventListener('pageshow', update, opts)
   quiet.addEventListener('change', update, opts)
   hero.querySelector('.motion').addEventListener('click', update, opts)
   signal.addEventListener(
     'abort',
     () => {
+      size.disconnect()
       cancelFrame(travel)
       cancelFrame(jumpFrame)
       observer.disconnect()

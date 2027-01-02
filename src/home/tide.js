@@ -11,7 +11,8 @@ export async function mountTide(host, signal) {
   const pause = host.querySelector('[data-action=motion]')
   const dial = host.querySelector('.light-dial')
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = motion.matches || get('paused', false) === true
+  let userPaused = get('paused', false) === true
+  let paused = motion.matches || userPaused
   let frame = 0,
     last = 0,
     time = 0,
@@ -35,7 +36,8 @@ export async function mountTide(host, signal) {
   view.setAttribute('aria-hidden', 'true')
   const opts = { signal }
   const ready = () => {
-    host.classList.toggle('quiet', paused)
+    // A video waiting for opt-in is independent of scroll-driven artwork.
+    host.classList.toggle('quiet', userPaused || motion.matches)
     pause.title = t(paused ? 'Play painting' : 'Pause painting', paused ? 'ஓவியத்தை இயக்கு' : 'ஓவியத்தை நிறுத்து')
     pause.setAttribute('aria-label', pause.title)
     pause.innerHTML = icon(paused ? 'Play' : 'Pause', 16)
@@ -98,6 +100,7 @@ export async function mountTide(host, signal) {
     } else if (active() && draw) frame = frameFor(paint)
   }
   function fit() {
+    followScroll()
     const ratio = art.clientWidth / host.clientWidth
     boatX = ratio > 1.1 ? 1816 - (1816 / ratio) * 0.46 : 655
     const scale = Math.min(devicePixelRatio, 1.55, 1920 / art.clientWidth)
@@ -189,7 +192,9 @@ export async function mountTide(host, signal) {
     () => {
       paused = !paused
       userPlayed = true
-      save('paused', paused)
+      userPaused = paused
+      save('paused', userPaused)
+      followScroll()
       if (!paused && !draw && !video) void start()
       update()
     },
@@ -211,7 +216,7 @@ export async function mountTide(host, signal) {
   motion.addEventListener(
     'change',
     () => {
-      paused = motion.matches || get('paused', false) === true
+      paused = motion.matches || userPaused || (!!video && !userPlayed && !video.currentSrc)
       if (!paused && !draw && !video) void start()
       update()
     },
@@ -233,18 +238,15 @@ export async function mountTide(host, signal) {
     },
     opts,
   )
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (visible && !paused) {
-        scroll = 4 * Math.min(1, scrollY / host.clientHeight)
-        dirty = true
-      }
-    },
-    { passive: true, signal },
-  )
+  function followScroll() {
+    if (!visible || paused) return
+    scroll = 4 * Math.min(1, Math.max(0, scrollY / host.clientHeight))
+    dirty = true
+  }
+  window.addEventListener('scroll', followScroll, { passive: true, signal })
   const watch = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
+    followScroll()
     update()
   })
   watch.observe(host)

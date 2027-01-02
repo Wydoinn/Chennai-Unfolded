@@ -32,6 +32,80 @@ const check = async (name) => {
 }
 const snap = async (name) => p.screenshot({ path: 'test-results/check-' + name + '.jpg', quality: 91 })
 const active = (sel) => p.evaluate((s) => document.activeElement.matches(s), sel)
+// Check the moving frames, including the ends of the scroll range where a
+// translated print can expose its background even if the page never overflows.
+async function checkParallax() {
+  const { art, pins, movement, gaps } = await p.evaluate(async () => {
+    await document.fonts.ready
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect()
+    const at = async (y) => {
+      scrollTo(0, y)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    }
+    await at(0)
+    const origin = box('.hero picture').top
+    await at(160)
+    const art = box('.hero picture').top
+    const pins = box('.landmarks').top
+    const movement = art + scrollY - origin
+    const rail = box('.prints').top + scrollY
+    const gaps = []
+    for (const y of [
+      rail - innerHeight + 30,
+      rail - innerHeight / 2,
+      rail + box('.prints').height - 30,
+      rail - 100,
+    ]) {
+      await at(y)
+      for (const frame of document.querySelectorAll('.print-image')) {
+        const { top, bottom } = frame.getBoundingClientRect()
+        const image = frame.querySelector('img').getBoundingClientRect()
+        if (image.top > top + 1 || image.bottom < bottom - 1)
+          gaps.push([y, image.top - top, bottom - image.bottom])
+      }
+    }
+    return { art, pins, movement, gaps }
+  })
+  assert.ok(movement > 4 && movement < 160, 'skyline moves more slowly than the control strip')
+  assert.ok(Math.abs(art - pins) < 1, 'landmark targets follow the illustration')
+  assert.deepEqual(gaps, [], 'postcards cover the complete crop in both scroll directions')
+}
+async function checkLightTravel(width, height, lang) {
+  await p.setViewportSize({ width, height })
+  await p.evaluate((l) => localStorage.setItem('chennai-language', l), lang)
+  await p.goto(base)
+  await p.waitForSelector('.hero canvas.visible')
+  await p.evaluate(() => document.fonts.ready)
+  const rows = await p.evaluate(async () => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect()
+    const start = box('.sunset').top + scrollY - box('header').height
+    const travel = box('.sunset').height - box('.ascent').height
+    const result = []
+    for (const t of [0, 0.33, 0.67, 1, 0.67, 0.33, 0]) {
+      scrollTo(0, start + t * travel)
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      result.push({
+        year: document.querySelector('[data-light][aria-pressed=true]').textContent,
+        height: box('.sunset').height,
+        top: box('.ascent').top,
+        linkBottom: box('.field-copy > .inline').bottom,
+      })
+    }
+    return result
+  })
+  assert.deepEqual(
+    rows.map((r) => r.year),
+    ['1796', '1844', '1894', '1977', '1894', '1844', '1796'],
+  )
+  assert.ok(
+    rows.every((r) => Math.abs(r.height - rows[0].height) < 1 && Math.abs(r.top - rows[0].top) < 1),
+    'lighthouse track and pinned panel stay stable while the reading changes',
+  )
+  assert.ok(
+    rows.every((r) => r.linkBottom <= height),
+    'the map link stays in view while pinned',
+  )
+}
 const errors = []
 p.on('pageerror', (e) => errors.push(e.message))
 try {
@@ -196,6 +270,7 @@ try {
   await p.waitForSelector('.hero canvas.visible')
   const requests = await p.evaluate(() => performance.getEntriesByType('resource').map((x) => x.name))
   assert.ok(!requests.some((n) => /assets\/(scene|rooftops|map)-|scenes\/cinema|park-town/.test(n)))
+  await checkParallax()
   await p.locator('.journeys').scrollIntoViewIfNeeded()
   const finale = p.locator('.park-town canvas')
   await finale.waitFor()
@@ -206,11 +281,15 @@ try {
   await p.waitForTimeout(700)
   assert.ok(!left.equals(await finale.screenshot()))
   await snap('park-town')
+  await checkLightTravel(1024, 820, 'ta')
+  await checkLightTravel(960, 660, 'ta')
+  await checkLightTravel(1366, 768, 'en')
   // Stop just before the mobile seam. The backing print should already be
   // decoded when the first part of the scene enters, even on a fresh visit.
   await p.setViewportSize({ width: 390, height: 844 })
   await p.goto(base)
   await p.waitForSelector('.hero canvas.visible')
+  await checkParallax()
   const night = p.locator('.park-town')
   await night.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - innerHeight - 160))
   await night.locator('img[src]').evaluate((img) => img.decode())

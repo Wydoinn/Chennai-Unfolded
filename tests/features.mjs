@@ -178,6 +178,21 @@ try {
   await fallback.goto(base)
   await fallback.waitForSelector('.hero video', { state: 'attached' })
   await fallback.waitForTimeout(300)
+  const pan = await fallback.evaluate(async () => {
+    const road = document.querySelector('.street')
+    const positions = async (y) => {
+      scrollBy(0, road.getBoundingClientRect().top - y)
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      return ['.station-print', '.market-goers', '.auto-print'].map(
+        (sel) => road.querySelector(sel).getBoundingClientRect().left,
+      )
+    }
+    const first = await positions(430),
+      second = await positions(250)
+    scrollTo(0, 0)
+    return first.map((x, i) => Math.abs(x - second[i]))
+  })
+  assert.ok(pan[0] > 1 && pan[1] > pan[0] && pan[2] > pan[1], 'three depths still move before video opt-in')
   assert.equal(movieRequests, 0)
   await fallback.click('[data-action=motion]')
   await fallback.waitForSelector('.hero video.visible')

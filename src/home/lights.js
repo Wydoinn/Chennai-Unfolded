@@ -31,8 +31,8 @@ const lights = [
 ]
 function copy(i) {
   const [, id, en, ta] = lights[i]
-  return `<p>${t(en, ta)}</p><div class="row"><button class="primary" data-story="${id}" data-light-story="${i}">${name(lightPhotos[i])}${icon('ArrowUpRight', 18)}</button>
-  ${link(sources.light, 'DGLL')}</div>`
+  return `<div class="light-copy${i === 3 ? ' passage' : ''}" ${i === 3 ? '' : 'inert aria-hidden="true"'}><p>${t(en, ta)}</p><div class="row"><button class="primary" data-story="${id}" data-light-story="${i}">${name(lightPhotos[i])}${icon('ArrowUpRight', 18)}</button>
+  ${link(sources.light, 'DGLL')}</div></div>`
 }
 export const lightPhotos = lights.map(([year, id, en, ta], lightIndex) => {
   const place = byId.get(id)
@@ -87,7 +87,7 @@ export function lightStudy() {
     <div class="field-copy"><p class="eyebrow">${icon('Waves')} ${t('Maritime history', 'கடல்சார் வரலாறு')}</p>
       <h2>${t('Four lights of Madras', 'மதராசின் நான்கு கலங்கரை விளக்கங்கள்')}</h2>
       <div class="tabs">${lights.map(([y], i) => `<button aria-pressed="${i === 3}" data-light="${i}">${y}</button>`).join('')}</div>
-      <div class="passage" aria-live="polite">${copy(3)}</div>
+      <div class="passages" aria-live="polite">${lights.map((_, i) => copy(i)).join('')}</div>
       ${href('map', icon('Map', 16) + t('Follow the lights on the map', 'வரைபடத்தில் காண்க'), 'inline', '&amp;mode=walk&amp;route=fort,highcourt,light')}
     </div>
     <figure class="light-photo">${photo(3, true)}</figure>
@@ -98,7 +98,15 @@ export function selectLight(host, index) {
   host
     .querySelectorAll('[data-light]')
     .forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.light) === index)))
-  host.querySelector('.passage').innerHTML = copy(index)
+  // Overlap the four readings in one grid cell so switching to a longer
+  // Tamil passage cannot change the scroll track or push the next scene.
+  host.querySelectorAll('.light-copy').forEach((reading, i) => {
+    const current = i === index
+    reading.classList.toggle('passage', current)
+    reading.inert = !current
+    if (current) reading.removeAttribute('aria-hidden')
+    else reading.setAttribute('aria-hidden', 'true')
+  })
   const panel = host.querySelector('.light-photo')
   const previous = panel.querySelector('img')
   const oldIndex = previous.closest('button').dataset.lightPhoto

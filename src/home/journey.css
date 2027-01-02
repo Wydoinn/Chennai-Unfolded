@@ -1,3 +1,14 @@
+/* The shoreline, its lighting and the landmark targets are one plane.
+   Leave the control strip in the foreground and clip the moving print behind it. */
+.hero picture,
+.hero::before,
+.hero .landmarks {
+  translate: 0 var(--shore-drift, 0%);
+}
+.hero .coast-strip {
+  z-index: 1;
+}
+
 /* Morning streets */
 .hero,
 .sunset,
@@ -53,6 +64,9 @@
   color: var(--moonlight);
 }
 .prints {
+  --rail-room: calc(1.5vw + 6px);
+  padding-block: var(--rail-room);
+  margin-block: calc(-1 * var(--rail-room));
   grid-auto-columns: 28%;
   gap: clamp(20px, 3vw, 55px);
   align-items: start;
@@ -61,8 +75,10 @@
 }
 .prints .print {
   padding-block: 5px;
+  translate: 0 var(--stagger, 0px);
 }
 .prints .print:nth-child(even) {
+  translate: 0 calc(-1 * var(--stagger, 0px));
   margin-top: 4.5vw;
 }
 .print-image {
@@ -74,8 +90,13 @@
   aspect-ratio: 0.94;
 }
 .print-image img {
-  height: 112%;
-  translate: 0 calc(-5% + var(--drift, 0%));
+  /* 120% height leaves 16.67% of the image to travel. The whole
+     range, including the far ends of the rail, stays inside that allowance. */
+  height: 120%;
+  translate: 0 calc(-8.333% + var(--drift, 0%));
+}
+.print:nth-child(even) .print-image img {
+  translate: 0 calc(-8.333% - var(--drift, 0%));
 }
 .print-legend .title {
   font-size: clamp(25px, 2.75vw, 56px);
@@ -95,7 +116,7 @@
   isolation: isolate;
   overflow: clip;
   position: relative;
-  height: clamp(212px, 30vw, 770px);
+  height: max(246px, 33vw);
   margin-top: 2vw;
   background: linear-gradient(#ffdfad, #ffe9bd 62%, #f8ddae);
 }
@@ -115,28 +136,36 @@
   bottom: 0;
 }
 .street-sun {
-  background: #f97031;
-  width: 16%;
+  background: linear-gradient(#f36c2b, #ea4718);
+  width: 14%;
   aspect-ratio: 1;
   border-radius: 50%;
-  left: 51%;
-  bottom: 32%;
+  left: 51.5%;
+  bottom: 37%;
+}
+.street-sun::after {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#b1431799 0 0.6deg, transparent 0.6deg 5deg);
+  mask-image: radial-gradient(closest-side, transparent 85%, black 86%, transparent 99%);
 }
 .street-stage .station-print {
   width: 77%;
   left: 7%;
-  bottom: 6%;
+  bottom: 5%;
   mix-blend-mode: multiply;
   mask-image: linear-gradient(90deg, transparent 14%, black 29% 69%, transparent 86%);
 }
 .arcade {
-  left: -6%;
-  width: 113%;
+  left: -9%;
+  width: 118%;
   mask-image: linear-gradient(90deg, black 31%, transparent 35%);
   clip-path: polygon(0 0, 13% 0, 19% 8%, 27% 4%, 34% 14%, 35% 100%, 0 100%);
 }
 .market-goers {
-  width: 110%;
+  width: 114%;
   right: -12%;
   mask-image: linear-gradient(90deg, transparent 60%, black 66%);
   clip-path: polygon(
@@ -179,8 +208,8 @@
   filter: drop-shadow(0 5px 4px #46250652);
 }
 .flowers {
-  width: 164%;
-  left: -9%;
+  width: 172%;
+  left: -18%;
   clip-path: polygon(0 100%, 0 70%, 4% 64%, 9% 65%, 10% 73%, 14% 79%, 17% 81%, 19% 90%, 18% 100%);
 }
 .street::after {
@@ -495,6 +524,10 @@
   padding: clamp(62px, 7vw, 140px) var(--edge) clamp(144px, 13vw, 275px) 20vw;
 }
 .beach-print {
+  --boat-width: 126vw;
+  /* Keep the horizon below the links on wide, shallow viewports. */
+  --water-edge: min(-4vw, 16svh - var(--boat-width) * 0.097);
+  --horizon: calc(var(--boat-width) * 0.097 + var(--water-edge));
   background: linear-gradient(var(--dusk-paper), #ffd3a1 60px, #f9b67c 73%, #f1804b);
   position: absolute;
   z-index: -1;
@@ -506,6 +539,7 @@
   position: absolute;
   inset: auto 0 0;
   height: min(6vw, 100px);
+  z-index: 2;
   background: linear-gradient(transparent, var(--night-edge));
 }
 .beach-print img {
@@ -513,9 +547,15 @@
   position: absolute;
 }
 .beach-print .tower {
-  bottom: -15vw;
-  left: -25%;
-  width: 65%;
+  /* The base is at 64% of the square crop. Keep it level with the
+     horizon at 54% of the shore strip even on a 320px screen. */
+  /* The visible height at full magnification is about 61% of the crop. */
+  --tower-width: min(59vw, 1120px, max(430px, (100svh - var(--head) - var(--horizon) - 26px) * 1.6));
+  bottom: calc(var(--horizon) - 0.36 * var(--tower-width));
+  left: calc(9.45% - var(--tower-width) * 0.55);
+  width: var(--tower-width);
+  z-index: 1;
+  mask-image: linear-gradient(black 53%, transparent 64%);
   /* Only the painted tower, without the postcard sky or shoreline. */
   clip-path: polygon(
     46.5% 64%,
@@ -535,14 +575,14 @@
     59% 26%,
     61% 64%
   );
-  transform-origin: bottom;
+  transform-origin: 55% 64%;
 }
 .setting-sun {
   position: absolute;
-  width: 29%;
+  width: 23%;
   aspect-ratio: 1;
   left: -6%;
-  bottom: 17%;
+  bottom: 18%;
   border-radius: 50%;
   background: linear-gradient(#ffb031, #ee5323 74%);
   box-shadow:
@@ -550,11 +590,13 @@
     0 0 0 3.8vw #ffcb581e;
 }
 .beach-print .fishing-boats {
-  left: -9%;
-  width: 124%;
-  bottom: -6vw;
+  /* Allow for travel at both ends of the shore. Palms stay to the left
+     of the copy, while the sea covers the entire width. */
+  left: -19.5%;
+  width: var(--boat-width);
+  bottom: var(--water-edge);
   mix-blend-mode: multiply;
-  clip-path: polygon(0 0, 59% 0, 59% 48%, 75% 48%, 76% 53%, 85% 53%, 85% 44%, 100% 44%, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 59% 0, 59% 38%, 77% 38%, 78% 55%, 86% 55%, 86% 38%, 100% 38%, 100% 100%, 0 100%);
 }
 .ascent .light-photo {
   rotate: 2deg;
@@ -603,13 +645,23 @@
   color: var(--ink);
   margin-top: 10px;
 }
-.ascent .field .passage {
-  min-height: 15em;
+.ascent .field .passages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
-.ascent .field .passage:lang(ta) {
-  min-height: 21em;
+.ascent .light-copy {
+  grid-area: 1/1;
+  display: grid;
+  align-content: start;
 }
-.ascent .field .passage p {
+.ascent .light-copy[aria-hidden='true'] {
+  visibility: hidden;
+}
+.ascent .light-copy[aria-hidden='true'] p {
+  animation: none;
+}
+.ascent .field .light-copy p {
   margin: 16px 0;
 }
 .ascent .field .field-copy .inline {
@@ -621,7 +673,7 @@
 .ascent .inline:hover {
   color: #632107;
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 780px) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 960px) and (min-height: 660px) {
   html:not(.lite) .hero:not(.quiet) ~ .sunset::after {
     content: '';
     display: block;
@@ -629,21 +681,46 @@
   }
   .ascent .field {
     min-height: calc(100svh - var(--head));
-    padding-block: clamp(40px, 5vw, 96px) clamp(144px, 12vw, 235px);
+    padding-block: clamp(22px, 4svh, 64px) clamp(120px, 12vw, 25svh);
+  }
+  .ascent .field .study-photo {
+    aspect-ratio: auto;
+    height: min(29vw, 43svh);
+  }
+  .ascent .field figcaption {
+    min-height: 3.5em;
+  }
+  .ascent .field-copy > .inline {
+    margin-top: 10px;
+  }
+  .ascent .field .light-copy p {
+    line-height: 1.55;
+  }
+  .ascent .field .light-copy p:lang(ta) {
+    line-height: 1.65;
+  }
+  .ascent .field .field-copy .tabs {
+    margin-block: 16px 0;
   }
   .sunset .ascent {
     position: sticky;
     top: var(--head);
   }
 }
+@media (min-width: 960px) and (max-width: 1199px) {
+  .ascent .field {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 2.5vw;
+  }
+}
 @media (min-width: 960px) {
   .field-copy {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     column-gap: 1.6vw;
     align-content: center;
   }
-  .field-copy > :not(.passage, .tabs) {
+  .field-copy > :not(.passages, .tabs) {
     grid-column: 1/-1;
   }
   .ascent .field-copy .tabs {
@@ -663,9 +740,11 @@
     grid-template-columns: 1fr;
     padding: 72px var(--edge) clamp(130px, 24vw, 230px);
   }
-  .ascent .field .passage,
-  .ascent .field .passage:lang(ta) {
-    min-height: 0;
+  .ascent .field .passages {
+    display: block;
+  }
+  .ascent .light-copy[aria-hidden='true'] {
+    display: none;
   }
   .ascent .field .tabs {
     width: 100%;
@@ -681,15 +760,16 @@
     padding: 12px;
     margin-left: 22%;
   }
+  .beach-print {
+    --boat-width: max(135vw, 735px);
+    --water-edge: -32px;
+  }
   .beach-print .tower {
-    width: min(115%, 740px);
+    --tower-width: min(115vw, 740px);
     left: max(-48%, -308px);
-    bottom: max(-22vw, -144px);
   }
   .beach-print .fishing-boats {
-    width: max(135%, 735px);
-    left: -12%;
-    bottom: -32px;
+    left: -16%;
   }
   .setting-sun {
     width: min(58%, 440px);
@@ -762,6 +842,12 @@ html:lang(ta)
   font: 600 clamp(26px, 3.7vw, 72px)/1.4 var(--sans);
   letter-spacing: 0;
 }
+@media (min-width: 960px) {
+  html:lang(ta) .ascent .field h2 {
+    max-width: none;
+    font-size: clamp(28px, min(2.78vw, 5.5svh), 66px);
+  }
+}
 @media (max-width: 760px) {
   .morning .features .editions {
     align-items: end;
@@ -792,10 +878,10 @@ html:lang(ta)
     top: 25vw;
   }
   .street-stage {
-    width: max(132%, 584px);
+    width: max(132%, 636px);
   }
   .street {
-    height: clamp(185px, 42vw, 320px);
+    height: max(216px, 44vw);
   }
   .noon .time-map {
     min-height: 0;
