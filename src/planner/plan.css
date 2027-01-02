@@ -374,8 +374,15 @@
     padding: 0;
     gap: 0;
     background: var(--wash);
+    isolation: isolate;
+  }
+  /* The train is printed on opaque white. Tint the illustration against
+     light stock in both themes and let the text use the selected palette. */
+  [data-theme='dark'] .planner .departure-board .plan-start {
+    background: #ffedce;
   }
   .departure-board .plan-start > div {
+    background: var(--wash);
     width: 100%;
     padding: clamp(18px, 2.5vw, 48px);
     border-top: 2px dashed var(--line);
@@ -400,6 +407,7 @@
     padding: 0;
     background: #fff;
     mix-blend-mode: multiply;
+    border-radius: 0;
   }
   .departure-board .ideas {
     margin: 0;

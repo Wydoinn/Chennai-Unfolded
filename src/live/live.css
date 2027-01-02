@@ -247,12 +247,13 @@
 /* The clock and model print share a horizon. A missing model leaves the clock alone. */
 .live .live-panels {
   display: grid;
-  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.4vw 4vw;
   margin: 0 0 2rem;
 }
 .live .almanac {
   display: grid;
+  grid-row: 1/3;
   align-content: space-between;
   background: #0a3438;
   color: #fff6e2;
@@ -307,7 +308,7 @@
 .live .live-panels .station-forecast {
   border-top: 4px solid var(--rust);
   grid-column: 2;
-  grid-row: 1/3;
+  grid-row: 1;
 }
 .live [data-live='forecast'] p {
   padding: 0.8em 0;
@@ -330,7 +331,7 @@
   border-radius: 2px;
 }
 .live .live-panels .station-air {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 2;
 }
 .live .station-air .live-value {

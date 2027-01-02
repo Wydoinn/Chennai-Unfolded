@@ -197,39 +197,59 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   border-radius: 2px;
   box-shadow: none;
 }
+/* Join the empty page to the cover. Filled collections keep their own
+   scrolling spread and the cover can stick alongside them. */
+.album:has(#results > .empty) {
+  gap: 0;
+  align-items: stretch;
+  box-shadow: var(--shadow-panel);
+}
+.album:has(#results > .empty) .album-cover {
+  position: relative;
+  top: 0;
+  margin: 0;
+  box-shadow: none;
+}
 .saved-page #results .empty {
+  --gutter: clamp(22px, 4vw, 86px);
+  min-height: 100%;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto 1.35fr;
   justify-items: start;
-  gap: 20px;
+  gap: clamp(16px, 2vw, 40px);
   text-align: left;
-  padding: 3vw 2vw 5vw;
-  margin: 24px 0;
-  border-bottom: 1px solid var(--line);
+  background: var(--wash);
+  padding: clamp(22px, 2vw, 42px) 0 0;
+  isolation: isolate;
 }
 .saved-page .empty > span {
   align-self: end;
-  font: clamp(28px, 3vw, 58px)/1.19 var(--display);
+  margin-inline: var(--gutter);
+  max-width: 21ch;
+  text-wrap: balance;
+  font: clamp(28px, 4vw, 72px)/1.14 var(--display);
   letter-spacing: -0.035em;
 }
 .saved-page .empty > span:lang(ta) {
   font: 500 clamp(20px, 2.1vw, 44px)/1.55 var(--sans);
   letter-spacing: 0;
+  max-width: none;
 }
 .saved-page .empty .primary {
   align-self: start;
+  margin-left: var(--gutter);
 }
 .empty-postcard {
-  width: 95%;
-  justify-self: center;
-  margin-bottom: 1.5vw;
-  transform: rotate(-3deg);
-  border: 10px solid var(--paper);
-  box-shadow:
-    0 4px 19px #18342b24,
-    0 0 0 1px var(--line);
-  background: #fbf4e7;
-  object-fit: contain;
+  align-self: end;
+  order: 1;
+  width: 100%;
   height: auto;
+  margin-top: 1vw;
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .empty-postcard {
+  mix-blend-mode: normal;
+  filter: sepia(0.35) saturate(1.15) brightness(0.95);
 }
 .saved-page #results > .grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -414,19 +434,9 @@ html:lang(ta) .page.discover .album-cover .atlas-head h1 {
   }
 }
 @media (max-width: 640px) {
-  .saved-page #results > .grid,
-  .saved-page #results .empty {
+  .saved-page #results > .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 30px;
-  }
-  .saved-page #results .empty {
-    gap: 16px;
-    padding-bottom: 34px;
-  }
-  .saved-page .empty-postcard {
-    width: 91%;
-    justify-self: center;
-    margin-bottom: 12px;
   }
   .saved-page .card:nth-child(3n + 2) {
     margin: 0;

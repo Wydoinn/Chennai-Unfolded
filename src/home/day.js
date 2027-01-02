@@ -23,7 +23,7 @@ export function mountDay(main, signal, loadComparison) {
   ].map(([selector, x, y]) => [street.querySelector(selector), x, y])
   const passages = [...main.querySelectorAll('.wayside')].map((path) => ({
     region: path.parentElement,
-    frames: [...path.querySelectorAll('.frame img')].map((img) => ({ img, card: img.closest('.card') })),
+    cards: [...path.querySelectorAll('.card')],
     thread: path.querySelector('svg'),
   }))
   const sunset = main.querySelector('.sunset')
@@ -123,14 +123,13 @@ export function mountDay(main, signal, loadComparison) {
       const pan = Math.sin(market * Math.PI) / 2
       for (const [el, x, y] of layers) el.style.transform = `translate3d(${pan * x}%,${market * y}%,0)`
     }
-    passages.forEach(({ frames, thread }, i) => {
+    passages.forEach(({ cards, thread }, i) => {
       const offset = paths[i]
       if (offset === null) return
       thread.style.transform = `translate3d(${offset * 22}%,0,0)`
-      frames.forEach(({ img, card }, j) => {
-        // The first arch starts on the cut edge of the street print.
-        card.style.translate = `0 ${j ? -9 * offset : 5 * (offset + 0.5)}%`
-        img.style.translate = `0 ${-9 + offset * (j ? 15 : -14)}%`
+      cards.forEach((card, j) => {
+        // Carry each entire photograph, its label and bookmark together.
+        card.style.translate = `0 ${j ? -8 * offset : 6 * offset}%`
       })
     })
     if (frozen || (dusk.top < innerHeight + 80 && dusk.bottom > -80)) {

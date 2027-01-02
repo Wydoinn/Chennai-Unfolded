@@ -70,6 +70,33 @@ async function checkParallax() {
   assert.ok(Math.abs(art - pins) < 1, 'landmark targets follow the illustration')
   assert.deepEqual(gaps, [], 'postcards cover the complete crop in both scroll directions')
 }
+async function checkHighlights() {
+  const cards = await p.locator('.wayside .card').all()
+  assert.equal(cards.length, 4)
+  for (const card of cards) {
+    await card.scrollIntoViewIfNeeded()
+    await card.locator('.frame img[src]').evaluate((img) => img.decode())
+    const { id, fits, attached } = await card.evaluate((el) => {
+      const img = el.querySelector('.frame img')
+      const frame = img.parentElement.getBoundingClientRect()
+      const save = el.querySelector('.save')
+      const mark = save.getBoundingClientRect()
+      return {
+        id: save.dataset.id,
+        fits:
+          Math.abs(frame.height - (frame.width * img.naturalHeight) / img.naturalWidth) < 2 &&
+          Math.abs(img.getBoundingClientRect().height - frame.height) < 1,
+        attached:
+          mark.left >= frame.left &&
+          mark.right <= frame.right &&
+          mark.top >= frame.top &&
+          mark.bottom <= frame.bottom,
+      }
+    })
+    assert.ok(fits, id + ' preserves the full photograph')
+    assert.ok(attached, id + ' bookmark stays inside the photograph')
+  }
+}
 async function checkLightTravel(width, height, lang) {
   await p.setViewportSize({ width, height })
   await p.evaluate((l) => localStorage.setItem('chennai-language', l), lang)
@@ -281,6 +308,7 @@ try {
   await p.waitForTimeout(700)
   assert.ok(!left.equals(await finale.screenshot()))
   await snap('park-town')
+  await checkHighlights()
   await checkLightTravel(1024, 820, 'ta')
   await checkLightTravel(960, 660, 'ta')
   await checkLightTravel(1366, 768, 'en')
@@ -314,6 +342,7 @@ try {
     [...strip],
   )
   assert.equal(blackRows, 0, 'no black rows across the night entrance')
+  await checkHighlights()
   await p.evaluate(() => localStorage.setItem('scape:lite', 'true'))
   await p.goto(base + '?view=map&place=marina')
   await p.waitForSelector('.local')

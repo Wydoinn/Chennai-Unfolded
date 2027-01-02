@@ -264,6 +264,7 @@
 .noon .time-map {
   min-height: clamp(610px, 55vw, 930px);
   border: 0;
+  padding-block: clamp(18px, 2vw, 36px) clamp(24px, 2vw, 40px);
 }
 .noon .time-map[inert] .sheet-layout {
   visibility: hidden;
@@ -318,6 +319,7 @@
 }
 .inland .highlights {
   padding-top: 0;
+  padding-bottom: clamp(8px, 1.2vw, 24px);
 }
 .highlights .section-line {
   align-items: baseline;
@@ -355,35 +357,48 @@
 }
 .wayside .tile {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
-  gap: 1.6vw;
+  gap: clamp(12px, 1.3vw, 28px);
   color: var(--ink);
 }
 .wayside .card:last-child {
-  margin-top: 9vw;
+  margin-top: 4vw;
 }
 .wayside .frame {
-  width: 48%;
+  width: 50%;
   flex: none;
-  aspect-ratio: 1;
-  border-radius: 50% 50% 0 0;
+  align-self: start;
+  aspect-ratio: auto;
+  border-radius: 0;
 }
-.wayside .card:last-child .frame {
-  border-radius: 50%;
-}
-.coast-path .wayside .frame {
-  aspect-ratio: 1.3;
-  border-radius: 0 50% 50% 0;
-}
+/* Central's clock and the basilica cross nearly touch the top of the
+   original prints. Let each photo determine its own height. */
 .wayside .frame img {
-  height: 122%;
-  translate: 0 -9%;
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+.wayside [data-story='kapali'] .frame {
+  border-radius: 50% 50% 0 0 / 18% 18% 0 0;
+}
+.wayside [data-story='santhome'] .frame {
+  width: 38%;
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
 }
 .wayside .card .save {
-  inset: auto auto 2px 0;
+  inset: 12px auto auto 12px;
+}
+/* Leave room for the curved corners above the two towers. */
+.wayside .card [data-id='kapali'] {
+  top: 16%;
+}
+.wayside .card [data-id='santhome'] {
+  top: 11%;
 }
 .wayside .desc {
-  padding: 12px 4px;
+  padding: 8px 0;
+  min-width: 0;
 }
 .wayside .desc small {
   color: var(--ink);
@@ -398,14 +413,14 @@
   letter-spacing: 0;
 }
 .coast-path {
-  padding-bottom: 1vw;
+  padding-block: clamp(20px, 2vw, 34px) clamp(12px, 1.4vw, 30px);
 }
 @media (min-width: 911px) {
   .highlights {
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
-    column-gap: 6vw;
+    column-gap: 4vw;
     grid-template-rows: auto 1fr;
     align-items: center;
   }
@@ -419,7 +434,7 @@
   .highlights .section-line {
     grid-column: 2;
     gap: 1vw;
-    margin: calc(var(--overlap) + 3vw) 0 2vw;
+    margin: calc(var(--overlap) + 1.8vw) 0 1.4vw;
   }
   .highlights .section-line h2 {
     font-size: clamp(42px, 5.2vw, 108px);
@@ -430,20 +445,16 @@
   .highlights .wayside .card:first-of-type {
     grid-area: 1/1/3;
     align-self: start;
+    margin-top: calc(var(--overlap) * 0.45);
   }
   .highlights .card:first-of-type .tile {
     display: block;
   }
   .highlights .card:first-of-type .frame {
     width: 100%;
-    aspect-ratio: 1.2;
-    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
-  }
-  .highlights .card:first-of-type .save {
-    inset: auto 0 1.6vw auto;
   }
   .highlights .card:first-of-type .desc {
-    padding-right: 54px;
+    padding-top: 15px;
   }
   .highlights .card:first-of-type .title {
     font-size: clamp(32px, 3.6vw, 72px);
@@ -451,15 +462,9 @@
   .highlights .card:first-of-type .title:lang(ta) {
     font-size: clamp(20px, 2.3vw, 48px);
   }
-  .highlights .card:last-child .frame {
-    width: 50%;
-  }
   .highlights .wayside > svg {
     inset: 8% -8% auto;
     mask-image: linear-gradient(90deg, black 50%, transparent 72% 90%, black);
-  }
-  .coast-path .wayside .frame {
-    width: 56%;
   }
 }
 @media (max-width: 910px) {
@@ -476,24 +481,28 @@
     display: block;
   }
   .wayside .card {
-    width: 94%;
+    width: 100%;
   }
   .wayside .card:last-child {
-    margin: 4vw 0 0 auto;
+    margin: clamp(12px, 3vw, 24px) 0 0;
   }
   .wayside .card:last-child .tile {
     flex-direction: row-reverse;
     text-align: right;
   }
+  .wayside .card .save {
+    left: 4px;
+    border: 6px solid transparent;
+    background-clip: padding-box;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .wayside .card :is([data-id='central'], [data-id='marina']) {
+    top: 4px;
+  }
   .wayside .card:last-child .save {
     left: auto;
-    right: 0;
-  }
-  .wayside .tile {
-    gap: 4vw;
-  }
-  .wayside .frame {
-    width: 46%;
+    right: 4px;
   }
   .wayside .desc {
     min-width: 0;
@@ -892,6 +901,17 @@ html:lang(ta)
   }
   .highlights .section-line .inline {
     flex: none;
+  }
+  /* Let the blue in the sea meet the sky above Park Town. Finish the
+     transition before the painted crescent, even on the shortest crop. */
+  [data-view='home'] {
+    --night-edge: #103b45;
+  }
+  .beach-print::after {
+    height: clamp(16px, 4vw, 28px);
+  }
+  .park-town::after {
+    background: linear-gradient(var(--night-edge), transparent 8%, transparent 90%, var(--midnight));
   }
   .journeys .flight {
     font-size: 14px;

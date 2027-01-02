@@ -234,3 +234,22 @@ Both rounds of `npm run check` (83 tests and the production build check) and `np
 The 8.5-second scroll profiles started after the hero settled. The initial request lists excluded map, 3D film and video. The foreground measurements exclude the separate offline installation, which last measured 12.80 MB in the Round 2 audit. A fresh installation including that cache exceeds the 900 kB target. The tests used browser emulation. Physical phone performance, tilt and screen reader use remain unverified.
 
 Open `test-results/parallax/review.html` locally to compare full scrolls at 390 × 844 and 1440 × 900 in both languages. The `before` videos come from the last Round 2 production build. The `final` directory holds the new videos, frame sheets, test logs, contrast and motion reports. The additional viewport captures and geometry measurements are in `final-layout`. These outputs stay outside the published guide.
+
+## Photo framing and guide polish
+
+This pass preserves the layouts, navigation and media from `157285d`.
+
+- **Home.** At both widths, the enlarged square and round crops cut the top off Chennai Central and San Thome Basilica. In `src/home/journey.css` Central and Marina now use the full rectangular photographs. Kapaleeshwarar and San Thome use shallow arches over the sky. Each photograph sets its own height, including the portrait of the basilica. `src/home/day.js` moves the complete stop so its image, bookmark and label stay together. The first pass left some bookmarks outside the image when a short caption centred the group. Aligning the photo to the leading edge and keeping a 44px control inside the frame fixed the drift. Reduced the gaps around the map and between the two coastal stops.
+- **Night.** The mobile join previously covered the painted crescent with a reddish haze. A short transition through the dark blue of the water now ends before the moon. The original desktop treatment and the backing image behind the depth renderer remain in place.
+- **Plan.** Multiplying the train print against the dark panel hid most of its detail. In `src/planner/plan.css` and `src/styles/atlas.css` the illustration now blends with a light paper background independent of the text panel. Checked the street, lighthouse, night scene, Saved artwork, Discover, Time Travel, walk and filled plan in dark mode.
+- **Live and Saved.** In `src/live/live.css` the desktop clock spans the height of the weather and air quality panels in two equal columns. Checked the loaded and unavailable states. In `src/catalog/index.css` the empty collection joins the album cover to a single facing page, with the illustration at its foot. Filled albums keep their scrolling layout.
+
+### Review
+
+Open `test-results/polish/review.html` for 48 pairs covering 390 × 844 and 1440 × 900, English and Tamil, light and dark. The first Live captures showed the loading message. The comparison uses extra captures from `before-live` with the original Live stylesheet after the feeds settled. The desktop clock may differ by a minute. The default comparison uses the app's model responses. The project's weather fixture and the unavailable state were checked separately.
+
+On Node 26.15.0, `npm run check` passed 83 tests and the production build check. All 25 `npm run qa` suites passed. `tests/craft.mjs` now checks all four photos against their original proportions and verifies that their bookmark targets fit inside them at both widths. The final screenshots had no horizontal overflow. Eight additional 320px checks in low power and reduced motion passed. Thirty mobile night samples across Chromium, WebKit and Firefox showed no black rows. Across 44 Home regions the lowest of 286 text contrast samples was 5.37 to 1.
+
+The mobile Lighthouse run scored 93 for performance and 100 for accessibility, with 2.408 s LCP and 0.008 CLS. Initial foreground transfer was 573 kB at 390px and 764 kB at 1440px. The two 8.5-second scroll profiles averaged 60.0 and 59.9 fps with no tasks over 50 ms. These are browser measurements with the service worker blocked for the foreground profiles. The separate offline installation still exceeds 900 kB and was outside this visual pass. Physical device performance and screen reader operation remain unverified. No new media, dependencies or external services were added.
+
+The local scroll comparison in `test-results/polish/scroll.html` pairs the four previous production recordings with the final English and Tamil scrolls. All four pairs played and scrubbed together.

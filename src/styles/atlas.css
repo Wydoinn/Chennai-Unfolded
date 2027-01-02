@@ -662,11 +662,9 @@ button.inline:hover {
   color: var(--paper);
 }
 
-[data-theme='dark'] :is(.mast, .plan-start) img {
+[data-theme='dark'] .mast img {
   mix-blend-mode: normal;
   border-radius: var(--radius-card);
-}
-[data-theme='dark'] .mast img {
   aspect-ratio: 4;
   height: auto;
   object-fit: cover;
