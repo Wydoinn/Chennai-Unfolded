@@ -187,4 +187,9 @@ export async function mountTimeMap(root, signal, image) {
   resize.observe(viewer)
   select(0)
   root.classList.add('available')
+  return (value) => {
+    if (value === range.valueAsNumber) return
+    range.valueAsNumber = value
+    clip()
+  }
 }

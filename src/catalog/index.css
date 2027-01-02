@@ -133,16 +133,42 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
     font-size: 16px;
   }
   [data-view='atlas'] .discover #results > .grid {
-    display: block;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px clamp(12px, 3.6vw, 24px);
   }
-  [data-view='atlas'] #results .card {
-    margin-bottom: 32px;
+  [data-view='atlas'] .discover #results .grid > .card:nth-child(n) {
+    grid-column: auto;
+    overflow-wrap: anywhere;
+  }
+  [data-view='atlas'] .discover #results .grid > .card:first-child {
+    grid-column: 1/-1;
   }
   [data-view='atlas'] #results .card:nth-child(n) .frame {
-    height: clamp(190px, 62vw, 410px);
+    height: clamp(118px, 34vw, 230px);
+  }
+  [data-view='atlas'] #results .card:first-child .frame {
+    height: clamp(150px, 46vw, 315px);
   }
   [data-view='atlas'] #results .card:nth-child(n) .title {
+    font-size: clamp(19px, 5.2vw, 30px);
+  }
+  [data-view='atlas'] #results .card:first-child .title {
     font-size: clamp(26px, 7.5vw, 44px);
+  }
+  html:lang(ta) [data-view='atlas'] .discover #results .card:not(:first-child) .title {
+    font-size: clamp(16px, 4.4vw, 24px);
+  }
+  [data-view='atlas'] .card:not(:first-child) .save {
+    top: 6px;
+    right: 6px;
+  }
+  [data-view='atlas'] .card .illustrated {
+    max-width: calc(100% - 12px);
+    left: 6px;
+    bottom: 6px;
+  }
+  [data-view='atlas'] .card .teaser {
+    -webkit-line-clamp: 2;
   }
   .discover .teaser {
     font-size: var(--text-label);
@@ -172,9 +198,9 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   box-shadow: none;
 }
 .saved-page #results .empty {
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
-  gap: 22px 7vw;
+  gap: 20px;
   text-align: left;
   padding: 3vw 2vw 5vw;
   margin: 24px 0;
@@ -193,7 +219,9 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   align-self: start;
 }
 .empty-postcard {
-  grid-row: 1/3;
+  width: 95%;
+  justify-self: center;
+  margin-bottom: 1.5vw;
   transform: rotate(-3deg);
   border: 10px solid var(--paper);
   box-shadow:
@@ -204,7 +232,7 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   height: auto;
 }
 .saved-page #results > .grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: clamp(28px, 3.3vw, 77px);
   padding: 20px 1vw 40px;
@@ -270,9 +298,119 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   background: var(--metadata);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='16'%3E%3Cpath d='M0 3 Q10 0 20 3 T40 3T60 3T80 3M0 8 Q10 5 20 8T40 8T60 8T80 8M0 13Q10 10 20 13T40 13T60 13T80 13' stroke='black' fill='none'/%3E%3C/svg%3E");
 }
-@media (max-width: 1000px) {
-  .saved-page #results > .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* A bound cover stays next to the open collection as pages grow. */
+.album {
+  display: grid;
+  grid-template-columns: minmax(0, 0.48fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 5vw;
+  margin-block: 1vw 4vw;
+}
+.album-cover {
+  position: sticky;
+  top: calc(var(--head) + 12px);
+  display: grid;
+  padding: clamp(20px, 2.7vw, 54px);
+  color: #fff4de;
+  background: #123f3e;
+  border-left: 8px double #cf9f6a;
+  box-shadow: 0 6px 14px #092f3222;
+}
+.page.discover .album-cover .atlas-head {
+  padding: 0;
+}
+.page.discover .album-cover .atlas-head h1 {
+  color: inherit;
+  font-size: clamp(48px, 5.6vw, 120px);
+  text-wrap: balance;
+}
+html:lang(ta) .page.discover .album-cover .atlas-head h1 {
+  font-size: clamp(25px, 3vw, 60px);
+  line-height: 1.55;
+}
+.album-cover h1:after {
+  background: #ffa577;
+}
+.album-prints {
+  display: flex;
+  justify-content: center;
+  padding: 2.1vw 0 3.3vw;
+}
+.album-prints img {
+  width: 49%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: rotate(-11deg);
+  border: 6px solid #fff6df;
+  box-shadow: 1px 4px 8px #08222240;
+}
+.album-prints img + img {
+  transform: translateY(8%) rotate(10deg);
+  margin-left: -12%;
+}
+.album-cover .saved-tabs {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.album-cover .saved-tabs button {
+  border: 0;
+  border-top: 1px solid #e9d0a066;
+  min-height: 48px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  justify-content: start;
+  padding: 8px;
+}
+.album-cover .saved-tabs button[aria-pressed='true'] {
+  background: #f9d096;
+  color: #092f32;
+}
+.album-cover .saved-tabs button:focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 900px), (max-height: 800px) {
+  .album-cover {
+    position: relative;
+    top: 0;
+  }
+}
+@media (max-width: 900px) {
+  .album {
+    display: block;
+  }
+  .album-cover {
+    grid-template-columns: minmax(0, 1fr) 30%;
+    align-items: center;
+    gap: 16px 4px;
+    padding: 16px 12px 12px;
+    margin-bottom: 18px;
+  }
+  .album-prints img {
+    width: 50%;
+    border-width: 3px;
+  }
+  .album-cover .saved-tabs {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .album-cover .saved-tabs button {
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(12px, 3vw, 15px);
+    padding: 6px 2px;
+    overflow-wrap: anywhere;
+  }
+  .album-cover .saved-tabs button:lang(ta) {
+    font-size: clamp(12px, 3vw, 15px);
+  }
+  .page.discover .album-cover .atlas-head h1 {
+    font-size: clamp(34px, 8vw, 56px);
+  }
+  html:lang(ta) .page.discover .album-cover .atlas-head h1 {
+    font-size: clamp(22px, 5.6vw, 40px);
   }
 }
 @media (max-width: 640px) {
@@ -292,5 +430,10 @@ html:lang(ta) [data-view='atlas'] .discover #results .card .title {
   }
   .saved-page .card:nth-child(3n + 2) {
     margin: 0;
+  }
+}
+@media (max-width: 360px) {
+  html[lang] .page.discover .album-cover .atlas-head h1 {
+    font-size: 26px;
   }
 }

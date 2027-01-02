@@ -1380,7 +1380,7 @@ html:has(.explorer.expanded) {
   }
 }
 
-/* A single lower sheet leaves the centre and the attribution strip clear. */
+/* The key and the photo sheet share the same map framing and attribution clearance. */
 .explorer {
   --radius-panel: 3px;
   --radius-md: 2px;
@@ -1408,46 +1408,148 @@ html:has(.explorer.expanded) {
   box-shadow: none;
   border-radius: 2px;
 }
-@media (min-width: 960px) and (min-height: 710px) {
-  .explorer .place-sheet {
-    width: min(37vw, 510px);
-    min-width: 385px;
-    max-height: calc(var(--map-height) - 170px);
-    overflow: auto;
+@media (min-height: 700px) {
+  .explorer .city-key {
+    width: min(370px, calc(100% - 2 * var(--gutter)));
+    max-width: none;
+    background: #0b3538;
+    color: #fff2d8;
+    padding: 16px 20px;
+    border-left: 5px solid #ed753a;
+    border-radius: 0;
   }
-  .explorer .place-sheet .listing {
-    padding: 0;
-    gap: 20px;
-    align-items: stretch;
+  .city-key strong {
+    display: block;
+    font: 400 clamp(25px, 2.25vw, 38px)/1.1 var(--display);
+    letter-spacing: -0.04em;
+  }
+  .city-key strong:lang(ta) {
+    font: 550 clamp(17px, 1.5vw, 24px)/1.5 var(--sans);
+    letter-spacing: 0;
+  }
+  .city-key small {
+    color: inherit;
+    margin-top: 6px;
+  }
+  .city-key .map-fly {
+    border-radius: 0;
+    background: #ffca94;
+    color: #0b3538;
+  }
+  .city-key .map-fly:focus-visible {
+    outline-color: white;
+  }
+}
+@media (max-width: 820px) and (min-height: 700px) {
+  .explorer .place-info .city-key {
+    left: 0;
+    width: 100%;
+    padding: 12px 16px;
+  }
+}
+.pin-position {
+  display: none;
+}
+.explorer .sheet-toggle[aria-expanded='true'] {
+  z-index: 1;
+  background: var(--paper);
+  box-shadow: var(--shadow-control);
+}
+@media (min-width: 960px) and (min-height: 710px) {
+  .explorer .map-top {
+    gap: 0;
+    background: var(--paper);
+    box-shadow: var(--shadow-panel);
+  }
+  .explorer .map-top > * {
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .explorer .map-top > :not(:first-child) {
+    border-left: 1px solid var(--line);
+  }
+  .explorer .place-sheet {
+    width: clamp(330px, 28vw, 460px);
+    max-height: calc(var(--map-height) - 196px);
+    overflow: auto;
+    border: 0;
   }
   .explorer .place-sheet #place-actions .listing {
-    padding-right: 50px;
+    display: block;
+    padding: 0;
   }
   .explorer .place-sheet .listing img {
-    width: 33%;
-    height: auto;
-    min-height: 144px;
+    display: block;
+    width: 100%;
+    height: clamp(140px, 23dvh, 305px);
     object-fit: cover;
     border-radius: 0;
   }
-  .explorer .place-sheet .listing > span {
-    padding-block: 20px;
+  .explorer .place-sheet .listing > span:not(.type-icon) {
+    position: relative;
+    display: block;
+    padding: 20px 20px 6px;
+  }
+  .pin-position {
+    display: block;
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding: 7px 16px;
+    background: #103c3f;
+    color: #fff5da;
+    font: 500 13px/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
   }
   .explorer .place-sheet .title {
-    font-size: clamp(27px, 2.25vw, 40px);
+    font-size: clamp(30px, 2.7vw, 48px);
     letter-spacing: -0.04em;
   }
   .explorer .place-sheet .title:lang(ta) {
-    font-size: clamp(20px, 1.6vw, 28px);
+    font-size: clamp(21px, 1.7vw, 32px);
     line-height: 1.5;
     letter-spacing: 0;
   }
   .explorer .sheet-actions {
-    padding: 14px;
-    border-top: 1px solid var(--line);
+    padding: 14px 20px;
   }
   .explorer .place-sheet .sheet-link {
     margin-top: 10px;
+  }
+}
+@media (max-width: 820px) and (min-height: 700px) {
+  .explorer .place-info .place-sheet {
+    border-top: 0;
+    left: 0;
+    width: 100%;
+    border-radius: 0;
+  }
+  .explorer .place-sheet #place-actions .listing {
+    padding: 0 50px 0 0;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .place-sheet .listing > span:not(.type-icon) {
+    align-self: center;
+    padding: 12px 0;
+  }
+  .explorer .place-sheet .listing img {
+    width: 32%;
+    min-height: 118px;
+    height: auto;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .explorer .place-sheet .title {
+    font-size: clamp(22px, 5.9vw, 30px);
+  }
+  .explorer .place-sheet .title:lang(ta) {
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  .explorer .place-sheet .sheet-actions {
+    padding-block: 10px;
+    border-top: 1px solid var(--line);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

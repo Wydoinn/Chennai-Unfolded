@@ -214,13 +214,13 @@ function suggestions(list) {
  </section>`
 }
 function emptyDay() {
-  return `<div class="plan-start"><div>
+  return `<div class="departure-board"><div><div class="plan-start"><div>
  <h2>${t('Where will you start?', 'எங்கிருந்து தொடங்கலாம்?')}</h2>
  <p>${t('Choose up to five stops. Add a second to compare walking, cycling and driving times.', 'ஐந்து இடங்கள் வரை தேர்வு செய்யலாம். இரண்டாவது இடத்தைச் சேர்த்த பின் நடை, மிதிவண்டி மற்றும் வாகனப் பயண நேரங்களை ஒப்பிடலாம்.')}</p>
  <div class="row">${dayActions([])}${href('atlas', t('Browse places', 'இடங்களைப் பார்') + icon('ArrowRight', 17), 'inline')}</div></div>
  <img src="./images/art/prints/metro.webp" alt=""></div>
- ${suggestions([])}
- <section class="ideas"><h2>${t('Ready-made days', 'ஒரு நாள் பயணங்கள்')}</h2><div class="route-ideas">${ideas(true)}</div></section>
+ ${suggestions([])}</div>
+ <section class="ideas"><h2>${t('Ready-made days', 'ஒரு நாள் பயணங்கள்')}</h2><div class="route-ideas">${ideas(true)}</div></section></div>
  ${updatesFor('season')}`
 }
 export function schedulePanel(node) {
@@ -239,6 +239,27 @@ export function schedulePanel(node) {
       node.textContent = t('Planner unavailable. Reload when online.', 'இணையம் வந்ததும் மீண்டும் முயலுங்கள்.')
     })
 }
+// North-up, local equirectangular projection. Only draw the direct legs
+// between stops, separately from the asynchronously routed journeys.
+function routeSketch(list, total) {
+  const origin = byId.get(list[0]).coordinates
+  const cos = Math.cos((origin[1] * Math.PI) / 180)
+  const points = list.map((id) => {
+    const [lng, lat] = byId.get(id).coordinates
+    return [(lng - origin[0]) * cos, origin[1] - lat]
+  })
+  const axis = (i) => points.map((p) => p[i])
+  const spans = [0, 1].map((i) => Math.max(...axis(i)) - Math.min(...axis(i)))
+  const scale = 1 / Math.max(spans[0] / 150, spans[1] / 87, 1e-7)
+  const offset = [90, 58].map((c, i) => c - (Math.min(...axis(i)) + spans[i] / 2) * scale)
+  const projected = points.map((point) => point.map((n, i) => (n * scale + offset[i]).toFixed(2)))
+  return `<div class="route-sketch"><div><small>${list.length} ${t('stops', 'இடங்கள்')}</small><strong>${km(total)}</strong>${t('Straight line', 'நேர்கோடு')}</div>
+  <svg viewBox="0 0 180 116" aria-hidden="true">
+    <polyline points="${projected.join(' ')}" stroke="#ffaf6b" stroke-width="3" fill="none" />
+    ${projected.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" stroke="#fff1d2" stroke-width="2.5" fill="${i === 0 ? '#d64719' : '#0b3538'}"/>`).join('')}
+  </svg></div>`
+}
+
 export function planner(copyResult) {
   const list = days[day]
   const expanded = document.querySelector('#schedule-plan')?.open
@@ -276,7 +297,7 @@ export function planner(copyResult) {
    !list.length && !shared
      ? undo + emptyDay()
      : `<div class="plan"><div>
- ${undo}<div class="row day-actions">${dayActions(list)}${list.length ? `<button class="inline" data-action="print">${t('Print this day', 'அச்சிடு')}</button>` : ''}</div>
+ ${undo}${list.length > 1 ? routeSketch(list, total) : ''}<div class="row day-actions">${dayActions(list)}${list.length ? `<button class="inline" data-action="print">${t('Print this day', 'அச்சிடு')}</button>` : ''}</div>
  ${stops || `<p>${t('No stops on this day', 'இந்த நாளில் இடங்கள் இல்லை')}</p>`}
  ${updatesFor('plan', list)}</div>
  ${

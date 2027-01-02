@@ -75,10 +75,11 @@ export function atlas(isSaved, selected = 'places', query = new URLSearchParams(
   }
   if (!isSaved && (section === 'rail' || section === 'bus'))
     return `<section class="wrap page discover transit-atlas"><div class="section-line atlas-head mast"><h1>${section === 'rail' ? t('Suburban rail & MRTS', 'புறநகர் & பறக்கும் ரயில்') : t('Chennai buses', 'மாநகரப் பேருந்துகள்')}</h1></div>${tabs()}<div id="transport"><p role="status">${t('Loading routes…', 'தடங்கள் ஏற்றப்படுகின்றன…')}</p></div></section>`
+  if (isSaved) return `<section class="wrap page discover">${savedContent()}</section>`
   const metro = section === 'metro'
-  return `<section class="wrap page discover${!isSaved && metro ? ' transit-atlas metro-atlas' : ''}"><div class="section-line atlas-head mast"><h1>${isSaved ? t('Saved places', 'சேமித்த இடங்கள்') : metro ? t('Chennai Metro', 'சென்னை மெட்ரோ') : t('Discover Chennai', 'சென்னை இடங்கள்')}</h1>
+  return `<section class="wrap page discover${metro ? ' transit-atlas metro-atlas' : ''}"><div class="section-line atlas-head mast"><h1>${metro ? t('Chennai Metro', 'சென்னை மெட்ரோ') : t('Discover Chennai', 'சென்னை இடங்கள்')}</h1>
 </div>
- ${isSaved ? savedContent() : discoverContent(metro)}</section>`
+ ${discoverContent(metro)}</section>`
 }
 function discoverContent(metro) {
   return `${tabs()}
@@ -102,13 +103,17 @@ function savedContent() {
     ['recent', 'Recent', 'சமீபத்தில்'],
   ]
   return `<div class="saved-page">
+  <div class="album">
+  <div class="album-cover">
+  <div class="atlas-head"><h1>${t('Saved places', 'சேமித்த இடங்கள்')}</h1></div>
+  <div class="album-prints" aria-hidden="true"><img src="./images/art/cards/kapali.webp" alt=""><img src="./images/art/cards/elliot.webp" alt=""></div>
   <div class="tabs saved-tabs">${tabs
     .map(
       ([key, en, ta]) =>
         `<button data-section="${key}" aria-pressed="${filters.section === key}">${t(en, ta)}</button>`,
     )
     .join('')}</div>
-  <div id="results">${results(true)}</div>
+  </div><div id="results">${results(true)}</div></div>
   <section class="saved-tools">
     <h2 id="manage-saved" tabindex="-1">${t('Manage saved items', 'சேமித்தவற்றை நிர்வகி')}</h2>
     <div class="row">${href('atlas', icon('TrainFront', 18) + t('Saved rail', 'சேமித்த ரயில்கள்'), 'inline', '&amp;section=rail&amp;tab=saved')}

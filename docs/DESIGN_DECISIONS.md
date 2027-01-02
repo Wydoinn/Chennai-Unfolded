@@ -150,3 +150,53 @@ After a refresh in Safari, the first click on the moon changed the text immediat
 The regression in `tests/edition.mjs` simulates the missing artwork mask and checks the rendered title pixels in both directions at scroll position zero. It failed on the original CSS. I reproduced the issue on the live site in Safari and verified the local fix there. The WebKit recording showed 14 frames with the dark header over a bright title background before the fix and zero after. The lowest sampled dark-mode title contrast across both languages and all three lighting states was 5.89 to 1.
 
 Node 26 check and all 25 QA suites passed. WebKit comparisons before and after a 30px scroll covered all nine views at 1440px in English and 390px in Tamil. No other view showed the issue. A headless Firefox recording included partially drawn frames, including parts of the header. All 48 direct Firefox captures and 48 WebKit captures during repeated switches and scrolls passed. Physical phones were not tested. Logs, recordings and the first-click comparison are in `test-results/repaint`.
+
+## Round 2 · Following the coast
+
+### Baseline and storyboard
+
+The checkout was clean. On Node 26.15.0 the original check passed 83 tests plus the build check. All 25 QA suites passed. Captured four continuous Home scrolls and 32 inner-view screenshots in Chromium at 390 × 844 and 1440 × 900, in English and Tamil. Evidence for each pass lives under `test-results/coromandel/round2-*`. The two sets of scrolls follow the full length of the document over 14.5 seconds, with a pause at each end.
+
+The original recordings showed a strong moving cover, then a succession of unrelated edges. The flat bus, repeated place tiles and lighthouse outline changed the medium of the illustration. At the night entrance the panorama could start painting only after reaching the screen. The inner pages spent their first screen on similar titles and small separate panels.
+
+The new sequence follows the shapes of the existing prints. Water curls into the postcards. A passing auto crosses Central. The painted station gives way to its photographic arch, then a trail passes through the 1914 map and reaches Marina. The sun goes behind the tower, the boat crosses the foreground and the horizon darkens into the clock tower at Park Town.
+
+### Home and motion
+
+Changed `src/home/{home,street,day,lights,rooftops}.js`, `src/home/journey.css`, `src/main.js` and `src/history/time-map.js`. The six market layers move at different rates on the shared frame queue. The auto travels furthest. The archive reveals the present-day street layer as it enters and hands control to the first pointer, focus or input event. The registered slider, keyboard controls and all four stops remain available with motion turned off. A 520px lead gives the night print time to decode and the transparent WebGL canvas keeps it visible through a cleared frame. The closing plan link stays outside the panorama.
+
+The first crops exposed white corners, obscured the station and showed a second sun. Recut the stalls and tower, reduced the auto and excluded the printed sun from the boat layer. Check and all 25 suites passed. The four intermediate scrolls in `round2-home` still showed a pause between the station and the comparison. The polish pass moved the Central arch up into the street, staggered the photo stops around the sheet and let a pale copy of that same map move behind its margins. The phone layout keeps the shorter travel distance between photo and label.
+
+### The guide
+
+- `src/catalog/discover.js` and `index.css` give a leading image the width of two mobile Discover columns. The other places share rows. Saved opens as a collection with a bound cover, two painted stamps, collection tabs and an open spread for the postcards. The same controls fold into a short strip on the phone.
+- `src/history/history.js` and `history.css` put the draggable time scale against ink, over a large historical plate with a projecting date panel. The first mobile prototype covered the engraving credit. Reserving the second grid row for the caption fixed the overlap.
+- `src/map/explorer.js` and `explorer.css` group the layer controls into one bar. The place key gives way to a photo panel with catalogue coordinates on wide screens. A full-width bottom sheet on taller phones keeps the pin above the actions. Short landscape screens retain the compact controls.
+- `src/planner/plan.js` and `plan.css` pair a painted train ticket with a list of ready-made days. A filled day gets a north-up sketch of its direct legs alongside the total straight-line distance. The separate travel estimates still use the routing graph. Reordering changed the example to Central, Fort and Marina in both guide recordings.
+- `src/live/live.js` and `live.css` make the clock and daylight print one large surface, with the forecast alongside, air quality below and a transport timetable across the page. The print requires current model data. In the failure recording the clock and retry controls remain available.
+- `tests/craft.mjs` adds regression checks for the mobile feature and paired results, source-link visibility, offscreen decoding and black rows across the night join. Existing assertions remain in place.
+
+The inner-view pass cleared check and all 25 QA suites. Dragging the timeline in the two recordings reached 1977 and 2015 respectively. The inner-view images and reordering, failure, timeline and map recordings are in `round2-proto-inner` and `round2-inner`. The pass used existing artwork and local data throughout. No new assets or dependencies were required.
+
+### Final review and measurements
+
+Polished `journey.css`, `home.js`, `day.js`, `explorer.js` and `explorer.css`. The second video review showed the arch taking over from the market and the archive remaining in motion until the reader takes the slider. On the phone a collapsing heading margin left a pale gap below the market. Containing the margin inside the overlapping scene removed the gap. The first contrast sample also caught the route behind Tamil metadata and small captions against the archival texture. The route now fades before the labels, the texture is lighter and the captions use the full ink colour. The architecture and artwork notes describe layer ownership and crop sources.
+
+| Production build, Chromium | Before | After |
+| --- | ---: | ---: |
+| Mobile Lighthouse performance / accessibility | 93 / 100 | 93 / 100 |
+| Mobile LCP | 2.469 s | 2.441 s |
+| Mobile CLS | 0.00036 | 0.00020 |
+| Lighthouse total blocking time during load | 244 ms | 259 ms |
+| Home foreground transfer, 390 / 1440 | 570 / 761 kB | 572 / 763 kB |
+| Scroll frame rate, 390 / 1440 | 60.0 / 59.8 fps | 60.0 / 59.9 fps |
+| 95th percentile frame interval, 390 / 1440 | 16.7 / 16.8 ms | 16.8 / 16.8 ms |
+| Scroll tasks over 50 ms | 0 | 0 |
+
+The foreground profile used cold pages with service workers blocked. The 8.5-second scroll sample began after the cover settled. Neither initial foreground request list included the map, video or 3D film. A separate first installation downloaded 12.80 MB across 355 service worker responses, in addition to the page. Counting the offline cache puts a fresh installation over 900 kB. Keeping the established offline guide available through upgrades was the reason to retain that transfer.
+
+- At 390 × 844, 30 captures entering and returning to night across Chromium, WebKit and Firefox in English light and Tamil dark showed zero black rows. After 170px of vertical scroll Chromium and WebKit moved Central 3.7px, pedestrians 18px and the auto 47.8px. In all six runs the divider moved from 61 to 44 percent and stayed at the keyboard-selected 45 percent after more scrolling.
+- All 36 reduced-motion and low-power probes at 320px had zero horizontal overflow and no moving Home canvas or video. Sixteen additional axe scans found zero violations. Automated contrast checks needed manual follow-up for layered Home and timeline text. After adjustment, 291 glyph samples in 44 Home regions had a minimum contrast of 5.0 to 1. These checks used emulated viewports. A physical mid-range phone, touch sensors on hardware and screen reader operation remain unverified.
+- The local comparison viewer `test-results/coromandel/round2-review.html` pairs all eight Home videos and 64 guide screenshots. The `round2-before` and `round2-after` directories hold recordings, frame sheets, check and QA logs, Lighthouse reports and scroll traces. Additional motion, layout and legibility measurements are in `round2-after/seam.json`, `round2-polish3/narrow.json`, `round2-polish3/ink.json` and `round2-polish2/axe.json`. The recordings and reports are local review outputs, outside the app bundle.
+
+Final Node 26.15.0 verification passed `npm run check` (83 tests and the build check), all 25 `npm run qa` suites and `git diff --check`. The viewer played all four pairs and decoded every paired screenshot locally.

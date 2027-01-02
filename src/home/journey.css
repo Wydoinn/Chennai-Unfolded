@@ -24,8 +24,7 @@
   top: 10vw;
   z-index: -1;
 }
-.sun-track i,
-.ascent:before {
+.sun-track i {
   display: block;
   width: clamp(140px, 20vw, 380px);
   aspect-ratio: 1;
@@ -87,17 +86,112 @@
 .morning .home-trails {
   margin-bottom: 0;
 }
-.street svg {
-  display: block;
-  width: 100%;
-  height: clamp(112px, 12vw, 300px);
+/* Paper skyline, station, stalls and passing auto. All crops refer to the
+   original 800 × 217 market print so they can scale as one composition. */
+.morning {
+  background: linear-gradient(var(--morning) 52%, #ffdfad 70%);
 }
 .street {
-  color: #7c3928;
+  isolation: isolate;
   overflow: clip;
-  margin-top: 3vw;
+  position: relative;
+  height: clamp(212px, 30vw, 770px);
+  margin-top: 2vw;
+  background: linear-gradient(#ffdfad, #ffe9bd 62%, #f8ddae);
+}
+.street-stage {
+  position: absolute;
+  width: max(100%, 760px);
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  aspect-ratio: 10/3;
+  mix-blend-mode: multiply;
+}
+.street-stage img,
+.street-sun {
+  position: absolute;
+  height: auto;
+  bottom: 0;
+}
+.street-sun {
+  background: #f97031;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  left: 51%;
+  bottom: 32%;
+}
+.street-stage .station-print {
+  width: 77%;
+  left: 7%;
+  bottom: 6%;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(90deg, transparent 14%, black 29% 69%, transparent 86%);
+}
+.arcade {
+  left: -6%;
+  width: 113%;
+  mask-image: linear-gradient(90deg, black 31%, transparent 35%);
+  clip-path: polygon(0 0, 13% 0, 19% 8%, 27% 4%, 34% 14%, 35% 100%, 0 100%);
+}
+.market-goers {
+  width: 110%;
+  right: -12%;
+  mask-image: linear-gradient(90deg, transparent 60%, black 66%);
+  clip-path: polygon(
+    60% 12%,
+    64% 17%,
+    65% 25%,
+    71% 21%,
+    74% 30%,
+    79% 24%,
+    80% 6%,
+    82% 0,
+    90% 0,
+    100% 100%,
+    61% 100%
+  );
+}
+.auto-print {
+  width: 74%;
+  left: 15%;
+  bottom: 1%;
+  clip-path: polygon(
+    38% 86%,
+    38% 61%,
+    39.7% 42%,
+    41% 37%,
+    49% 34%,
+    56% 38%,
+    58% 43%,
+    59.3% 66%,
+    60% 84%,
+    59% 87%,
+    59% 97%,
+    56.5% 97%,
+    55.5% 91%,
+    45% 96%,
+    44.5% 100%,
+    41.3% 100%,
+    40.8% 92%
+  );
+  filter: drop-shadow(0 5px 4px #46250652);
+}
+.flowers {
+  width: 164%;
+  left: -9%;
+  clip-path: polygon(0 100%, 0 70%, 4% 64%, 9% 65%, 10% 73%, 14% 79%, 17% 81%, 19% 90%, 18% 100%);
+}
+.street::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 12%;
+  background: linear-gradient(transparent, var(--sand));
 }
 [data-theme='dark'] .morning {
+  background: var(--morning);
   --morning: #243c3c;
   --coast-ink: #fff3d8;
 }
@@ -105,18 +199,39 @@
   background: #243c3c;
 }
 [data-theme='dark'] .street {
-  color: #ffc894;
+  background: linear-gradient(#243c3c, #ffcf91 42%, #f7b282);
 }
 [data-theme='dark'] .sun-track {
   opacity: 0.32;
 }
-/* The archive */
+/* Traces of the same 1914 sheet extend past the interactive viewer. */
 .noon {
-  background: var(--noon);
+  position: relative;
+  isolation: isolate;
 }
-[data-theme='dark'] .noon {
-  background: var(--wash);
+.chart-paper {
+  position: absolute;
+  inset: -50% 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 100%;
+  height: 200%;
+  object-fit: cover;
+  opacity: 0.075;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(transparent, black 28% 72%, transparent);
 }
+.chart-paper:not([src]) {
+  display: none;
+}
+[data-theme='dark'] .chart-paper {
+  mix-blend-mode: screen;
+  opacity: 0.05;
+}
+.noon .wrap {
+  padding-block: 0;
+}
+
 .noon .time-map {
   min-height: clamp(610px, 55vw, 930px);
   border: 0;
@@ -126,30 +241,243 @@
 }
 .noon .sheet-layout {
   border-radius: 0;
+  background: transparent;
+  overflow: visible;
 }
 .noon .sheet-aside {
   background: var(--paper);
+  align-self: center;
+  box-shadow: 0 12px 30px #1b3e3815;
+  border-top: 3px solid var(--rust);
 }
 .noon .sheet-heading {
   align-items: center;
 }
+.noon .sheet-heading .eyebrow,
+.noon #sheet-help,
+.noon .time-map figcaption,
+.noon .time-map figcaption a {
+  color: var(--ink);
+}
 .noon .sheet-heading h2 {
   margin-top: 6px;
 }
-.highlights .grid {
-  grid-template-columns: 1.45fr 1fr 1fr 1.2fr;
+/* Paired photo stops branch out on either side of the historical sheet. */
+[data-view='home'] {
+  --sand: #f9e3bb;
+  --dusk-paper: #ffd3a1;
+  --night-edge: #743c33;
 }
-.highlights .frame {
-  border-radius: 0;
-  aspect-ratio: 1.17;
+.inland {
+  --overlap: clamp(32px, 5vw, 96px);
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  margin-top: calc(-1 * var(--overlap));
+  background: linear-gradient(
+    transparent,
+    var(--sand) var(--overlap),
+    var(--noon) 30% 60%,
+    var(--dusk-paper)
+  );
+  overflow: clip;
 }
-.highlights .card:nth-child(even) {
-  margin-top: 3vw;
+[data-theme='dark'] [data-view='home'] {
+  --sand: #243c3c;
+  --noon: #193739;
+  --dusk-paper: #283b3b;
+}
+.inland .highlights {
+  padding-top: 0;
+}
+.highlights .section-line {
+  align-items: baseline;
+  margin-top: calc(var(--overlap) + 12px);
+}
+.wayside {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  align-items: flex-start;
+  isolation: isolate;
+}
+.wayside > svg {
+  position: absolute;
+  inset: 0 -8%;
+  width: 116%;
+  height: 100%;
+  z-index: -1;
+  stroke: var(--rust);
+  stroke-dasharray: 4 8;
+  stroke-width: 1.6;
+  stroke-opacity: 0.36;
+  mask-image: linear-gradient(
+    90deg,
+    black 17%,
+    transparent 30% 45%,
+    black 50% 65%,
+    transparent 76% 91%,
+    black
+  );
+  fill: none;
+}
+.wayside .card {
+  width: 47%;
+}
+.wayside .tile {
+  display: flex;
+  align-items: center;
+  gap: 1.6vw;
+  color: var(--ink);
+}
+.wayside .card:last-child {
+  margin-top: 9vw;
+}
+.wayside .frame {
+  width: 48%;
+  flex: none;
+  aspect-ratio: 1;
+  border-radius: 50% 50% 0 0;
+}
+.wayside .card:last-child .frame {
+  border-radius: 50%;
+}
+.coast-path .wayside .frame {
+  aspect-ratio: 1.3;
+  border-radius: 0 50% 50% 0;
+}
+.wayside .frame img {
+  height: 122%;
+  translate: 0 -9%;
+}
+.wayside .card .save {
+  inset: auto auto 2px 0;
+}
+.wayside .desc {
+  padding: 12px 4px;
+}
+.wayside .desc small {
+  color: var(--ink);
+}
+.wayside .title {
+  font-size: clamp(22px, 2.55vw, 54px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.wayside .title:lang(ta) {
+  font: 600 clamp(16px, 1.68vw, 36px)/1.45 var(--sans);
+  letter-spacing: 0;
+}
+.coast-path {
+  padding-bottom: 1vw;
+}
+@media (min-width: 911px) {
+  .highlights {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    column-gap: 6vw;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+  }
+  .highlights .wayside {
+    display: contents;
+  }
+  .highlights .wayside .card {
+    margin: 0;
+    width: 100%;
+  }
+  .highlights .section-line {
+    grid-column: 2;
+    gap: 1vw;
+    margin: calc(var(--overlap) + 3vw) 0 2vw;
+  }
+  .highlights .section-line h2 {
+    font-size: clamp(42px, 5.2vw, 108px);
+  }
+  .highlights .section-line .inline {
+    flex: none;
+  }
+  .highlights .wayside .card:first-of-type {
+    grid-area: 1/1/3;
+    align-self: start;
+  }
+  .highlights .card:first-of-type .tile {
+    display: block;
+  }
+  .highlights .card:first-of-type .frame {
+    width: 100%;
+    aspect-ratio: 1.2;
+    border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  }
+  .highlights .card:first-of-type .save {
+    inset: auto 0 1.6vw auto;
+  }
+  .highlights .card:first-of-type .desc {
+    padding-right: 54px;
+  }
+  .highlights .card:first-of-type .title {
+    font-size: clamp(32px, 3.6vw, 72px);
+  }
+  .highlights .card:first-of-type .title:lang(ta) {
+    font-size: clamp(20px, 2.3vw, 48px);
+  }
+  .highlights .card:last-child .frame {
+    width: 50%;
+  }
+  .highlights .wayside > svg {
+    inset: 8% -8% auto;
+    mask-image: linear-gradient(90deg, black 50%, transparent 72% 90%, black);
+  }
+  .coast-path .wayside .frame {
+    width: 56%;
+  }
+}
+@media (max-width: 910px) {
+  .highlights .section-line {
+    margin-bottom: 20px;
+  }
+  .noon .sheet-aside {
+    margin-inline: 3vw;
+  }
+  .wayside > svg {
+    mask-image: linear-gradient(transparent 38%, black 46% 54%, transparent 62%);
+  }
+  .wayside {
+    display: block;
+  }
+  .wayside .card {
+    width: 94%;
+  }
+  .wayside .card:last-child {
+    margin: 4vw 0 0 auto;
+  }
+  .wayside .card:last-child .tile {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .wayside .card:last-child .save {
+    left: auto;
+    right: 0;
+  }
+  .wayside .tile {
+    gap: 4vw;
+  }
+  .wayside .frame {
+    width: 46%;
+  }
+  .wayside .desc {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .wayside .title {
+    font-size: clamp(22px, 5.7vw, 38px);
+  }
 }
 /* A fixed reading position inside the height of the tower. */
 .sunset {
   position: relative;
-  background: var(--evening);
+  background: var(--dusk-paper);
   color: var(--coast-ink);
   --accent: #6f210e;
 }
@@ -158,31 +486,84 @@
   overflow: clip;
   isolation: isolate;
 }
-.ascent:before {
+.ascent .field {
+  grid-template-columns: 1.15fr 1fr;
+  border: none;
+  max-width: 1960px;
+  margin: 0 auto;
+  gap: 4vw;
+  padding: clamp(62px, 7vw, 140px) var(--edge) clamp(144px, 13vw, 275px) 20vw;
+}
+.beach-print {
+  background: linear-gradient(var(--dusk-paper), #ffd3a1 60px, #f9b67c 73%, #f1804b);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.beach-print::after {
   content: '';
   position: absolute;
-  right: -5vw;
-  bottom: -15vw;
-  width: 56vw;
-  background: #da5527;
-  z-index: -1;
+  inset: auto 0 0;
+  height: min(6vw, 100px);
+  background: linear-gradient(transparent, var(--night-edge));
 }
-.ascent .field {
-  grid-template-columns: 1fr 1.05fr;
-  border: none;
-  max-width: 1800px;
-  margin: 0 auto;
-  gap: 5vw;
-  padding: clamp(42px, 5vw, 94px) var(--edge) clamp(42px, 5vw, 94px) 12vw;
-}
-.tower {
-  position: absolute;
-  left: 1%;
-  width: 9%;
+.beach-print img {
   height: auto;
-  bottom: 0;
-  color: #9d331a;
-  z-index: -1;
+  position: absolute;
+}
+.beach-print .tower {
+  bottom: -15vw;
+  left: -25%;
+  width: 65%;
+  /* Only the painted tower, without the postcard sky or shoreline. */
+  clip-path: polygon(
+    46.5% 64%,
+    50% 26%,
+    47% 25%,
+    47% 18%,
+    50% 17%,
+    50% 11%,
+    54% 11%,
+    54% 9%,
+    56% 9%,
+    56% 11%,
+    58% 11%,
+    58% 17%,
+    61% 18%,
+    61% 25%,
+    59% 26%,
+    61% 64%
+  );
+  transform-origin: bottom;
+}
+.setting-sun {
+  position: absolute;
+  width: 29%;
+  aspect-ratio: 1;
+  left: -6%;
+  bottom: 17%;
+  border-radius: 50%;
+  background: linear-gradient(#ffb031, #ee5323 74%);
+  box-shadow:
+    0 0 0 1.3vw #ffcb5838,
+    0 0 0 3.8vw #ffcb581e;
+}
+.beach-print .fishing-boats {
+  left: -9%;
+  width: 124%;
+  bottom: -6vw;
+  mix-blend-mode: multiply;
+  clip-path: polygon(0 0, 59% 0, 59% 48%, 75% 48%, 76% 53%, 85% 53%, 85% 44%, 100% 44%, 100% 100%, 0 100%);
+}
+.ascent .light-photo {
+  rotate: 2deg;
+  box-shadow:
+    1px 2px 1px #70381844,
+    0 20px 38px #70381825;
+}
+.ascent .field-copy {
+  min-width: 0;
 }
 .ascent .field h2 {
   font-size: clamp(38px, 5vw, 110px);
@@ -248,7 +629,7 @@
   }
   .ascent .field {
     min-height: calc(100svh - var(--head));
-    padding-block: 3vw;
+    padding-block: clamp(40px, 5vw, 96px) clamp(144px, 12vw, 235px);
   }
   .sunset .ascent {
     position: sticky;
@@ -280,7 +661,7 @@
 @media (max-width: 959px) {
   .ascent .field {
     grid-template-columns: 1fr;
-    padding: 44px var(--edge);
+    padding: 72px var(--edge) clamp(130px, 24vw, 230px);
   }
   .ascent .field .passage,
   .ascent .field .passage:lang(ta) {
@@ -298,15 +679,47 @@
   }
   .ascent .field figure {
     padding: 12px;
-    margin-left: 12%;
+    margin-left: 22%;
   }
-  .tower {
-    width: 12%;
+  .beach-print .tower {
+    width: min(115%, 740px);
+    left: max(-48%, -308px);
+    bottom: max(-22vw, -144px);
+  }
+  .beach-print .fishing-boats {
+    width: max(135%, 735px);
+    left: -12%;
+    bottom: -32px;
+  }
+  .setting-sun {
+    width: min(58%, 440px);
+    bottom: 10%;
+  }
+  .ascent .field .inline {
+    margin-top: 12px;
+  }
+  .ascent .field .light-photo {
+    margin-top: 36px;
+  }
+  .ascent .field-copy {
+    isolation: isolate;
   }
 }
 .journeys {
   margin: 0;
   background: var(--midnight);
+}
+.journeys::before {
+  mask-image: linear-gradient(transparent, black 14%);
+}
+.park-town {
+  background: linear-gradient(var(--night-edge), #522e38 26%, #0a3842 67%, var(--midnight));
+}
+.park-town::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--night-edge), transparent 27%, transparent 90%, var(--midnight));
 }
 .journeys .wrap {
   min-height: min(48vw, 860px);
@@ -378,17 +791,16 @@ html:lang(ta)
   .sun-track {
     top: 25vw;
   }
-  .street svg {
-    width: 180%;
-    margin-left: -35%;
-    height: auto;
+  .street-stage {
+    width: max(132%, 584px);
+  }
+  .street {
+    height: clamp(185px, 42vw, 320px);
   }
   .noon .time-map {
     min-height: 0;
   }
-  .highlights .grid {
-    grid-template-columns: 1fr 1fr;
-  }
+
   .highlights h2 {
     font-size: 32px;
   }

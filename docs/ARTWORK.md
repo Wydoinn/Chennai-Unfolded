@@ -4,7 +4,9 @@
 
 ## Artwork drawn in the browser
 
-The [street and bus](../src/home/street.js), lighthouse outline, engraved solar rays, route thread, postcard cancellation and [weather print](../src/live/live.js) are original decorative drawings. They need no media build. The historical images keep their individual captions, dates and source links. The 1914 sheet and its aligned street layer are shared between Home and Time Travel. Keep the comparison labels and artwork disclosures when changing crops or spacing.
+The [painted street](../src/home/street.js) reuses the market and Central prints. One market image supplies the arcade, pedestrians, flowers and moving auto rickshaw. At sunset, the lighthouse comes from the Labour postcard and the boats from the shore print. Their cutouts are defined in [journey.css](../src/home/journey.css). Keep the print proportions and inspect the seams on both wide and narrow screens if replacing an illustration.
+
+The solar discs, itinerary sketch, route thread, postcard cancellation and [weather print](../src/live/live.js) are decorative drawings made in the browser. They need no media build. The historical images keep their individual captions, dates and source links. The 1914 sheet and its aligned street layer are shared between Home and Time Travel. Keep the comparison labels and artwork disclosures when changing crops or spacing.
 
 ## Where files belong
 

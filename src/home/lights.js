@@ -79,11 +79,11 @@ function photo(index, deferred = false) {
 }
 export function lightStudy() {
   return `<article class="field">
-    <svg class="tower" aria-hidden="true" viewBox="0 0 90 430" fill="none" stroke="currentColor" stroke-width="2">
-      <path fill="#ffeaca" d="M22 430L32 62H58L68 430ZM22 62V40H68V62ZM31 40V18L45 8L59 18V40Z"/>
-      <path fill="currentColor" d="M30 122H60L62 174H28ZM26 233H64L66 286H24ZM23 344H67L68 397H22Z"/>
-      <path d="M45 8V0M31 18H59M18 49H72M22 58H68M38 18V40M52 18V40M28 40V58M62 40V58"/>
-    </svg>
+    <div class="beach-print" aria-hidden="true">
+      <i class="setting-sun"></i>
+      <img class="tower" alt="" data-preview="./images/art/cards/labour.webp">
+      <img class="fishing-boats" alt="" data-preview="./images/art/prints/shore.webp">
+    </div>
     <div class="field-copy"><p class="eyebrow">${icon('Waves')} ${t('Maritime history', 'கடல்சார் வரலாறு')}</p>
       <h2>${t('Four lights of Madras', 'மதராசின் நான்கு கலங்கரை விளக்கங்கள்')}</h2>
       <div class="tabs">${lights.map(([y], i) => `<button aria-pressed="${i === 3}" data-light="${i}">${y}</button>`).join('')}</div>

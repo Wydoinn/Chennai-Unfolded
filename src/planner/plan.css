@@ -360,49 +360,109 @@
   .planner .day-tabs button[aria-pressed='true'] {
     box-shadow: inset 0 -3px #ef6332;
   }
-  .page.planner .plan-start {
-    background: none;
-    border-radius: 0;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
-    align-items: center;
-    padding: 2vw 0 3vw;
-    border-bottom: 1px solid var(--line);
+  .departure-board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: start;
+    gap: 4vw;
+    margin-top: 2vw;
   }
-  .planner .plan-start > div {
+  .planner .departure-board .plan-start {
+    display: flex;
+    flex-direction: column-reverse;
+    border-radius: 0;
     padding: 0;
+    gap: 0;
+    background: var(--wash);
+  }
+  .departure-board .plan-start > div {
+    width: 100%;
+    padding: clamp(18px, 2.5vw, 48px);
+    border-top: 2px dashed var(--line);
   }
   .planner .plan-start h2 {
-    font-size: clamp(32px, 4.5vw, 82px);
-    line-height: 1.1;
+    font-size: clamp(32px, 4.1vw, 80px);
+    line-height: 1.06;
     letter-spacing: -0.05em;
-    max-width: 12ch;
+    text-wrap: balance;
   }
   .planner .plan-start h2:lang(ta) {
-    max-width: none;
-    font-size: clamp(23px, 2.8vw, 52px);
+    font-size: clamp(22px, 2.6vw, 46px);
     line-height: 1.55;
     letter-spacing: 0;
   }
   .planner .plan-start img {
     animation: none;
     min-height: 0;
+    width: 100%;
+    height: auto;
     object-position: center;
     padding: 0;
-    max-height: 430px;
-    height: auto;
+    background: #fff;
+    mix-blend-mode: multiply;
   }
-  .planner .route-ideas {
-    grid-template-columns: 1.35fr 1fr 1fr 1fr;
-  }
-  .planner .route-idea img {
-    border-radius: 0;
-    aspect-ratio: 1.6;
-  }
-  .planner .route-idea:first-child img {
-    aspect-ratio: 1.95;
+  .departure-board .ideas {
+    margin: 0;
+    padding: 0;
   }
   .planner .ideas h2 {
-    margin-top: 2rem;
+    margin: 0;
+  }
+  .planner .departure-board .route-ideas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .planner .route-idea {
+    display: grid;
+    grid-template-columns: 24% minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.4vw;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+    font: 400 clamp(21px, 2.1vw, 44px)/1.12 var(--display);
+    letter-spacing: -0.035em;
+  }
+  .planner .route-idea:lang(ta) {
+    font: 550 clamp(17px, 1.45vw, 28px)/1.5 var(--sans);
+    letter-spacing: 0;
+  }
+  .planner .route-idea small {
+    display: block;
+    font: 500 var(--text-label)/1.45 var(--sans);
+    letter-spacing: 0;
+  }
+  .planner .route-ideas .route-idea img {
+    grid-column: 1;
+    aspect-ratio: 1.45;
+    margin: 0;
+    border-radius: 0;
+  }
+  .route-sketch {
+    display: grid;
+    grid-template-columns: 1fr 45%;
+    align-items: center;
+    background: #103c3f;
+    color: #fff5e4;
+    padding: 12px 5%;
+    font-size: var(--text-label);
+    margin-bottom: 18px;
+  }
+  .route-sketch small {
+    color: inherit;
+  }
+  .route-sketch strong {
+    display: block;
+    color: #ffb474;
+    font: 400 clamp(29px, 4vw, 78px)/1.16 var(--display);
+    letter-spacing: -0.045em;
+  }
+  .route-sketch svg {
+    width: 100%;
+    height: auto;
+    max-height: 148px;
+    background:
+      linear-gradient(#fce4b81c 1px, transparent 1px), linear-gradient(90deg, #fce4b81c 1px, transparent 1px);
+    background-size: 19px 19px;
   }
   .planner .stop {
     position: relative;
@@ -462,25 +522,18 @@
   }
 }
 @media screen and (max-width: 880px) {
-  .planner .route-ideas {
-    grid-template-columns: 1fr 1fr;
+  .departure-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
-  .planner .route-idea:first-child img {
-    aspect-ratio: 1.6;
+  .planner .route-idea {
+    gap: 14px;
+  }
+  .planner .plan-start img {
+    max-height: 210px;
   }
 }
 @media screen and (max-width: 620px) {
-  .page.planner .plan-start {
-    align-items: stretch;
-    gap: 10px;
-    padding: 0 0 26px;
-  }
-  .planner .plan-start h2 {
-    max-width: none;
-  }
-  .planner .plan-start img {
-    max-height: 175px;
-  }
   .planner .stop {
     --node: 24px;
     padding-left: 4px;
@@ -526,6 +579,12 @@
 }
 @media print {
   .route-thread {
+    display: none;
+  }
+}
+
+@media print {
+  .route-sketch {
     display: none;
   }
 }

@@ -99,7 +99,7 @@ function loadComparison(root, signal) {
   print.alt = ''
   print.draggable = false
   print.src = './images/art/madras-1914.webp'
-  Promise.all([import('./history/time-map.js'), print.decode()])
+  return Promise.all([import('./history/time-map.js'), print.decode()])
     .then(([{ mountTimeMap }]) => mountTimeMap(root, signal, print))
     .catch(() => {
       if (signal.aborted) return
@@ -233,8 +233,30 @@ function render(navigated = false, restore) {
       (event) => loadPreview(event.target.closest('.print, .study-photo, .tile')?.querySelector('img')),
       { signal },
     )
-    main.querySelectorAll('img[data-preview]').forEach((image) => previews.observe(image))
-    viewSession.signal.addEventListener('abort', () => previews.disconnect(), { once: true })
+    // Start wide painted scenes before their leading edge reaches the screen.
+    // Keep the cover's initial bandwidth free of offscreen postcard requests.
+    const scenes = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting) continue
+          scenes.unobserve(target)
+          target.querySelectorAll('img[data-preview]').forEach(loadPreview)
+        }
+      },
+      { rootMargin: '520px 0px' },
+    )
+    main.querySelectorAll('.street, .sunset, .park-town').forEach((scene) => scenes.observe(scene))
+    main.querySelectorAll('img[data-preview]').forEach((image) => {
+      if (!image.closest('.street, .sunset, .park-town')) previews.observe(image)
+    })
+    signal.addEventListener(
+      'abort',
+      () => {
+        previews.disconnect()
+        scenes.disconnect()
+      },
+      { once: true },
+    )
   }
   if (view === 'atlas' && $('.field-intro h2'))
     document.title = $('.field-intro h2').textContent + ' - ' + document.title

@@ -40,7 +40,8 @@ export async function rooftops(art, signal) {
   const gl = canvas.getContext('webgl2', {
     powerPreference: 'low-power',
     antialias: false,
-    alpha: false,
+    // A cleared surface must show the poster underneath, including on re-entry.
+    alpha: true,
     depth: false,
   })
   if (!gl) return

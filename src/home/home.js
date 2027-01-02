@@ -28,6 +28,15 @@ export function updateSoundControl(enabled, playing) {
   control.setAttribute('aria-label', label)
   control.setAttribute('aria-pressed', String(enabled && playing))
 }
+// The two inland stops lead into the map. The coast pair brings it back to the water.
+function passage(first, second) {
+  return `<div class="wayside">
+    <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 106Q225 230 410 98T713 105T1000 124" vector-effect="non-scaling-stroke" />
+    </svg>
+    ${card(byId.get(first))}${card(byId.get(second))}
+  </div>`
+}
 export function home() {
   const pin = (id, cls) =>
     `<button class="hotspot ${cls}" data-story="${id}"><span>${name(byId.get(id))}${icon('ArrowUpRight', 15)}</span></button>`
@@ -64,14 +73,17 @@ export function home() {
    )
    .join('')}</div>
  </div>${street()}</section>
- <section class="noon"><div class="wrap">
+ <div class="inland">
+ <section class="wrap highlights">
+   <div class="section-line"><h2>${t('City highlights', 'நகரின் சிறப்புகள்')}</h2>${href('atlas', t('View all', 'அனைத்தும்') + ' ' + icon('ArrowUpRight', 17), 'inline')}</div>
+   ${passage('central', 'kapali')}
+ </section>
+ <section class="noon"><img alt="" class="chart-paper"><div class="wrap">
  <div class="time-map" inert>${comparisonSheet()}</div>
  ${href('history', t('Time Travel', 'காலப் பயணம்') + icon('ArrowRight', 18), 'inline')}
  </div></section>
- <section class="wrap highlights">
-<div class="section-line"><h2>${t('City highlights', 'நகரின் சிறப்புகள்')}</h2>${href('atlas', t('View all', 'அனைத்தும்') + ' ' + icon('ArrowUpRight', 17), 'inline')}</div>
- <div class="grid">${['kapali', 'central', 'marina', 'santhome'].map((id) => card(byId.get(id))).join('')}</div>
- </section>
+ <div class="wrap coast-path">${passage('santhome', 'marina')}</div>
+ </div>
  <section class="sunset"><div class="ascent">${lightStudy()}</div></section>
  <section class="journeys">
  <div class="park-town"><img alt="" data-preview="./images/art/prints/park-town.webp" width="2022" height="778"></div>

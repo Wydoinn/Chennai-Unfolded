@@ -145,7 +145,24 @@ try {
         return issues
       })
       assert.deepEqual(smallText, [], view + ' ' + lang + ' text below 12px')
+      if (view === 'atlas') {
+        const [lead, left, right] = await p
+          .locator('#results .grid .card')
+          .evaluateAll((cards) => cards.slice(0, 3).map((el) => el.getBoundingClientRect()))
+        assert.ok(
+          lead.width >= left.width + right.width && left.right <= right.left && left.top === right.top,
+          'one feature above paired results ' + lang,
+        )
+      }
       if (view === 'history') {
+        const credit = await p
+          .locator('.chapter figcaption a')
+          .first()
+          .evaluate((a) => {
+            const r = a.getClientRects()[0]
+            return a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+          })
+        assert.ok(credit, 'photo does not cover the engraving credit ' + lang)
         const years = p.locator('.years')
         assert.equal(await years.locator('button').count(), chapters.length)
         const buttons = await years.locator('button').evaluateAll((nodes) =>
@@ -189,6 +206,35 @@ try {
   await p.waitForTimeout(700)
   assert.ok(!left.equals(await finale.screenshot()))
   await snap('park-town')
+  // Stop just before the mobile seam. The backing print should already be
+  // decoded when the first part of the scene enters, even on a fresh visit.
+  await p.setViewportSize({ width: 390, height: 844 })
+  await p.goto(base)
+  await p.waitForSelector('.hero canvas.visible')
+  const night = p.locator('.park-town')
+  await night.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - innerHeight - 160))
+  await night.locator('img[src]').evaluate((img) => img.decode())
+  assert.ok((await night.boundingBox()).y > 844, 'preload the backing print off screen')
+  await night.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 510))
+  await finale.waitFor()
+  await snap('night-entry')
+  // Check rendered pixels across the whole join, including the WebGL layer.
+  const strip = await p.screenshot({ clip: { x: 0, y: 480, width: 390, height: 185 } })
+  const blackRows = await p.evaluate(
+    async (bytes) => {
+      const image = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.canvas.width = 1
+      ctx.canvas.height = image.height
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(image, 0, 0, 1, image.height)
+      const data = ctx.getImageData(0, 0, 1, image.height).data
+      image.close()
+      return data.filter((v, i) => i % 4 === 0 && v + data[i + 1] + data[i + 2] < 24).length
+    },
+    [...strip],
+  )
+  assert.equal(blackRows, 0, 'no black rows across the night entrance')
   await p.evaluate(() => localStorage.setItem('scape:lite', 'true'))
   await p.goto(base + '?view=map&place=marina')
   await p.waitForSelector('.local')

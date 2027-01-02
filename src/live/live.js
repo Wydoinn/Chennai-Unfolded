@@ -9,15 +9,15 @@ const attribution = () =>
   ' · ' +
   link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')
 export function live() {
-  return `<section class="wrap page live"><div class="almanac"><h1>${t('Chennai now', 'இப்போது சென்னை')}</h1><div class="weather-plate" aria-hidden="true"></div>
+  return `<section class="wrap page live"><div class="live-panels"><div class="almanac"><h1>${t('Chennai now', 'இப்போது சென்னை')}</h1><div class="weather-plate" aria-hidden="true"></div>
  <div class="live-date"><div><time data-time>${clock()}</time> IST</div> <span id="local-date">${date(Date.now(), { dateStyle: 'full' })}</span></div></div>
-  ${disabled ? `<p>${t('Weather and air quality data unavailable.', 'வானிலை மற்றும் காற்றின் தரத் தகவல் கிடைக்கவில்லை.')}</p>` : ''}
- <div class="live-panels">${['forecast', 'air', 'travel']
+  ${disabled ? `<p class="no-model">${t('Weather and air quality data unavailable.', 'வானிலை மற்றும் காற்றின் தரத் தகவல் கிடைக்கவில்லை.')}</p>` : ''}
+ ${['forecast', 'air', 'travel']
    .map(
      (
        key,
        i,
-     ) => `<article><h2 class="panel-title">${icon(['CloudSun', 'Wind', 'TrainFront'][i])} ${[t('Weather', 'வானிலை'), t('Air quality', 'காற்றின் தரம்'), t('Transport', 'போக்குவரத்து')][i]}</h2>
+     ) => `<article class="station-${key}"><h2 class="panel-title">${icon(['CloudSun', 'Wind', 'TrainFront'][i])} ${[t('Weather', 'வானிலை'), t('Air quality', 'காற்றின் தரம்'), t('Transport', 'போக்குவரத்து')][i]}</h2>
  ${i === 2 ? transport() : `<div data-live="${key}" role="status" tabindex="-1">${disabled ? t('Disabled', 'முடக்கப்பட்டது') : t('Loading…', 'ஏற்றுகிறது…')}</div><figcaption>${i === 1 ? 'CAMS ENSEMBLE · ' : ''}${attribution()}</figcaption>`}</article>`,
    )
    .join(

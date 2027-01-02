@@ -414,7 +414,7 @@ export async function explore(root, query, signal, share, go) {
     const count = dense
       ? t('Tap a number to see nearby stops', 'நிறுத்தங்களைக் காண எண்ணைத் தொடவும்')
       : list.length.toLocaleString('en-IN') + ' ' + unit
-    return `<div class="map-card map-overview"><div><strong>${listTitle}</strong><small>${count}</small></div><div class="row">${browse}</div></div>`
+    return `<div class="map-card map-overview${scoped ? '' : ' city-key'}"><div><strong>${listTitle}</strong><small>${count}</small></div><div class="row">${browse}</div></div>`
   }
   function updateMeasure() {
     const measureButton = $('[data-action=map-measure]')
@@ -457,7 +457,7 @@ export async function explore(root, query, signal, share, go) {
     }
      ${sheet ? `<button class="sheet-toggle" aria-label="${t('Place details', 'இட விவரங்கள்')} · ${name(current)}" data-action="map-sheet" aria-expanded="true" aria-controls="place-actions"><span>${name(current)}</span>${icon('ChevronRight', 18)}</button>` : ''}
      <div id="place-actions">
-     ${transit ? transit.preview(current) : `<button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${subtitle}<span class="title">${name(current)}</span>${sheet ? `<span class="sheet-link">${t('View place', 'விவரங்கள்')} ${icon('ArrowUpRight', 15)}</span>` : ''}</span>${icon('ArrowUpRight')}</button>`}
+     ${transit ? transit.preview(current) : `<button class="listing" title="${name(current)}" data-story="${current.id}">${pic(current, false, true)}<span>${sheet && current.photo ? `<span class="pin-position" dir="ltr">${current.coordinates[1].toFixed(4)}° N · ${current.coordinates[0].toFixed(4)}° E</span>` : ''}${subtitle}<span class="title">${name(current)}</span>${sheet ? `<span class="sheet-link">${t('View place', 'விவரங்கள்')} ${icon('ArrowUpRight', 15)}</span>` : ''}</span>${icon('ArrowUpRight')}</button>`}
   ${
     metro
       ? `<div class="metro-key"><span>${t('Metro lines', 'மெட்ரோ வழிகள்')}</span> ${metroLines
